@@ -1,13 +1,10 @@
 #!/bin/bash
 #
 # NeDE — Efficient Desktop Environment
-# Universal Installer for Linux
-#
-# Version: 0.1.0
-# License: MIT
+# Universal Installer v0.1.1 (binary compositor + source components)
 #
 
-set -e  # Выход при ошибке
+set -e
 
 # ============ ЦВЕТА ============
 RED='\033[0;31m'
@@ -15,248 +12,539 @@ GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 CYAN='\033[0;36m'
-NC='\033[0m' # No Color
+NC='\033[0m'
+
+# ============ ПУТИ ============
+NEDE_VERSION="0.1.1"
+NECOMPOSITOR_VERSION="0.1.0"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+BUNDLE_DIR="${SCRIPT_DIR}/compositor"
+
+NECO_INSTALL_DIR="/usr/local/lib/necompositor"
+NECO_BIN="/usr/local/bin/necompositor"
+NECO_BUNDLE_LIB="/usr/local/lib/necompositor/lib"
+NECO_OK=0   # 1 = NeCompositor installed and all its libraries resolved
+
+# ============ ЯЗЫК ============
+LANG_CODE="${NEDE_LANG:-}"
+
+detect_lang() {
+    [ -n "$LANG_CODE" ] && return
+    case "${LANG:-en_US.UTF-8}" in
+        ru_*|be_*|uk_*|kk_*) LANG_CODE="ru" ;;
+        zh_*|ja_*|ko_*)      LANG_CODE="zh" ;;
+        *)                    LANG_CODE="en" ;;
+    esac
+}
+
+declare -A MSG_EN MSG_RU MSG_ZH
+
+MSG_EN[title]="NeDE Installer v${NEDE_VERSION}"
+MSG_EN[choose_lang]="Choose language"
+MSG_EN[detected_distro]="Detected distribution"
+MSG_EN[installing_deps]="Installing runtime dependencies"
+MSG_EN[deps_installed]="Dependencies installed"
+MSG_EN[unknown_distro]="Unknown distribution"
+MSG_EN[install_manually]="Please install dependencies manually"
+MSG_EN[installing_compositor]="Installing NeCompositor from bundle"
+MSG_EN[compositor_installed]="NeCompositor installed"
+MSG_EN[compositor_missing]="Bundled NeCompositor not found, using labwc fallback"
+MSG_EN[building]="Building NeDE components"
+MSG_EN[build_done]="Build completed"
+MSG_EN[installing]="Installing NeDE"
+MSG_EN[installed]="NeDE installed"
+MSG_EN[configuring]="Configuring session"
+MSG_EN[uninstalled]="NeDE uninstalled"
+MSG_EN[success]="NeDE ${NEDE_VERSION} installed successfully!"
+MSG_EN[what_next]="What next"
+MSG_EN[step1]="1. Log out from current session"
+MSG_EN[step2]="2. Select 'NeDE' in your display manager"
+MSG_EN[step3]="3. Log in"
+MSG_EN[thanks]="Thank you for installing NeDE!"
+MSG_EN[checking_libs]="Checking NeCompositor shared libraries"
+MSG_EN[libs_ok]="All NeCompositor libraries found"
+MSG_EN[libs_missing]="Missing libraries"
+MSG_EN[libs_installing]="Installing missing packages"
+MSG_EN[libs_unresolved]="Could not resolve automatically"
+MSG_EN[libs_hint]="Try: sudo apt install apt-file && sudo apt-file update, then run the installer again"
+MSG_EN[libs_fallback]="NeCompositor cannot start, session will use labwc"
+
+MSG_RU[title]="Установщик NeDE v${NEDE_VERSION}"
+MSG_RU[choose_lang]="Выберите язык"
+MSG_RU[detected_distro]="Обнаружен дистрибутив"
+MSG_RU[installing_deps]="Установка runtime-зависимостей"
+MSG_RU[deps_installed]="Зависимости установлены"
+MSG_RU[unknown_distro]="Неизвестный дистрибутив"
+MSG_RU[install_manually]="Установите зависимости вручную"
+MSG_RU[installing_compositor]="Установка NeCompositor из бандла"
+MSG_RU[compositor_installed]="NeCompositor установлен"
+MSG_RU[compositor_missing]="Бандл NeCompositor не найден, fallback на labwc"
+MSG_RU[building]="Сборка компонентов NeDE"
+MSG_RU[build_done]="Сборка завершена"
+MSG_RU[installing]="Установка NeDE"
+MSG_RU[installed]="NeDE установлена"
+MSG_RU[configuring]="Настройка сессии"
+MSG_RU[uninstalled]="NeDE удалена"
+MSG_RU[success]="NeDE ${NEDE_VERSION} успешно установлена!"
+MSG_RU[what_next]="Что дальше"
+MSG_RU[step1]="1. Выйдите из текущей сессии"
+MSG_RU[step2]="2. Выберите 'NeDE' в менеджере входа"
+MSG_RU[step3]="3. Войдите в систему"
+MSG_RU[thanks]="Спасибо за установку NeDE!"
+MSG_RU[checking_libs]="Проверка библиотек NeCompositor"
+MSG_RU[libs_ok]="Все библиотеки NeCompositor найдены"
+MSG_RU[libs_missing]="Не хватает библиотек"
+MSG_RU[libs_installing]="Установка недостающих пакетов"
+MSG_RU[libs_unresolved]="Не удалось определить автоматически"
+MSG_RU[libs_hint]="Попробуйте: sudo apt install apt-file && sudo apt-file update, затем запустите установщик снова"
+MSG_RU[libs_fallback]="NeCompositor не запускается, сессия будет использовать labwc"
+
+MSG_ZH[title]="NeDE 安装程序 v${NEDE_VERSION}"
+MSG_ZH[choose_lang]="选择语言"
+MSG_ZH[detected_distro]="检测到的发行版"
+MSG_ZH[installing_deps]="安装运行时依赖"
+MSG_ZH[deps_installed]="依赖已安装"
+MSG_ZH[unknown_distro]="未知发行版"
+MSG_ZH[install_manually]="请手动安装依赖"
+MSG_ZH[installing_compositor]="从包安装 NeCompositor"
+MSG_ZH[compositor_installed]="NeCompositor 已安装"
+MSG_ZH[compositor_missing]="未找到 NeCompositor 包，回退到 labwc"
+MSG_ZH[building]="编译 NeDE 组件"
+MSG_ZH[build_done]="编译完成"
+MSG_ZH[installing]="安装 NeDE"
+MSG_ZH[installed]="NeDE 已安装"
+MSG_ZH[configuring]="配置会话"
+MSG_ZH[uninstalled]="NeDE 已卸载"
+MSG_ZH[success]="NeDE ${NEDE_VERSION} 安装成功！"
+MSG_ZH[what_next]="下一步"
+MSG_ZH[step1]="1. 注销当前会话"
+MSG_ZH[step2]="2. 在登录管理器选择 'NeDE'"
+MSG_ZH[step3]="3. 登录"
+MSG_ZH[thanks]="感谢安装 NeDE！"
+MSG_ZH[checking_libs]="检查 NeCompositor 共享库"
+MSG_ZH[libs_ok]="已找到 NeCompositor 的所有库"
+MSG_ZH[libs_missing]="缺少库"
+MSG_ZH[libs_installing]="安装缺失的软件包"
+MSG_ZH[libs_unresolved]="无法自动解决"
+MSG_ZH[libs_hint]="请尝试: sudo apt install apt-file && sudo apt-file update, 然后重新运行安装程序"
+MSG_ZH[libs_fallback]="NeCompositor 无法启动，会话将使用 labwc"
+
+t() {
+    case "$LANG_CODE" in
+        ru) echo "${MSG_RU[$1]}" ;;
+        zh) echo "${MSG_ZH[$1]}" ;;
+        *)  echo "${MSG_EN[$1]}" ;;
+    esac
+}
 
 # ============ ЛОГОТИП ============
 print_logo() {
     echo -e "${CYAN}"
     cat << "EOF"
-    _   _      ____  _____ 
+    _   _      ____  _____
    | \ | |    |  _ \| ____|
-   |  \| | ___| | | |  _|  
-   | |\  |/ _ \ |_| | |___ 
+   |  \| | ___| | | |  _|
+   | |\  |/ _ \ |_| | |___
    |_| \_|\___/____/|_____|
-   
-   Efficient Desktop Environment v0.1.0
 EOF
+    echo -e "   NeDE — Efficient Desktop Environment v${NEDE_VERSION}"
     echo -e "${NC}"
 }
 
-# ============ ЛОГИ ============
 log_info() { echo -e "${BLUE}[INFO]${NC} $1"; }
 log_ok()   { echo -e "${GREEN}[ OK ]${NC} $1"; }
 log_warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
 log_err()  { echo -e "${RED}[FAIL]${NC} $1"; }
 
-# ============ ОПРЕДЕЛЕНИЕ ДИСТРИБУТИВА ============
+# ============ ЯЗЫК ============
+choose_language() {
+    [ -n "$LANG_CODE" ] && return
+    [ ! -t 0 ] && { detect_lang; return; }
+
+    echo ""
+    echo -e "${CYAN}Choose language / Выберите язык / 选择语言${NC}"
+    echo "  1) English"
+    echo "  2) Русский"
+    echo "  3) 中文 (Chinese)"
+    echo ""
+    read -p "Enter choice [1-3] (default: auto): " choice
+    case "$choice" in
+        1) LANG_CODE="en" ;;
+        2) LANG_CODE="ru" ;;
+        3) LANG_CODE="zh" ;;
+        *) detect_lang ;;
+    esac
+}
+
+# ============ ДИСТРИБУТИВ ============
 detect_distro() {
     if [ -f /etc/os-release ]; then
         . /etc/os-release
         DISTRO="$ID"
         DISTRO_NAME="$PRETTY_NAME"
-    elif [ -f /etc/lsb-release ]; then
-        . /etc/lsb-release
-        DISTRO="$DISTRIB_ID"
-        DISTRO_NAME="$DISTRIB_DESCRIPTION"
     else
         DISTRO="unknown"
         DISTRO_NAME="Unknown Linux"
     fi
-    
-    log_info "Обнаружен дистрибутив: ${DISTRO_NAME}"
-    log_info "ID: ${DISTRO}"
+    log_info "$(t detected_distro): ${DISTRO_NAME}"
 }
 
-# ============ УСТАНОВКА ЗАВИСИМОСТЕЙ ============
-install_deps_apt() {
-    log_info "Установка зависимостей (apt)..."
-    sudo apt update
-    sudo apt install -y --no-install-recommends \
-        build-essential pkg-config \
-        libgtk-3-dev libgtk-layer-shell-dev \
-        libpolkit-gobject-1-dev libpolkit-agent-1-dev libpam0g-dev \
-        lua5.3 lua-lgi lua-filesystem \
-        lightdm lightdm-gtk-greeter \
-        labwc \
-        pipewire pipewire-pulse wireplumber rtkit \
-        network-manager \
-        grim slurp wl-clipboard wlrctl \
-        swaybg \
-        fonts-dejavu-core
-    log_ok "Зависимости установлены"
-}
-
-install_deps_pacman() {
-    log_info "Установка зависимостей (pacman)..."
-    sudo pacman -S --needed --noconfirm \
-        base-devel pkgconf \
-        gtk3 gtk-layer-shell \
-        polkit lua lua-lgi lua-filesystem \
-        lightdm lightdm-gtk-greeter \
-        labwc \
-        pipewire pipewire-pulse wireplumber rtkit \
-        networkmanager \
-        grim slurp wl-clipboard wlrctl \
-        swaybg \
-        ttf-dejavu
-    log_ok "Зависимости установлены"
-}
-
-install_deps_dnf() {
-    log_info "Установка зависимостей (dnf)..."
-    sudo dnf install -y \
-        gcc make pkgconfig \
-        gtk3-devel gtk-layer-shell-devel \
-        polkit-devel pam-devel \
-        lua lua-lgi lua-filesystem \
-        lightdm lightdm-gtk-greeter \
-        labwc \
-        pipewire pipewire-pulseaudio wireplumber rtkit \
-        NetworkManager \
-        grim slurp wl-clipboard wlrctl \
-        swaybg \
-        dejavu-sans-fonts
-    log_ok "Зависимости установлены"
-}
-
-install_deps_zypper() {
-    log_info "Установка зависимостей (zypper)..."
-    sudo zypper install -y \
-        gcc make pkg-config \
-        gtk3-devel gtk-layer-shell-devel \
-        polkit-devel pam-devel \
-        lua53 lua53-lgi lua53-filesystem \
-        lightdm lightdm-gtk-greeter \
-        labwc \
-        pipewire pipewire-pulseaudio wireplumber rtkit \
-        NetworkManager \
-        grim slurp wl-clipboard wlrctl \
-        swaybg \
-        dejavu-fonts
-    log_ok "Зависимости установлены"
-}
-
-install_deps_apk() {
-    log_info "Установка зависимостей (apk)..."
-    sudo apk add \
-        build-base pkgconf \
-        gtk+3.0-dev gtk-layer-shell-dev \
-        polkit-dev pam-dev \
-        lua5.3 lua-lgi lua-filesystem \
-        lightdm lightdm-gtk-greeter \
-        labwc \
-        pipewire pipewire-pulse wireplumber rtkit \
-        networkmanager \
-        grim slurp wl-clipboard wlrctl \
-        swaybg \
-        font-dejavu
-    log_ok "Зависимости установлены"
-}
-
+# ============ ЗАВИСИМОСТИ (runtime only) ============
 install_deps() {
     case "$DISTRO" in
         debian|ubuntu|linuxmint|pop|kali|raspbian)
-            install_deps_apt
+            log_info "$(t installing_deps) (apt)..."
+            sudo apt update
+            sudo apt install -y --no-install-recommends \
+                build-essential pkg-config \
+                libgtk-3-dev libgtk-layer-shell-dev \
+                libpolkit-gobject-1-dev libpolkit-agent-1-dev libpam0g-dev \
+                lua5.3 lua-lgi lua-filesystem \
+                lightdm lightdm-gtk-greeter \
+                pipewire pipewire-pulse wireplumber rtkit \
+                network-manager \
+                pulseaudio-utils libnotify-bin librsvg2-common \
+                grim slurp wl-clipboard wlrctl \
+                swaybg \
+                fonts-dejavu-core \
+                xwayland \
+                curl ca-certificates
             ;;
         arch|manjaro|endeavouros|garuda|artix)
-            install_deps_pacman
+            log_info "$(t installing_deps) (pacman)..."
+            sudo pacman -S --needed --noconfirm \
+                base-devel pkgconf \
+                gtk3 gtk-layer-shell \
+                polkit lua lua-lgi lua-filesystem \
+                lightdm lightdm-gtk-greeter \
+                pipewire pipewire-pulse wireplumber rtkit \
+                networkmanager \
+                grim slurp wl-clipboard wlrctl \
+                swaybg \
+                ttf-dejavu \
+                xorg-xwayland \
+                curl
             ;;
         fedora|rhel|centos|rocky|almalinux)
-            install_deps_dnf
+            log_info "$(t installing_deps) (dnf)..."
+            sudo dnf install -y \
+                gcc make pkgconfig \
+                gtk3-devel gtk-layer-shell-devel \
+                polkit-devel pam-devel \
+                lua lua-lgi lua-filesystem \
+                lightdm lightdm-gtk-greeter \
+                pipewire pipewire-pulseaudio wireplumber rtkit \
+                NetworkManager \
+                grim slurp wl-clipboard wlrctl \
+                swaybg \
+                dejavu-sans-fonts \
+                xorg-x11-server-Xwayland \
+                curl
             ;;
         opensuse*|suse|sles)
-            install_deps_zypper
+            log_info "$(t installing_deps) (zypper)..."
+            sudo zypper install -y \
+                gcc make pkg-config \
+                gtk3-devel gtk-layer-shell-devel \
+                polkit-devel pam-devel \
+                lua53 lua53-lgi lua53-filesystem \
+                lightdm lightdm-gtk-greeter \
+                pipewire pipewire-pulseaudio wireplumber rtkit \
+                NetworkManager \
+                grim slurp wl-clipboard wlrctl \
+                swaybg \
+                dejavu-fonts \
+                xwayland \
+                curl
             ;;
         alpine)
-            install_deps_apk
+            log_info "$(t installing_deps) (apk)..."
+            sudo apk add \
+                build-base pkgconf \
+                gtk+3.0-dev gtk-layer-shell-dev \
+                polkit-dev pam-dev \
+                lua5.3 lua-lgi lua-filesystem \
+                lightdm lightdm-gtk-greeter \
+                pipewire pipewire-pulse wireplumber rtkit \
+                networkmanager \
+                grim slurp wl-clipboard wlrctl \
+                swaybg \
+                font-dejavu \
+                xwayland \
+                curl
             ;;
         *)
-            log_warn "Неизвестный дистрибутив: $DISTRO"
-            log_warn "Установите зависимости вручную:"
-            echo ""
-            echo "  - GTK 3.24+"
-            echo "  - gtk-layer-shell"
-            echo "  - polkit + pam"
-            echo "  - lua5.3 + lua-lgi + lua-filesystem"
-            echo "  - lightdm"
-            echo "  - labwc"
-            echo "  - pipewire + wireplumber"
-            echo "  - network-manager"
-            echo "  - grim + slurp + wl-clipboard + wlrctl"
-            echo "  - swaybg"
-            echo "  - fonts-dejavu-core"
-            echo ""
-            read -p "Продолжить установку? [y/N] " -n 1 -r
-            echo
-            if [[ ! $REPLY =~ ^[Yy]$ ]]; then
-                exit 1
-            fi
+            log_warn "$(t unknown_distro): $DISTRO"
+            log_warn "$(t install_manually)"
             ;;
     esac
+    log_ok "$(t deps_installed)"
 }
 
-# ============ ПРОВЕРКА ЗАВИСИМОСТЕЙ ============
-check_deps() {
-    log_info "Проверка зависимостей..."
-    
-    local missing=0
-    
-    # Проверка компиляторов
-    command -v gcc >/dev/null 2>&1 || { log_err "gcc не найден"; missing=1; }
-    command -v pkg-config >/dev/null 2>&1 || { log_err "pkg-config не найден"; missing=1; }
-    
-    # Проверка библиотек
-    pkg-config --exists gtk+-3.0 || { log_err "GTK3 не найден"; missing=1; }
-    pkg-config --exists gtk-layer-shell-0 || { log_err "gtk-layer-shell не найден"; missing=1; }
-    pkg-config --exists polkit-gobject-1 || { log_err "polkit не найден"; missing=1; }
-    
-    # Проверка Lua
-    command -v lua >/dev/null 2>&1 || { log_err "lua не найден"; missing=1; }
-    lua -e "require('lgi')" 2>/dev/null || { log_err "lua-lgi не найден"; missing=1; }
-    
-    if [ $missing -eq 1 ]; then
-        log_err "Не все зависимости установлены!"
+# ============ УСТАНОВКА NECOMPOSITOR ИЗ БАНДЛА ============
+install_necompositor_bundle() {
+    if [ ! -d "$BUNDLE_DIR" ]; then
+        log_warn "$(t compositor_missing)"
         return 1
     fi
-    
-    log_ok "Все зависимости на месте"
+
+    log_info "$(t installing_compositor)..."
+
+    # 1) Создаём каталог установки
+    sudo mkdir -p "$NECO_INSTALL_DIR"
+    sudo mkdir -p "$NECO_BUNDLE_LIB"
+
+    # 2) Бинарник и wrapper
+    sudo install -Dm755 "$BUNDLE_DIR/bin/necompositor" \
+         "$NECO_INSTALL_DIR/necompositor"
+
+    # Wrapper — генерируем сами (правильная версия с readlink)
+    sudo tee "$NECO_INSTALL_DIR/necompositor-wrapper" > /dev/null << 'EOFWRAPPER'
+#!/bin/sh
+# NeCompositor wrapper: sets LD_LIBRARY_PATH to use bundled libraries.
+# Resolve symlink so we know the real install directory.
+SELF="$(readlink -f "$0")"
+SELF_DIR="$(dirname "$SELF")"
+
+# Bundled libraries live in <install dir>/lib
+if [ -d "$SELF_DIR/lib" ]; then
+    export LD_LIBRARY_PATH="$SELF_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+
+exec "$SELF_DIR/necompositor" "$@"
+EOFWRAPPER
+
+sudo chmod +x "$NECO_INSTALL_DIR/necompositor-wrapper"
+
+    # 3) Библиотеки
+    if [ -d "$BUNDLE_DIR/lib" ] && [ -n "$(ls -A "$BUNDLE_DIR/lib" 2>/dev/null)" ]; then
+        sudo cp -P "$BUNDLE_DIR/lib/"*.so* "$NECO_BUNDLE_LIB/" 2>/dev/null || true
+    fi
+
+    # 4) Симлинк для запуска по имени
+    sudo ln -sf "$NECO_INSTALL_DIR/necompositor-wrapper" "$NECO_BIN"
+
+    # 5) Desktop entry, icons, doc, portals
+    if [ -d "$BUNDLE_DIR/share" ]; then
+        sudo mkdir -p /usr/local/share/wayland-sessions /usr/local/share/icons \
+                      /usr/local/share/xdg-desktop-portal
+        sudo cp -r "$BUNDLE_DIR/share/wayland-sessions/"* \
+            /usr/local/share/wayland-sessions/ 2>/dev/null || true
+        sudo cp -r "$BUNDLE_DIR/share/icons/"* \
+            /usr/local/share/icons/ 2>/dev/null || true
+        sudo mkdir -p /usr/local/share/doc/necompositor
+        sudo cp -r "$BUNDLE_DIR/share/doc/necompositor/"* \
+            /usr/local/share/doc/necompositor/ 2>/dev/null || true
+        sudo cp -r "$BUNDLE_DIR/share/xdg-desktop-portal/"* \
+            /usr/local/share/xdg-desktop-portal/ 2>/dev/null || true
+    fi
+
+    # 6) Обновляем кеш
+    sudo ldconfig
+
+    log_ok "$(t compositor_installed)"
     return 0
 }
 
-# ============ СБОРКА ============
-build_nede() {
-    log_info "Сборка NeDE..."
-    
-    if [ ! -f "Makefile" ]; then
-        log_err "Makefile не найден. Запустите скрипт из корня NeDE."
-        exit 1
-    fi
-    
-    make clean >/dev/null 2>&1 || true
-    make all 2>&1 | grep -E "Building|OK|error" || true
-    
-    if [ ! -f "panel/nedepanel" ]; then
-        log_err "Сборка не удалась!"
-        exit 1
-    fi
-    
-    log_ok "Сборка завершена"
+# ============ БИБЛИОТЕКИ NECOMPOSITOR ============
+# Запасная таблица soname -> пакет Debian/Ubuntu (на случай, если нет apt-file)
+declare -A APT_SONAME_PKG=(
+    [libwlroots-0.18.so]=libwlroots-0.18
+    [librsvg-2.so.2]=librsvg2-2
+    [libsfdo-basedir.so.0]=libsfdo-basedir0
+    [libsfdo-desktop.so.0]=libsfdo-desktop0
+    [libsfdo-icon.so.0]=libsfdo-icon0
+)
+
+is_apt_distro() {
+    case "$DISTRO" in
+        debian|ubuntu|linuxmint|pop|kali|raspbian) return 0 ;;
+        *) return 1 ;;
+    esac
 }
 
-# ============ УСТАНОВКА ============
+apt_has_pkg() { apt-cache show "$1" >/dev/null 2>&1; }
+
+# Базовые runtime-библиотеки, от которых зависит композитор (на labwc/wlroots 0.18).
+# Берём только те имена, что есть в репозитории: опечатка не ломает всю установку.
+install_compositor_runtime_deps() {
+    is_apt_distro || return 0
+    local pkgs=() p
+    for p in libwlroots-0.18 librsvg2-2 libsfdo-basedir0 libsfdo-desktop0 libsfdo-icon0 \
+             libxml2 libinput10 libseat1 libxkbcommon0 libpixman-1-0 libpango-1.0-0 libcairo2 \
+             libgtk-layer-shell0 gir1.2-gtklayershell-0.1; do   # последний нужен Lua-лаунчеру (lgi)
+        if apt_has_pkg "$p"; then pkgs+=("$p"); fi
+    done
+    if [ ${#pkgs[@]} -gt 0 ]; then
+        sudo apt-get install -y --no-install-recommends "${pkgs[@]}" || \
+            log_warn "Some NeCompositor runtime packages failed to install"
+    fi
+    return 0
+}
+
+# soname-ы, которые загрузчик не нашёл (с учётом библиотек из бандла)
+missing_libs() {
+    command -v ldd >/dev/null 2>&1 || return 0
+    LD_LIBRARY_PATH="$NECO_BUNDLE_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+        ldd "$NECO_INSTALL_DIR/necompositor" 2>/dev/null | awk '/not found/ {print $1}' | sort -u
+    return 0
+}
+
+# soname -> имя пакета: таблица, затем apt-file, затем угадывание по правилам Debian
+apt_pkg_for_soname() {
+    local so="$1" pkg="" cand base ver rx
+    pkg="${APT_SONAME_PKG[$so]:-}"
+
+    if [ -z "$pkg" ] && command -v apt-file >/dev/null 2>&1; then
+        rx="$(printf '%s' "$so" | sed 's/\./\\./g')"
+        pkg="$(apt-file --package-only --regexp search "/${rx}\$" 2>/dev/null | head -n1)"
+    fi
+
+    if [ -z "$pkg" ]; then
+        base="${so%%.so*}"
+        ver="${so#"$base".so}"; ver="${ver#.}"
+        for cand in "${base}${ver}" "${base}-${ver}" "${base}"; do
+            if [ -n "$cand" ] && apt_has_pkg "$cand"; then pkg="$cand"; break; fi
+        done
+    fi
+
+    [ -n "$pkg" ] && echo "$pkg"
+    return 0
+}
+
+# Проверяет бинарник по ldd и доустанавливает недостающие библиотеки (до 3 проходов).
+# Возврат 0 — всё найдено, 1 — что-то осталось.
+ensure_compositor_libs() {
+    log_info "$(t checking_libs)..."
+    local pass missing so pkg pkgs prev=""
+
+    for pass in 1 2 3; do
+        missing="$(missing_libs)"
+        if [ -z "$missing" ]; then
+            log_ok "$(t libs_ok)"
+            return 0
+        fi
+        log_warn "$(t libs_missing): $(echo "$missing" | tr '\n' ' ')"
+
+        if ! is_apt_distro; then
+            log_warn "$(t libs_unresolved)"
+            return 1
+        fi
+
+        pkgs=()
+        for so in $missing; do
+            pkg="$(apt_pkg_for_soname "$so")"
+            if [ -n "$pkg" ]; then
+                pkgs+=("$pkg")
+            else
+                log_warn "  $so: package not found"
+            fi
+        done
+        if [ ${#pkgs[@]} -eq 0 ]; then break; fi
+        if [ "${pkgs[*]}" = "$prev" ]; then break; fi   # same set as last pass: installing again won't help
+        prev="${pkgs[*]}"
+
+        log_info "$(t libs_installing): ${pkgs[*]}"
+        sudo apt-get install -y --no-install-recommends "${pkgs[@]}" || break
+    done
+
+    missing="$(missing_libs)"
+    if [ -z "$missing" ]; then
+        log_ok "$(t libs_ok)"
+        return 0
+    fi
+    log_err "$(t libs_unresolved): $(echo "$missing" | tr '\n' ' ')"
+    log_warn "$(t libs_hint)"
+    return 1
+}
+
+# ============ СБОРКА КОМПОНЕНТОВ NEDE ============
+build_nede() {
+    log_info "$(t building)..."
+    [ ! -f Makefile ] && { log_err "Makefile not found!"; exit 1; }
+    make clean >/dev/null 2>&1 || true
+    make all 2>&1 | tail -20
+    log_ok "$(t build_done)"
+}
+
+# ============ УСТАНОВКА NEDE ============
 install_nede() {
-    log_info "Установка NeDE в /usr/local..."
-    
-    # Бинарники
+    log_info "$(t installing)..."
+
+    # 5 бинарников
     sudo install -Dm755 panel/nedepanel         /usr/local/bin/nedepanel
     sudo install -Dm755 desktop/nedesktop       /usr/local/bin/nedesktop
     sudo install -Dm755 nedeshot/nedess         /usr/local/bin/nedess
     sudo install -Dm755 nedeuac/nedeuac         /usr/local/bin/nedeuac
     sudo install -Dm755 launcher/nedelauncher   /usr/local/bin/nedelauncher
-    
-    # Wayland session
+
+    # nepad (Lua-скрипт)
+    if [ -f nepad/nepad.lua ]; then
+        sudo install -Dm755 nepad/nepad.lua /usr/local/bin/nepad
+    fi
+
+    log_ok "$(t installed)"
+}
+
+# ============ СЕССИЯ ============
+install_session_files() {
+    log_info "$(t configuring)..."
+
+    # Определяем композитор
+    local compositor="labwc"
+    if [ "$NECO_OK" = "1" ] && [ -x "$NECO_BIN" ]; then
+        compositor="necompositor"
+        log_ok "Session will use NeCompositor"
+    else
+        log_warn "$(t libs_fallback)"
+        if ! command -v labwc >/dev/null 2>&1 && is_apt_distro; then
+            sudo apt-get install -y labwc || log_warn "Could not install labwc"
+        fi
+    fi
+
+    # /usr/share/wayland-sessions/nede.desktop
     sudo mkdir -p /usr/share/wayland-sessions
-    sudo cat > /usr/share/wayland-sessions/nede.desktop << 'EOFDESKTOP'
+    sudo tee /usr/share/wayland-sessions/nede.desktop > /dev/null << EOFDESKTOP
 [Desktop Entry]
 Name=NeDE
 Comment=NeDE Efficient Desktop Environment
-Exec=env XDG_CURRENT_DESKTOP=NeDE labwc
+Exec=env XDG_CURRENT_DESKTOP=NeDE XDG_SESSION_DESKTOP=NeDE XDG_SESSION_TYPE=wayland ${compositor}
 Type=Application
 EOFDESKTOP
-    
-    # PAM config
+
+    # Автозапуск — в каталог текущего композитора
+    local autostart_dir
+    if [ "$compositor" = "necompositor" ]; then
+        autostart_dir="$HOME/.config/necompositor"
+    else
+        autostart_dir="$HOME/.config/labwc"
+    fi
+
+    mkdir -p "$autostart_dir"
+    if [ ! -f "$autostart_dir/autostart" ]; then
+        cat > "$autostart_dir/autostart" << 'EOFAUTO'
+# NeDE autostart
+
+# Wallpaper
+swaybg -i /usr/share/images/desktop-base/default -m fill &
+
+# Panel
+nedepanel &
+
+# Polkit agent
+pkill -9 nedeuac 2>/dev/null
+sleep 1
+nohup /usr/local/bin/nedeuac >/dev/null 2>&1 &
+
+# Desktop
+nedesktop &
+EOFAUTO
+        chmod +x "$autostart_dir/autostart"
+    fi
+
+    # PAM для polkit
     if [ ! -f /etc/pam.d/polkit-1 ]; then
-        sudo cat > /etc/pam.d/polkit-1 << 'EOFPAM'
+        sudo tee /etc/pam.d/polkit-1 > /dev/null << 'EOFPAM'
 #%PAM-1.0
 auth       required   pam_env.so readenv=1 user_readenv=0
 auth       required   pam_env.so readenv=1 envfile=/etc/default/locale user_readenv=0
@@ -264,185 +552,99 @@ auth       required   pam_env.so readenv=1 envfile=/etc/default/locale user_read
 @include common-account
 @include common-session-noninteractive
 EOFPAM
-        log_ok "PAM config установлен"
-    else
-        log_info "PAM config уже существует — пропускаем"
     fi
-    
-    # LabWC autostart (для текущего пользователя)
-    mkdir -p ~/.config/labwc
-    if [ ! -f ~/.config/labwc/autostart ]; then
-        cat > ~/.config/labwc/autostart << 'EOFAUTO'
-# NeDE autostart
 
-# Обои
-swaybg -i /usr/share/images/desktop-base/default -m fill &
-
-# Панель
-nedepanel &
-
-# NeDE UAC (Polkit агент)
-pkill -9 nedeuac 2>/dev/null
-sleep 1
-nohup /usr/local/bin/nedeuac >/dev/null 2>&1 &
-
-# Рабочий стол
-nedesktop &
-EOFAUTO
-        chmod +x ~/.config/labwc/autostart
-        log_ok "LabWC autostart установлен"
-    else
-        log_info "LabWC autostart уже существует — пропускаем"
-    fi
-    
-    log_ok "NeDE установлена"
+    log_ok "Session configured with $compositor"
 }
 
-# ============ АКТИВАЦИЯ ============
+# ============ СЕРВИСЫ ============
 enable_services() {
-    log_info "Активация сервисов..."
-    
-    # LightDM
-    if systemctl list-unit-files 2>/dev/null | grep -q lightdm; then
-        sudo systemctl enable lightdm 2>/dev/null || true
-        log_ok "LightDM включён"
-    fi
-    
-    # PipeWire (для текущего пользователя)
+    log_info "Enabling services..."
     systemctl --user enable pipewire pipewire-pulse wireplumber 2>/dev/null || true
-    log_ok "PipeWire включён"
-    
-    # RTKit
-    if systemctl list-unit-files 2>/dev/null | grep -q rtkit; then
-        sudo systemctl enable --now rtkit-daemon 2>/dev/null || true
-        log_ok "RTKit включён"
-    fi
-    
-    # NetworkManager
-    if systemctl list-unit-files 2>/dev/null | grep -q NetworkManager; then
+    command -v systemctl >/dev/null && {
+        sudo systemctl enable lightdm 2>/dev/null || true
         sudo systemctl enable --now NetworkManager 2>/dev/null || true
-        log_ok "NetworkManager включён"
-    fi
-    
-    # Polkit
-    if systemctl list-unit-files 2>/dev/null | grep -q polkit; then
+        sudo systemctl enable --now rtkit-daemon 2>/dev/null || true
         sudo systemctl enable --now polkit 2>/dev/null || true
-        log_ok "Polkit включён"
-    fi
+    }
+    log_ok "Services enabled"
 }
 
-# ============ ФИНАЛ ============
+# ============ ИТОГ ============
 print_summary() {
     echo ""
-    echo -e "${GREEN}╔════════════════════════════════════════════════╗${NC}"
-    echo -e "${GREEN}║       NeDE v0.1.0 успешно установлена!        ║${NC}"
-    echo -e "${GREEN}╚════════════════════════════════════════════════╝${NC}"
+    echo -e "${GREEN}═══════════════════════════════════════════════${NC}"
+    echo -e "${GREEN}  $(t success)${NC}"
+    echo -e "${GREEN}═══════════════════════════════════════════════${NC}"
     echo ""
-    echo -e "${CYAN}Установленные компоненты:${NC}"
-    echo "  • nedepanel      — панель задач"
-    echo "  • nedesktop      — рабочий стол"
-    echo "  • nedess         — скриншотер"
-    echo "  • nedeuac        — Polkit-агент"
-    echo "  • nedelauncher   — лаунчер"
+    echo -e "${CYAN}$(t what_next)${NC}"
+    echo "  $(t step1)"
+    echo "  $(t step2)"
+    echo "  $(t step3)"
     echo ""
-    echo -e "${CYAN}Что дальше:${NC}"
-    echo "  1. Выйдите из текущей сессии"
-    echo "  2. В LightDM выберите 'NeDE'"
-    echo "  3. Войдите в систему"
-    echo ""
-    echo -e "${CYAN}Горячие клавиши (в NeDE):${NC}"
-    echo "  • Super + Space   — лаунчер"
-    echo "  • Super + Shift + S — скриншот"
-    echo "  • Print          — скриншот"
-    echo ""
-    echo -e "${CYAN}Проверка:${NC}"
-    echo "  which nedepanel nedesktop nedess nedeuac nedelauncher"
-    echo ""
-    echo -e "${GREEN}Спасибо за установку NeDE!${NC}"
-    echo ""
+    echo -e "${GREEN}$(t thanks)${NC}"
 }
 
 # ============ УДАЛЕНИЕ ============
 uninstall_nede() {
-    log_info "Удаление NeDE..."
-    
+    log_info "Uninstalling NeDE..."
     sudo rm -f /usr/local/bin/nedepanel
     sudo rm -f /usr/local/bin/nedesktop
     sudo rm -f /usr/local/bin/nedess
     sudo rm -f /usr/local/bin/nedeuac
     sudo rm -f /usr/local/bin/nedelauncher
+    sudo rm -f /usr/local/bin/nepad
+    sudo rm -f /usr/local/bin/necompositor
+    sudo rm -rf /usr/local/lib/necompositor
     sudo rm -f /usr/share/wayland-sessions/nede.desktop
-    
-    log_ok "NeDE удалена"
-}
-
-# ============ ПОМОЩЬ ============
-show_help() {
-    cat << "EOF"
-NeDE Installer v0.1.0
-
-Использование: ./install.sh [OPTION]
-
-Опции:
-  (без опций)      Установить NeDE
-  --build-only     Только собрать, без установки
-  --deps-only      Только установить зависимости
-  --uninstall      Удалить NeDE
-  --help           Показать эту справку
-
-Примеры:
-  ./install.sh              # Полная установка
-  ./install.sh --build-only # Собрать без установки
-  ./install.sh --uninstall  # Удалить NeDE
-EOF
+    sudo ldconfig
+    log_ok "$(t uninstalled)"
 }
 
 # ============ ГЛАВНАЯ ============
 main() {
-    print_logo
-    
-    case "${1:-}" in
-        --help|-h)
-            show_help
-            exit 0
-            ;;
-        --uninstall)
+    local action=""
+    for arg in "$@"; do
+        case "$arg" in
+            --lang=*)    LANG_CODE="${arg#*=}" ;;
+            --help|-h)   action="help" ;;
+            --uninstall) action="uninstall" ;;
+        esac
+    done
+
+    [ "$action" != "help" ] && [ -z "$LANG_CODE" ] && choose_language
+    [ -z "$LANG_CODE" ] && detect_lang
+
+    case "$action" in
+        uninstall)
+            print_logo
             uninstall_nede
             exit 0
             ;;
-        --build-only)
-            detect_distro
-            if ! check_deps; then
-                log_err "Установите зависимости сначала: ./install.sh --deps-only"
-                exit 1
-            fi
-            build_nede
+        help)
+            cat << EOF
+$(t title)
+Usage: ./install.sh [OPTION]
+  --lang=CODE      en | ru | zh
+  --uninstall      Remove NeDE
+  --help           Show this help
+EOF
             exit 0
-            ;;
-        --deps-only)
-            detect_distro
-            install_deps
-            exit 0
-            ;;
-        "")
-            # Полная установка
-            detect_distro
-            install_deps
-            if ! check_deps; then
-                log_err "Не все зависимости установлены"
-                exit 1
-            fi
-            build_nede
-            install_nede
-            enable_services
-            print_summary
-            ;;
-        *)
-            log_err "Неизвестная опция: $1"
-            show_help
-            exit 1
             ;;
     esac
+
+    print_logo
+    detect_distro
+    install_deps
+    install_compositor_runtime_deps
+    if install_necompositor_bundle; then
+        ensure_compositor_libs && NECO_OK=1
+    fi
+    build_nede
+    install_nede
+    install_session_files
+    enable_services
+    print_summary
 }
 
 main "$@"

@@ -1,0 +1,12 @@
+#!/bin/sh
+# NeCompositor wrapper: sets LD_LIBRARY_PATH to use bundled libraries.
+# Resolve symlink so we know the real install directory.
+SELF="$(readlink -f "$0")"
+SELF_DIR="$(dirname "$SELF")"
+BUNDLE_DIR="$(dirname "$SELF_DIR")"
+
+if [ -d "$BUNDLE_DIR/lib" ]; then
+    export LD_LIBRARY_PATH="$BUNDLE_DIR/lib:$LD_LIBRARY_PATH"
+fi
+
+exec "$SELF_DIR/necompositor" "$@"

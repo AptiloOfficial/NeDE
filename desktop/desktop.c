@@ -1,493 +1,600 @@
+/*
+ * NeDE Desktop (nedesktop) — desktop icons + trash, GTK3 + gtk-layer-shell
+ *
+ * Build (same as before, no new dependencies):
+ *   gcc -O2 -Wall -Wextra desktop.c -o nedesktop \
+ *       $(pkg-config --cflags --libs gtk+-3.0 gtk-layer-shell-0)
+ *
+ * Modes:
+ *   default        compact: the layer surface is only as big as the icon grid
+ *                  (a few hundred KB of buffer instead of a screen-sized one)
+ *   --fullscreen   old layout: screen-sized surface, trash in the bottom-right
+ *                  corner, right-click works anywhere on the desktop
+ *                  (or set NEDESKTOP_FULLSCREEN=1)
+ *
+ * Memory notes are marked with [RAM].
+ */
+
 #include <gtk/gtk.h>
 #include <gtk-layer-shell.h>
-#include <glib.h>
-#include <gio/gio.h>
+#include <glib/gstdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include <dirent.h>
-#include <unistd.h>
-#include <sys/stat.h>
-#include <time.h>
+#include <stdio.h>
+#if defined(__GLIBC__)
+#include <malloc.h>
+#endif
 
-#define DESKTOP_ICON_SIZE 64
-
-typedef struct {
-    GtkWidget *window;
-    GtkWidget *grid;
-    GtkWidget *trash_btn;
-    GtkWidget *trash_container;
-    char desktop_dir[4096];
-    char trash_path[4096];
-    GList *desktop_entries;
-} DesktopApp;
+#define ICON_SIZE        64
+#define TRASH_ICON_SIZE  48
+#define MAX_COLS         4
+#define UNUSED           G_GNUC_UNUSED
 
 typedef struct {
-    char *name;
-    char *exec;
-    char *icon;
-    char *path;
-    time_t mtime;
-} DesktopEntry;
+    GtkWidget *window, *grid, *trash_btn, *trash_img;
+    GtkWidget *desk_menu, *trash_menu, *trash_empty_item;
+    char      *desktop_dir, *trash_files;
+    gboolean   fullscreen_mode;
+    guint      refresh_id, trash_id;
+    GFileMonitor *desk_mon, *trash_mon;
+} Desktop;
 
-static DesktopApp app = {0};
+typedef struct {
+    char *name, *exec, *icon;
+} Entry;
 
-// ============ УТИЛИТЫ ============
-static void free_desktop_entries(void) {
-    for (GList *l = app.desktop_entries; l; l = l->next) {
-        DesktopEntry *entry = (DesktopEntry*)l->data;
-        g_free(entry->name);
-        g_free(entry->exec);
-        g_free(entry->icon);
-        g_free(entry->path);
-        g_free(entry);
-    }
-    g_list_free(app.desktop_entries);
-    app.desktop_entries = NULL;
+static Desktop app;
+
+/* ====================================================================== */
+/*  HELPERS                                                               */
+/* ====================================================================== */
+
+/* [RAM] return freed heap pages to the OS (glibc only) */
+static gboolean trim_cb(gpointer d UNUSED) {
+#if defined(__GLIBC__)
+    malloc_trim(0);
+#endif
+    return G_SOURCE_REMOVE;
 }
 
-// ============ ЗАПУСК ПРИЛОЖЕНИЯ ============
-static void launch_application(const char *cmd) {
-    if (!cmd) return;
-    pid_t pid = fork();
-    if (pid == 0) {
-        setsid();
-        execlp("/bin/sh", "sh", "-c", cmd, NULL);
-        exit(1);
-    }
+static int ui_scale(void) {
+    GdkDisplay *d = gdk_display_get_default();
+    GdkMonitor *m = gdk_display_get_primary_monitor(d);
+    if (!m && gdk_display_get_n_monitors(d) > 0) m = gdk_display_get_monitor(d, 0);
+    return m ? MAX(1, gdk_monitor_get_scale_factor(m)) : 1;
 }
 
-// ============ ОТКРЫТИЕ КОРЗИНЫ ============
-static void open_trash(void) {
-    const char *file_managers[] = {
-        "thunar trash:///",
-        "pcmanfm trash:///",
-        "nautilus trash:///",
-        "caja trash:///",
-        NULL
-    };
-    for (int i = 0; file_managers[i]; i++) {
-        char cmd[4096];
-        snprintf(cmd, sizeof(cmd), "%s 2>/dev/null", file_managers[i]);
-        if (system(cmd) == 0) break;
+static void launch(const char *cmd) {
+    GError *e = NULL;
+    /* GLib spawns and reaps the child: no zombies, no fork() of the whole GTK heap */
+    if (!g_spawn_command_line_async(cmd, &e)) {
+        g_printerr("nedesktop: cannot run '%s': %s\n", cmd, e->message);
+        g_error_free(e);
     }
 }
 
-// ============ ОЧИСТКА КОРЗИНЫ ============
-static void empty_trash(void) {
-GtkWidget *dialog = gtk_message_dialog_new(
-    GTK_WINDOW(app.window),
-    GTK_DIALOG_MODAL,
-    GTK_MESSAGE_QUESTION,
-    GTK_BUTTONS_YES_NO,
-    "Clear trash?"
-);
-gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog),
-    "Think twice, you won't be able to recover data.");
+/* ====================================================================== */
+/*  TRASH                                                                 */
+/* ====================================================================== */
 
-    if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_YES) {
-        system("gio trash --empty 2>/dev/null");
-        gtk_widget_queue_draw(app.window);
-    }
-    gtk_widget_destroy(dialog);
+/* Top-level objects in the trash (what a file manager shows). No shell, no `find`. */
+static int trash_count(void) {
+    GDir *d = g_dir_open(app.trash_files, 0, NULL);
+    if (!d) return 0;
+    int n = 0;
+    while (g_dir_read_name(d)) n++;
+    g_dir_close(d);
+    return n;
 }
 
-// ============ ОБНОВЛЕНИЕ СЕТКИ ============
-static void refresh_desktop_grid(void);
-
-// ============ КОЛБЭКИ ДЛЯ МЕНЮ ============
-static void on_create_folder(GtkWidget *widget, gpointer data) {
-    (void)widget;
-    (void)data;
-    char path[4096];
-    time_t now = time(NULL);
-    struct tm *tm = localtime(&now);
-    char date_str[32];
-    strftime(date_str, sizeof(date_str), "%Y-%m-%d_%H-%M-%S", tm);
-    snprintf(path, sizeof(path), "%s/Folder_%s", app.desktop_dir, date_str);
-    mkdir(path, 0755);
-    refresh_desktop_grid();
+static void update_trash_icon(void) {
+    gtk_image_set_from_icon_name(GTK_IMAGE(app.trash_img),
+                                 trash_count() ? "user-trash-full" : "user-trash",
+                                 GTK_ICON_SIZE_DIALOG);
+    gtk_image_set_pixel_size(GTK_IMAGE(app.trash_img), TRASH_ICON_SIZE);
 }
 
-static void on_refresh_desktop(GtkWidget *widget, gpointer data) {
-    (void)widget;
-    (void)data;
-    refresh_desktop_grid();
+static gboolean trash_update_cb(gpointer d UNUSED) {
+    app.trash_id = 0;
+    update_trash_icon();
+    return G_SOURCE_REMOVE;
 }
 
-// ============ ПОЛУЧЕНИЕ ИКОНКИ ============
-static GtkWidget* get_icon_widget(const char *icon_name, int size) {
-    GtkWidget *icon;
-    if (icon_name && strlen(icon_name) > 0) {
-        if (g_path_is_absolute(icon_name) && g_file_test(icon_name, G_FILE_TEST_EXISTS)) {
-            icon = gtk_image_new_from_file(icon_name);
-        } else {
-            icon = gtk_image_new_from_icon_name(icon_name, GTK_ICON_SIZE_DIALOG);
+static void schedule_trash_update(void) {
+    if (!app.trash_id) app.trash_id = g_timeout_add(250, trash_update_cb, NULL);
+}
+
+static void open_trash(GtkWidget *w UNUSED, gpointer d UNUSED) {
+    /* Old code used system() in a loop: it blocked the whole desktop until the
+     * file manager was closed. Now: pick the first installed one and detach. */
+    static const char *managers[] = { "thunar", "pcmanfm", "nautilus", "caja", "nemo", "dolphin", NULL };
+    for (int i = 0; managers[i]; i++) {
+        char *path = g_find_program_in_path(managers[i]);
+        if (!path) continue;
+        char *argv[] = { path, "trash:///", NULL };
+        GError *e = NULL;
+        if (!g_spawn_async(NULL, argv, NULL, (GSpawnFlags)0, NULL, NULL, NULL, &e)) {
+            g_printerr("nedesktop: %s: %s\n", managers[i], e->message);
+            g_error_free(e);
+            g_free(path);
+            continue;
         }
-    } else {
-        icon = gtk_image_new_from_icon_name("application-x-executable", GTK_ICON_SIZE_DIALOG);
+        g_free(path);
+        return;
     }
-    gtk_image_set_pixel_size(GTK_IMAGE(icon), size);
-    return icon;
+    g_printerr("nedesktop: no supported file manager found\n");
 }
 
-// ============ СОЗДАНИЕ КНОПКИ ПРИЛОЖЕНИЯ ============
-static GtkWidget* create_app_button(DesktopEntry *entry) {
+static void on_empty_done(GObject *src, GAsyncResult *res, gpointer d UNUSED) {
+    g_subprocess_wait_finish(G_SUBPROCESS(src), res, NULL);
+    g_object_unref(src);
+    schedule_trash_update();
+}
+
+static void empty_trash(GtkWidget *w UNUSED, gpointer d UNUSED) {
+    GtkWidget *dialog = gtk_message_dialog_new(GTK_WINDOW(app.window), GTK_DIALOG_MODAL,
+                                               GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
+                                               "Clear trash?");
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog),
+                                             "Think twice, you won't be able to recover data.");
+    gboolean yes = gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_YES;
+    gtk_widget_destroy(dialog);
+    if (!yes) return;
+
+    GError *e = NULL;
+    GSubprocess *p = g_subprocess_new(G_SUBPROCESS_FLAGS_STDOUT_SILENCE | G_SUBPROCESS_FLAGS_STDERR_SILENCE,
+                                      &e, "gio", "trash", "--empty", NULL);
+    if (p) {
+        g_subprocess_wait_async(p, NULL, on_empty_done, NULL);   /* async, no shell */
+    } else {
+        g_printerr("nedesktop: gio trash --empty: %s\n", e->message);
+        g_error_free(e);
+    }
+}
+
+static gboolean on_trash_press(GtkWidget *w UNUSED, GdkEventButton *ev, gpointer d UNUSED) {
+    if (ev->button != 3) return FALSE;
+
+    int n = trash_count();
+    char label[64];
+    snprintf(label, sizeof label, "Clear bin? (%d objects)", n);
+    gtk_menu_item_set_label(GTK_MENU_ITEM(app.trash_empty_item), label);
+    gtk_widget_set_sensitive(app.trash_empty_item, n > 0);
+    gtk_menu_popup_at_pointer(GTK_MENU(app.trash_menu), (GdkEvent *)ev);   /* menu is built once */
+    return TRUE;
+}
+
+/* ====================================================================== */
+/*  DESKTOP ENTRIES                                                       */
+/* ====================================================================== */
+
+static void entry_free(gpointer p) {
+    Entry *e = p;
+    g_free(e->name);
+    g_free(e->exec);
+    g_free(e->icon);
+    g_free(e);
+}
+
+/* Drop %-field codes (%U %f %i ...), keep a literal %% */
+static char *clean_exec(const char *exec) {
+    GString *s = g_string_new(NULL);
+    for (const char *p = exec; *p; p++) {
+        if (*p == '%' && p[1]) {
+            if (p[1] == '%') g_string_append_c(s, '%');
+            p++;
+        } else {
+            g_string_append_c(s, *p);
+        }
+    }
+    return g_strstrip(g_string_free(s, FALSE));
+}
+
+static gint entry_cmp(gconstpointer a, gconstpointer b) {
+    /* the old code strcmp()'ed the struct pointers themselves, so the order was random */
+    const Entry *x = *(Entry *const *)a, *y = *(Entry *const *)b;
+    return g_utf8_collate(x->name, y->name);
+}
+
+/* [RAM] entries are temporary: they live only while the grid is being rebuilt
+ * (the old code kept the whole list, including the unused mtime, until exit). */
+static GPtrArray *load_entries(void) {
+    GPtrArray *arr = g_ptr_array_new_with_free_func(entry_free);
+
+    GDir *dir = g_dir_open(app.desktop_dir, 0, NULL);
+    if (!dir) {
+        g_mkdir_with_parents(app.desktop_dir, 0755);
+        dir = g_dir_open(app.desktop_dir, 0, NULL);
+        if (!dir) return arr;
+    }
+
+    const char *fn;
+    while ((fn = g_dir_read_name(dir))) {
+        if (!g_str_has_suffix(fn, ".desktop")) continue;
+
+        char *path = g_build_filename(app.desktop_dir, fn, NULL);
+        GKeyFile *kf = g_key_file_new();
+        if (g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL)) {
+            char *name = g_key_file_get_locale_string(kf, "Desktop Entry", "Name", NULL, NULL);
+            char *exec = g_key_file_get_string(kf, "Desktop Entry", "Exec", NULL);
+            char *type = g_key_file_get_string(kf, "Desktop Entry", "Type", NULL);
+            gboolean hidden = g_key_file_get_boolean(kf, "Desktop Entry", "Hidden", NULL);
+
+            if (name && exec && !hidden && g_strcmp0(type, "Application") == 0) {
+                Entry *e = g_new0(Entry, 1);
+                e->name = name;  name = NULL;                 /* ownership moves to the entry */
+                e->exec = clean_exec(exec);
+                e->icon = g_key_file_get_string(kf, "Desktop Entry", "Icon", NULL);
+                g_ptr_array_add(arr, e);
+            }
+            g_free(name);
+            g_free(exec);
+            g_free(type);
+        }
+        g_key_file_free(kf);
+        g_free(path);
+    }
+    g_dir_close(dir);
+
+    g_ptr_array_sort(arr, entry_cmp);
+    return arr;
+}
+
+/* ====================================================================== */
+/*  ICONS AND BUTTONS                                                     */
+/* ====================================================================== */
+
+/* [RAM] File icons are decoded straight at the size they are shown at
+ * (64x64 -> 16 KB). gtk_image_new_from_file() kept the full-size pixbuf and
+ * ignored gtk_image_set_pixel_size(), so a 512x512 icon cost 1 MB. */
+static GtkWidget *make_icon(const char *icon_name) {
+    GtkWidget *img = NULL;
+
+    if (icon_name && g_path_is_absolute(icon_name)) {
+        int scale = ui_scale();
+        GdkPixbuf *pb = gdk_pixbuf_new_from_file_at_size(icon_name, ICON_SIZE * scale,
+                                                         ICON_SIZE * scale, NULL);
+        if (pb) {
+            cairo_surface_t *s = gdk_cairo_surface_create_from_pixbuf(pb, scale, NULL);
+            img = gtk_image_new_from_surface(s);
+            cairo_surface_destroy(s);
+            g_object_unref(pb);
+        }
+    }
+    if (!img) {
+        GtkIconTheme *theme = gtk_icon_theme_get_default();
+        const char *name = (icon_name && *icon_name && gtk_icon_theme_has_icon(theme, icon_name))
+                               ? icon_name : "application-x-executable";
+        img = gtk_image_new_from_icon_name(name, GTK_ICON_SIZE_DIALOG);
+        gtk_image_set_pixel_size(GTK_IMAGE(img), ICON_SIZE);
+    }
+    return img;
+}
+
+static void on_app_clicked(GtkWidget *btn, gpointer d UNUSED) {
+    const char *exec = g_object_get_data(G_OBJECT(btn), "exec");
+    if (exec) launch(exec);
+}
+
+static GtkWidget *make_app_button(const Entry *e) {
     GtkWidget *btn = gtk_button_new();
     gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
     gtk_widget_set_size_request(btn, 90, 100);
-    gtk_widget_set_tooltip_text(btn, entry->name);
-    
+    gtk_widget_set_tooltip_text(btn, e->name);
+
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
     gtk_container_add(GTK_CONTAINER(btn), vbox);
-    
-    GtkWidget *icon = get_icon_widget(entry->icon, DESKTOP_ICON_SIZE);
+
+    GtkWidget *icon = make_icon(e->icon);
     gtk_widget_set_halign(icon, GTK_ALIGN_CENTER);
     gtk_box_pack_start(GTK_BOX(vbox), icon, FALSE, FALSE, 0);
-    
-    char display_name[64];
-    if (strlen(entry->name) > 14) {
-        strncpy(display_name, entry->name, 12);
-        display_name[12] = '\0';
-        strcat(display_name, "...");
-    } else {
-        strcpy(display_name, entry->name);
-    }
-    
-    GtkWidget *label = gtk_label_new(display_name);
+
+    /* the old code cut the name by bytes and could split a UTF-8 character */
+    GtkWidget *label = gtk_label_new(e->name);
     gtk_widget_set_halign(label, GTK_ALIGN_CENTER);
+    gtk_label_set_justify(GTK_LABEL(label), GTK_JUSTIFY_CENTER);
+    gtk_label_set_line_wrap(GTK_LABEL(label), TRUE);
+    gtk_label_set_line_wrap_mode(GTK_LABEL(label), PANGO_WRAP_WORD_CHAR);
     gtk_label_set_ellipsize(GTK_LABEL(label), PANGO_ELLIPSIZE_END);
-    gtk_label_set_max_width_chars(GTK_LABEL(label), 10);
+    gtk_label_set_max_width_chars(GTK_LABEL(label), 12);
     gtk_label_set_lines(GTK_LABEL(label), 2);
     gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
-    
-    if (entry->exec) {
-        g_signal_connect_swapped(btn, "clicked", G_CALLBACK(launch_application), 
-                                 (gpointer)g_strdup(entry->exec));
-    }
-    
+
+    /* owned by the button: freed when it is destroyed (the old g_strdup() leaked on every refresh) */
+    g_object_set_data_full(G_OBJECT(btn), "exec", g_strdup(e->exec), g_free);
+    g_signal_connect(btn, "clicked", G_CALLBACK(on_app_clicked), NULL);
     return btn;
 }
 
-// ============ ЗАГРУЗКА .DESKTOP ФАЙЛОВ ============
-static void load_desktop_entries(void) {
-    free_desktop_entries();
-    
-    DIR *dir = opendir(app.desktop_dir);
-    if (!dir) {
-        mkdir(app.desktop_dir, 0755);
-        dir = opendir(app.desktop_dir);
-        if (!dir) return;
-    }
-    
-    struct dirent *entry;
-    while ((entry = readdir(dir)) != NULL) {
-        if (!g_str_has_suffix(entry->d_name, ".desktop")) continue;
-        
-        char path[4096];
-        snprintf(path, sizeof(path), "%s/%s", app.desktop_dir, entry->d_name);
-        
-        GKeyFile *keyfile = g_key_file_new();
-        if (!g_key_file_load_from_file(keyfile, path, G_KEY_FILE_NONE, NULL)) {
-            g_key_file_free(keyfile);
-            continue;
-        }
-        
-        char *name = g_key_file_get_string(keyfile, "Desktop Entry", "Name", NULL);
-        char *exec = g_key_file_get_string(keyfile, "Desktop Entry", "Exec", NULL);
-        char *icon = g_key_file_get_string(keyfile, "Desktop Entry", "Icon", NULL);
-        char *type = g_key_file_get_string(keyfile, "Desktop Entry", "Type", NULL);
-        gboolean hidden = g_key_file_get_boolean(keyfile, "Desktop Entry", "Hidden", NULL);
-        
-        struct stat st;
-        time_t mtime = 0;
-        if (stat(path, &st) == 0) {
-            mtime = st.st_mtime;
-        }
-        
-        if (name && exec && type && g_strcmp0(type, "Application") == 0 && !hidden) {
-            char *clean_exec = g_strdup(exec);
-            const char *patterns[] = {"%U", "%u", "%F", "%f", "%D", "%d", "%N", "%n", "%c", "%k", "%v", "%m", NULL};
-            for (int i = 0; patterns[i]; i++) {
-                char *pos = strstr(clean_exec, patterns[i]);
-                if (pos) {
-                    memset(pos, ' ', strlen(patterns[i]));
-                }
-            }
-            g_strstrip(clean_exec);
-            
-            DesktopEntry *de = g_new0(DesktopEntry, 1);
-            de->name = g_strdup(name);
-            de->exec = g_strdup(clean_exec);
-            de->icon = icon ? g_strdup(icon) : NULL;
-            de->path = g_strdup(path);
-            de->mtime = mtime;
-            app.desktop_entries = g_list_append(app.desktop_entries, de);
-            
-            g_free(clean_exec);
-        }
-        
-        g_free(name);
-        g_free(exec);
-        g_free(icon);
-        g_free(type);
-        g_key_file_free(keyfile);
-    }
-    closedir(dir);
-    
-    app.desktop_entries = g_list_sort(app.desktop_entries, 
-        (GCompareFunc)strcmp);
-}
+/* ====================================================================== */
+/*  GRID                                                                  */
+/* ====================================================================== */
 
-// ============ ОБНОВЛЕНИЕ СЕТКИ ============
-static void refresh_desktop_grid(void) {
+static void rebuild_grid(void) {
+    /* the trash button is permanent: in compact mode it lives in the grid, so detach it first */
+    gboolean had_trash = FALSE;
     GList *children = gtk_container_get_children(GTK_CONTAINER(app.grid));
     for (GList *l = children; l; l = l->next) {
-        gtk_widget_destroy(GTK_WIDGET(l->data));
+        GtkWidget *w = l->data;
+        if (w == app.trash_btn) {
+            g_object_ref(w);
+            gtk_container_remove(GTK_CONTAINER(app.grid), w);
+            had_trash = TRUE;
+        } else {
+            gtk_widget_destroy(w);
+        }
     }
     g_list_free(children);
-    
-    load_desktop_entries();
-    
+
+    GPtrArray *entries = load_entries();
     int row = 0, col = 0;
-    int max_cols = 4;
-    
-    // Добавляем иконки приложений
-    for (GList *l = app.desktop_entries; l; l = l->next) {
-        DesktopEntry *de = (DesktopEntry*)l->data;
-        GtkWidget *btn = create_app_button(de);
+    for (guint i = 0; i < entries->len; i++) {
+        GtkWidget *btn = make_app_button(g_ptr_array_index(entries, i));
         gtk_widget_set_halign(btn, GTK_ALIGN_START);
         gtk_widget_set_valign(btn, GTK_ALIGN_START);
         gtk_grid_attach(GTK_GRID(app.grid), btn, col, row, 1, 1);
-        
-        col++;
-        if (col >= max_cols) {
-            col = 0;
-            row++;
-        }
+        gtk_widget_show_all(btn);
+        if (++col >= MAX_COLS) { col = 0; row++; }
     }
-    
-    // Корзина — отдельный контейнер, всегда справа внизу
-    if (app.trash_container) {
-        gtk_widget_destroy(app.trash_container);
+    g_ptr_array_free(entries, TRUE);
+
+    if (!app.fullscreen_mode) {                    /* compact: trash is the last cell */
+        gtk_grid_attach(GTK_GRID(app.grid), app.trash_btn, col, row, 1, 1);
+        gtk_widget_show_all(app.trash_btn);
+        if (had_trash) g_object_unref(app.trash_btn);
+        gtk_window_resize(GTK_WINDOW(app.window), 1, 1);   /* shrink the surface to the content */
     }
-    
-    app.trash_container = gtk_fixed_new();
-    gtk_widget_set_halign(app.trash_container, GTK_ALIGN_END);
-    gtk_widget_set_valign(app.trash_container, GTK_ALIGN_END);
-    gtk_widget_set_hexpand(app.trash_container, TRUE);
-    gtk_widget_set_vexpand(app.trash_container, TRUE);
-    
-    // Перемещаем корзину в новый контейнер
-    if (app.trash_btn) {
-        GtkWidget *old_parent = gtk_widget_get_parent(app.trash_btn);
-        if (old_parent) {
-            gtk_container_remove(GTK_CONTAINER(old_parent), app.trash_btn);
-        }
-        gtk_fixed_put(GTK_FIXED(app.trash_container), app.trash_btn, 0, 0);
-        gtk_widget_set_halign(app.trash_btn, GTK_ALIGN_END);
-        gtk_widget_set_valign(app.trash_btn, GTK_ALIGN_END);
-    }
-    
-    gtk_grid_attach(GTK_GRID(app.grid), app.trash_container, max_cols - 1, 0, 1, row + 2);
-    gtk_widget_show_all(app.window);
+    g_idle_add(trim_cb, NULL);
 }
 
-// ============ КОРЗИНА (КНОПКА + МЕНЮ) ============
-static gboolean on_trash_button_press(GtkWidget *widget, GdkEventButton *event, gpointer data) {
-    (void)widget;
-    (void)data;
-    if (event->button == 3) {
-        GtkWidget *menu = gtk_menu_new();
-        
-        char cmd[4096];
-        snprintf(cmd, sizeof(cmd), "find %s -type f 2>/dev/null | wc -l", app.trash_path);
-        FILE *fp = popen(cmd, "r");
-        char count_str[32] = "0";
-        if (fp) {
-            fgets(count_str, sizeof(count_str), fp);
-            pclose(fp);
-        }
-        int count = atoi(count_str);
-        
-        char empty_label[64];
-        snprintf(empty_label, sizeof(empty_label), "Clear bin? (%d objects)", count);
-        
-        GtkWidget *empty_item = gtk_menu_item_new_with_label(empty_label);
-        g_signal_connect(empty_item, "activate", G_CALLBACK(empty_trash), NULL);
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), empty_item);
-        
-        if (count == 0) {
-            gtk_widget_set_sensitive(empty_item, FALSE);
-        }
-        
-        GtkWidget *open_item = gtk_menu_item_new_with_label("Open Bin");
-        g_signal_connect(open_item, "activate", G_CALLBACK(open_trash), NULL);
-        gtk_menu_shell_append(GTK_MENU_SHELL(menu), open_item);
-        
-        gtk_widget_show_all(menu);
-        gtk_menu_popup_at_pointer(GTK_MENU(menu), (GdkEvent*)event);
-        g_signal_connect(menu, "deactivate", G_CALLBACK(gtk_widget_destroy), NULL);
-        return TRUE;
-    }
-    return FALSE;
+static gboolean refresh_cb(gpointer d UNUSED) {
+    app.refresh_id = 0;
+    rebuild_grid();
+    return G_SOURCE_REMOVE;
 }
 
-static GtkWidget* create_trash_icon(void) {
+/* several file events in a row (a download, a copy) -> one rebuild */
+static void schedule_refresh(void) {
+    if (!app.refresh_id) app.refresh_id = g_timeout_add(300, refresh_cb, NULL);
+}
+
+/* ====================================================================== */
+/*  FILE MONITORS (inotify, in-process; replaces manual F5)               */
+/* ====================================================================== */
+
+static gboolean is_desktop_file(GFile *f) {
+    if (!f) return FALSE;
+    char *b = g_file_get_basename(f);
+    gboolean r = b && g_str_has_suffix(b, ".desktop");
+    g_free(b);
+    return r;
+}
+
+static void on_desktop_changed(GFileMonitor *m UNUSED, GFile *f, GFile *other,
+                               GFileMonitorEvent ev UNUSED, gpointer d UNUSED) {
+    if (is_desktop_file(f) || is_desktop_file(other)) schedule_refresh();
+}
+
+static void on_trash_changed(GFileMonitor *m UNUSED, GFile *f UNUSED, GFile *other UNUSED,
+                             GFileMonitorEvent ev UNUSED, gpointer d UNUSED) {
+    schedule_trash_update();
+}
+
+static GFileMonitor *watch_dir(const char *path, GCallback cb) {
+    GFile *f = g_file_new_for_path(path);
+    GFileMonitor *m = g_file_monitor_directory(f, G_FILE_MONITOR_WATCH_MOVES, NULL, NULL);
+    g_object_unref(f);
+    if (m) g_signal_connect(m, "changed", cb, NULL);
+    return m;
+}
+
+/* ====================================================================== */
+/*  MENUS (built once, reused)                                            */
+/* ====================================================================== */
+
+static void on_create_folder(GtkWidget *w UNUSED, gpointer d UNUSED) {
+    GDateTime *now = g_date_time_new_now_local();
+    char *stamp = g_date_time_format(now, "%Y-%m-%d_%H-%M-%S");
+    g_date_time_unref(now);
+
+    char *name = g_strdup_printf("Folder_%s", stamp);
+    g_free(stamp);
+    char *path = g_build_filename(app.desktop_dir, name, NULL);
+    g_mkdir(path, 0755);
+    g_free(path);
+    g_free(name);
+    schedule_refresh();
+}
+
+static void on_refresh_clicked(GtkWidget *w UNUSED, gpointer d UNUSED) {
+    rebuild_grid();
+    update_trash_icon();
+}
+
+static gboolean on_desktop_press(GtkWidget *w UNUSED, GdkEventButton *ev, gpointer d UNUSED) {
+    if (ev->button != 3) return FALSE;
+    gtk_menu_popup_at_pointer(GTK_MENU(app.desk_menu), (GdkEvent *)ev);
+    return TRUE;
+}
+
+static void build_menus(void) {
+    app.desk_menu = gtk_menu_new();
+    GtkWidget *folder = gtk_menu_item_new_with_label("Create folder");
+    GtkWidget *refresh = gtk_menu_item_new_with_label("Refresh");
+    g_signal_connect(folder, "activate", G_CALLBACK(on_create_folder), NULL);
+    g_signal_connect(refresh, "activate", G_CALLBACK(on_refresh_clicked), NULL);
+    gtk_menu_shell_append(GTK_MENU_SHELL(app.desk_menu), folder);
+    gtk_menu_shell_append(GTK_MENU_SHELL(app.desk_menu), refresh);
+    gtk_widget_show_all(app.desk_menu);
+
+    app.trash_menu = gtk_menu_new();
+    app.trash_empty_item = gtk_menu_item_new_with_label("Clear bin?");
+    GtkWidget *open = gtk_menu_item_new_with_label("Open Bin");
+    g_signal_connect(app.trash_empty_item, "activate", G_CALLBACK(empty_trash), NULL);
+    g_signal_connect(open, "activate", G_CALLBACK(open_trash), NULL);
+    gtk_menu_shell_append(GTK_MENU_SHELL(app.trash_menu), app.trash_empty_item);
+    gtk_menu_shell_append(GTK_MENU_SHELL(app.trash_menu), open);
+    gtk_widget_show_all(app.trash_menu);
+}
+
+/* ====================================================================== */
+/*  TRASH BUTTON                                                          */
+/* ====================================================================== */
+
+/* [RAM] a theme icon instead of the "🗑" emoji: the emoji pulls the colour
+ * emoji font (several MB) into the process for a single glyph. */
+static GtkWidget *create_trash_button(void) {
     GtkWidget *btn = gtk_button_new();
     gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
     gtk_widget_set_size_request(btn, 80, 90);
     gtk_widget_set_tooltip_text(btn, "Bin");
-    
+
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
     gtk_container_add(GTK_CONTAINER(btn), vbox);
-    
-    GtkWidget *icon = gtk_label_new("🗑");
-    gtk_widget_set_name(icon, "trash-icon");
-    gtk_widget_set_halign(icon, GTK_ALIGN_CENTER);
-    gtk_box_pack_start(GTK_BOX(vbox), icon, FALSE, FALSE, 0);
-    
+
+    app.trash_img = gtk_image_new();
+    gtk_widget_set_halign(app.trash_img, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(vbox), app.trash_img, FALSE, FALSE, 0);
+
     GtkWidget *label = gtk_label_new("Bin");
     gtk_widget_set_halign(label, GTK_ALIGN_CENTER);
     gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
-    
+
     g_signal_connect(btn, "clicked", G_CALLBACK(open_trash), NULL);
-    g_signal_connect(btn, "button-press-event", G_CALLBACK(on_trash_button_press), NULL);
-    
-    app.trash_btn = btn;
+    g_signal_connect(btn, "button-press-event", G_CALLBACK(on_trash_press), NULL);
     return btn;
 }
 
-// ============ КОНТЕКСТНОЕ МЕНЮ РАБОЧЕГО СТОЛА ============
-static void show_desktop_menu(GtkWidget *widget, GdkEventButton *event, gpointer data) {
-    (void)widget;
-    (void)data;
-    if (event->button != 3) return;
-    
-    GtkWidget *menu = gtk_menu_new();
-    
-    GtkWidget *folder_item = gtk_menu_item_new_with_label("📁 Create folder");
-    g_signal_connect(folder_item, "activate", G_CALLBACK(on_create_folder), NULL);
-    gtk_menu_shell_append(GTK_MENU_SHELL(menu), folder_item);
-    
-    GtkWidget *refresh_item = gtk_menu_item_new_with_label("🔄 Refresh");
-    g_signal_connect(refresh_item, "activate", G_CALLBACK(on_refresh_desktop), NULL);
-    gtk_menu_shell_append(GTK_MENU_SHELL(menu), refresh_item);
-    
-    gtk_widget_show_all(menu);
-    gtk_menu_popup_at_pointer(GTK_MENU(menu), (GdkEvent*)event);
-    g_signal_connect(menu, "deactivate", G_CALLBACK(gtk_widget_destroy), NULL);
+/* ====================================================================== */
+/*  CSS                                                                   */
+/* ====================================================================== */
+
+static const char *CSS =
+    "window { background-color: transparent; }"
+    "button {"
+    "   background-color: rgba(255, 255, 255, 0.0);"
+    "   color: #cdd6f4;"
+    "   border: none;"
+    "   border-radius: 10px;"
+    "   padding: 8px;"
+    "   transition: all 0.15s ease;"
+    "}"
+    "button:hover {"
+    "   background-color: rgba(255, 255, 255, 0.08);"
+    "   box-shadow: 0 2px 8px rgba(0,0,0,0.3);"
+    "}"
+    "button:active { background-color: rgba(255, 255, 255, 0.05); }"
+    "label {"
+    "   color: #cdd6f4;"
+    "   font-size: 11px;"
+    "   text-shadow: 0 1px 4px rgba(0,0,0,0.9);"
+    "   font-weight: 400;"
+    "}";
+
+static void apply_css(void) {
+    GtkCssProvider *provider = gtk_css_provider_new();
+    gtk_css_provider_load_from_data(provider, CSS, -1, NULL);
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+                                              GTK_STYLE_PROVIDER(provider),
+                                              GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    g_object_unref(provider);
 }
 
-// ============ ОБРАБОТКА КЛАВИШ ============
-static gboolean on_key_press(GtkWidget *widget, GdkEventKey *event, gpointer data) {
-    (void)widget;
-    (void)data;
-    
-    if (event->keyval == GDK_KEY_F5) {
-        refresh_desktop_grid();
-        return TRUE;
-    }
-    
-    if (event->keyval == GDK_KEY_Delete) {
-        empty_trash();
-        return TRUE;
-    }
-    
-    return FALSE;
-}
+/* ====================================================================== */
+/*  MAIN                                                                  */
+/* ====================================================================== */
 
-// ============ ГЛАВНАЯ ============
 int main(int argc, char **argv) {
+    /* [RAM] glibc allocator: one arena instead of one per thread, big blocks
+     * go back to the OS immediately, the heap top is trimmed more eagerly. */
+#if defined(__GLIBC__)
+    mallopt(M_ARENA_MAX, 1);
+    mallopt(M_MMAP_THRESHOLD, 128 * 1024);
+    mallopt(M_TRIM_THRESHOLD, 256 * 1024);
+#endif
+    /* [RAM] no accessibility bridge (AT-SPI + a D-Bus connection) and no GL/EGL
+     * stack: this program draws a few buttons. Both can be overridden from the
+     * environment (FALSE = don't overwrite). */
+    g_setenv("NO_AT_BRIDGE", "1", FALSE);
+    g_setenv("GDK_GL", "disable", FALSE);
+
     gtk_init(&argc, &argv);
-    
-    char *home = getenv("HOME");
-    snprintf(app.desktop_dir, sizeof(app.desktop_dir), "%s/Desktop", home);
-    snprintf(app.trash_path, sizeof(app.trash_path), "%s/.local/share/Trash", home);
-    
+
+    const char *fs = g_getenv("NEDESKTOP_FULLSCREEN");
+    app.fullscreen_mode = fs && *fs && strcmp(fs, "0") != 0;
+    for (int i = 1; i < argc; i++)
+        if (!strcmp(argv[i], "--fullscreen")) app.fullscreen_mode = TRUE;
+
+    app.desktop_dir = g_build_filename(g_get_home_dir(), "Desktop", NULL);
+    char *trash_root = g_build_filename(g_get_user_data_dir(), "Trash", NULL);
+    app.trash_files = g_build_filename(trash_root, "files", NULL);
+
+    /* ---- window (layer-shell, BOTTOM layer) ---- */
     app.window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-    gtk_window_set_title(GTK_WINDOW(app.window), "NeDE Desktop");
-    gtk_window_set_decorated(GTK_WINDOW(app.window), FALSE);
-    gtk_window_fullscreen(GTK_WINDOW(app.window));
-    gtk_window_set_keep_below(GTK_WINDOW(app.window), TRUE);
-    
-    gtk_layer_init_for_window(GTK_WINDOW(app.window));
-    gtk_layer_set_layer(GTK_WINDOW(app.window), GTK_LAYER_SHELL_LAYER_BOTTOM);
-    gtk_layer_set_anchor(GTK_WINDOW(app.window), GTK_LAYER_SHELL_EDGE_TOP, TRUE);
-    gtk_layer_set_anchor(GTK_WINDOW(app.window), GTK_LAYER_SHELL_EDGE_LEFT, TRUE);
-    gtk_layer_set_anchor(GTK_WINDOW(app.window), GTK_LAYER_SHELL_EDGE_RIGHT, TRUE);
-    gtk_layer_set_anchor(GTK_WINDOW(app.window), GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
-    gtk_layer_set_exclusive_zone(GTK_WINDOW(app.window), -1);
-    gtk_layer_set_namespace(GTK_WINDOW(app.window), "desktop");
-    
+    GtkWindow *win = GTK_WINDOW(app.window);
+    gtk_window_set_title(win, "NeDE Desktop");
+    gtk_window_set_decorated(win, FALSE);
+
+    gtk_layer_init_for_window(win);
+    gtk_layer_set_layer(win, GTK_LAYER_SHELL_LAYER_BOTTOM);
+    gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_TOP, TRUE);
+    gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_LEFT, TRUE);
+    if (app.fullscreen_mode) {            /* [RAM] compact mode leaves RIGHT/BOTTOM free: small surface */
+        gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_RIGHT, TRUE);
+        gtk_layer_set_anchor(win, GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
+    }
+    gtk_layer_set_exclusive_zone(win, -1);
+    gtk_layer_set_namespace(win, "desktop");
+
+    /* ---- widgets ---- */
     GtkWidget *event_box = gtk_event_box_new();
     gtk_widget_add_events(event_box, GDK_BUTTON_PRESS_MASK);
     gtk_container_add(GTK_CONTAINER(app.window), event_box);
-    
-    GtkWidget *grid = gtk_grid_new();
-    gtk_grid_set_column_homogeneous(GTK_GRID(grid), FALSE);
-    gtk_grid_set_row_homogeneous(GTK_GRID(grid), FALSE);
-    gtk_grid_set_column_spacing(GTK_GRID(grid), 12);
-    gtk_grid_set_row_spacing(GTK_GRID(grid), 12);
-    gtk_widget_set_margin_top(grid, 30);
-    gtk_widget_set_margin_start(grid, 30);
-    gtk_widget_set_margin_bottom(grid, 30);
-    gtk_widget_set_margin_end(grid, 30);
-    gtk_container_add(GTK_CONTAINER(event_box), grid);
-    app.grid = grid;
-    
-    load_desktop_entries();
-    
-    GtkWidget *trash = create_trash_icon();
-    app.trash_btn = trash;
-    app.trash_container = NULL;
-    
-    refresh_desktop_grid();
-    
-    g_signal_connect(event_box, "button-press-event", G_CALLBACK(show_desktop_menu), NULL);
-    g_signal_connect(app.window, "key-press-event", G_CALLBACK(on_key_press), NULL);
-    
-    GtkCssProvider *provider = gtk_css_provider_new();
-    const char *css = 
-        "window {"
-        "   background-color: transparent;"
-        "}"
-        "button {"
-        "   background-color: rgba(255, 255, 255, 0.0);"
-        "   color: #cdd6f4;"
-        "   border: none;"
-        "   border-radius: 10px;"
-        "   padding: 8px;"
-        "   transition: all 0.15s ease;"
-        "}"
-        "button:hover {"
-        "   background-color: rgba(255, 255, 255, 0.08);"
-        "   box-shadow: 0 2px 8px rgba(0,0,0,0.3);"
-        "}"
-        "button:active {"
-        "   background-color: rgba(255, 255, 255, 0.05);"
-        "}"
-        "label {"
-        "   color: #cdd6f4;"
-        "   font-size: 11px;"
-        "   text-shadow: 0 1px 4px rgba(0,0,0,0.9);"
-        "   font-weight: 400;"
-        "}"
-        "#trash-icon {"
-        "   font-size: 36px;"
-        "}";
-    
-    gtk_css_provider_load_from_data(provider, css, -1, NULL);
-    gtk_style_context_add_provider_for_screen(
-        gdk_screen_get_default(), 
-        GTK_STYLE_PROVIDER(provider), 
-        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION
-    );
-    g_object_unref(provider);
-    
+
+    app.grid = gtk_grid_new();
+    gtk_grid_set_column_spacing(GTK_GRID(app.grid), 12);
+    gtk_grid_set_row_spacing(GTK_GRID(app.grid), 12);
+    gtk_widget_set_margin_top(app.grid, 30);
+    gtk_widget_set_margin_start(app.grid, 30);
+    gtk_widget_set_margin_bottom(app.grid, 30);
+    gtk_widget_set_margin_end(app.grid, 30);
+
+    app.trash_btn = create_trash_button();
+
+    if (app.fullscreen_mode) {            /* old look: trash pinned to the bottom-right corner */
+        GtkWidget *overlay = gtk_overlay_new();
+        gtk_container_add(GTK_CONTAINER(event_box), overlay);
+        gtk_container_add(GTK_CONTAINER(overlay), app.grid);
+        gtk_widget_set_halign(app.grid, GTK_ALIGN_START);
+        gtk_widget_set_valign(app.grid, GTK_ALIGN_START);
+        gtk_widget_set_halign(app.trash_btn, GTK_ALIGN_END);
+        gtk_widget_set_valign(app.trash_btn, GTK_ALIGN_END);
+        gtk_widget_set_margin_end(app.trash_btn, 30);
+        gtk_widget_set_margin_bottom(app.trash_btn, 30);
+        gtk_overlay_add_overlay(GTK_OVERLAY(overlay), app.trash_btn);
+    } else {
+        gtk_container_add(GTK_CONTAINER(event_box), app.grid);
+    }
+
+    apply_css();
+    build_menus();
+    g_signal_connect(event_box, "button-press-event", G_CALLBACK(on_desktop_press), NULL);
+    g_signal_connect(app.window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
+
+    rebuild_grid();
+    update_trash_icon();
+
+    app.desk_mon = watch_dir(app.desktop_dir, G_CALLBACK(on_desktop_changed));
+    app.trash_mon = watch_dir(app.trash_files, G_CALLBACK(on_trash_changed));  /* not recursive: watch files/ itself */
+    g_free(trash_root);
+
     gtk_widget_show_all(app.window);
+    g_idle_add(trim_cb, NULL);
     gtk_main();
-    
-    free_desktop_entries();
-    
+
+    if (app.desk_mon) g_object_unref(app.desk_mon);
+    if (app.trash_mon) g_object_unref(app.trash_mon);
+    g_free(app.desktop_dir);
+    g_free(app.trash_files);
     return 0;
 }

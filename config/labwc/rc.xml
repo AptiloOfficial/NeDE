@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<labwc_config>
+  <core>
+    <decoration>server</decoration>
+    <gap>5</gap>
+  </core>
+
+  <keyboard>
+    <default />
+    
+    <keybind key="W-Return">
+      <action name="Execute" command="nedeterminal" />
+    </keybind>
+    <keybind key="W-Space">
+      <action name="Execute" command="nedelauncher" />
+    </keybind>
+    <keybind key="W-q">
+      <action name="Close" />
+    </keybind>
+    <keybind key="Print">
+      <action name="Execute" command="nedeshot" />
+    </keybind>
+  </keyboard>
+
+  <keyboard>
+    <xkb>
+      <layout>us,ru</layout>
+      <options>grp:alt_shift_toggle</options>
+    </xkb>
+  </keyboard>
+
+  <windowRules>
+    <rule>
+        <title>NeDE Launcher</title>
+        <forcePlacement>false</forcePlacement>
+        <overridePlacement>false</overridePlacement>
+    </rule>
+  </windowRules>
+
+</labwc_config>

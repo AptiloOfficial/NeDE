@@ -18,7 +18,7 @@ NeDE is a lightweight Wayland desktop environment built on our own NeCompositor.
 
 ---
 **Is this project stable?**
-No, NeDE has not been officially released yet (current version is 0.1.2) and may contain bugs. 
+No, NeDE has not been officially released yet (current version is 0.2.0a) and may contain bugs. 
 However, NeDE can be usable if you are familiar with Linux and the terminal (bash).
 
 

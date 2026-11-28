@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # NeDE — Efficient Desktop Environment
-# Universal Installer v0.1.1 (binary compositor + source components)
+# Universal Installer v0.2.0 (binary compositor + source components)
 #
 
 set -e
@@ -15,7 +15,7 @@ CYAN='\033[0;36m'
 NC='\033[0m'
 
 # ============ ПУТИ ============
-NEDE_VERSION="0.1.1"
+NEDE_VERSION="0.2.0"
 NECOMPOSITOR_VERSION="0.1.0"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BUNDLE_DIR="${SCRIPT_DIR}/compositor"
@@ -39,7 +39,7 @@ detect_lang() {
 
 declare -A MSG_EN MSG_RU MSG_ZH
 
-MSG_EN[title]="NeDE Installer v${NEDE_VERSION}"
+MSG_EN[title]="NeDE Installer NeDE-v.${NEDE_VERSION}"
 MSG_EN[choose_lang]="Choose language"
 MSG_EN[detected_distro]="Detected distribution"
 MSG_EN[installing_deps]="Installing runtime dependencies"
@@ -55,7 +55,7 @@ MSG_EN[installing]="Installing NeDE"
 MSG_EN[installed]="NeDE installed"
 MSG_EN[configuring]="Configuring session"
 MSG_EN[uninstalled]="NeDE uninstalled"
-MSG_EN[success]="NeDE ${NEDE_VERSION} installed successfully!"
+MSG_EN[success]="NeDE-v.${NEDE_VERSION} installed successfully!"
 MSG_EN[what_next]="What next"
 MSG_EN[step1]="1. Log out from current session"
 MSG_EN[step2]="2. Select 'NeDE' in your display manager"
@@ -69,7 +69,7 @@ MSG_EN[libs_unresolved]="Could not resolve automatically"
 MSG_EN[libs_hint]="Try: sudo apt install apt-file && sudo apt-file update, then run the installer again"
 MSG_EN[libs_fallback]="NeCompositor cannot start, session will use labwc"
 
-MSG_RU[title]="Установщик NeDE v${NEDE_VERSION}"
+MSG_RU[title]="Установщик NeDE NeDE-v.${NEDE_VERSION}"
 MSG_RU[choose_lang]="Выберите язык"
 MSG_RU[detected_distro]="Обнаружен дистрибутив"
 MSG_RU[installing_deps]="Установка runtime-зависимостей"
@@ -85,7 +85,7 @@ MSG_RU[installing]="Установка NeDE"
 MSG_RU[installed]="NeDE установлена"
 MSG_RU[configuring]="Настройка сессии"
 MSG_RU[uninstalled]="NeDE удалена"
-MSG_RU[success]="NeDE ${NEDE_VERSION} успешно установлена!"
+MSG_RU[success]="NeDE-v.${NEDE_VERSION} успешно установлена!"
 MSG_RU[what_next]="Что дальше"
 MSG_RU[step1]="1. Выйдите из текущей сессии"
 MSG_RU[step2]="2. Выберите 'NeDE' в менеджере входа"
@@ -99,7 +99,7 @@ MSG_RU[libs_unresolved]="Не удалось определить автомат
 MSG_RU[libs_hint]="Попробуйте: sudo apt install apt-file && sudo apt-file update, затем запустите установщик снова"
 MSG_RU[libs_fallback]="NeCompositor не запускается, сессия будет использовать labwc"
 
-MSG_ZH[title]="NeDE 安装程序 v${NEDE_VERSION}"
+MSG_ZH[title]="NeDE 安装程序 NeDE-v.${NEDE_VERSION}"
 MSG_ZH[choose_lang]="选择语言"
 MSG_ZH[detected_distro]="检测到的发行版"
 MSG_ZH[installing_deps]="安装运行时依赖"
@@ -115,7 +115,7 @@ MSG_ZH[installing]="安装 NeDE"
 MSG_ZH[installed]="NeDE 已安装"
 MSG_ZH[configuring]="配置会话"
 MSG_ZH[uninstalled]="NeDE 已卸载"
-MSG_ZH[success]="NeDE ${NEDE_VERSION} 安装成功！"
+MSG_ZH[success]="NeDE-v.${NEDE_VERSION} 安装成功！"
 MSG_ZH[what_next]="下一步"
 MSG_ZH[step1]="1. 注销当前会话"
 MSG_ZH[step2]="2. 在登录管理器选择 'NeDE'"
@@ -141,13 +141,10 @@ t() {
 print_logo() {
     echo -e "${CYAN}"
     cat << "EOF"
-    _   _      ____  _____
-   | \ | |    |  _ \| ____|
-   |  \| | ___| | | |  _|
-   | |\  |/ _ \ |_| | |___
-   |_| \_|\___/____/|_____|
+■●
+▲★
 EOF
-    echo -e "   NeDE — Efficient Desktop Environment v${NEDE_VERSION}"
+    echo -e "NeDE — Efficient Desktop Environment (NeDE-v.${NEDE_VERSION})"
     echo -e "${NC}"
 }
 
@@ -196,7 +193,7 @@ install_deps() {
             log_info "$(t installing_deps) (apt)..."
             sudo apt update
             sudo apt install -y --no-install-recommends \
-                build-essential pkg-config \
+                build-essential pkg-config gettext brightnessctl \
                 libgtk-3-dev libgtk-layer-shell-dev \
                 libpolkit-gobject-1-dev libpolkit-agent-1-dev libpam0g-dev \
                 lua5.3 lua-lgi lua-filesystem \
@@ -213,7 +210,7 @@ install_deps() {
         arch|manjaro|endeavouros|garuda|artix)
             log_info "$(t installing_deps) (pacman)..."
             sudo pacman -S --needed --noconfirm \
-                base-devel pkgconf \
+                base-devel pkgconf gettext brightnessctl \
                 gtk3 gtk-layer-shell \
                 polkit lua lua-lgi lua-filesystem \
                 lightdm lightdm-gtk-greeter \
@@ -228,7 +225,7 @@ install_deps() {
         fedora|rhel|centos|rocky|almalinux)
             log_info "$(t installing_deps) (dnf)..."
             sudo dnf install -y \
-                gcc make pkgconfig \
+                gcc make pkgconfig gettext brightnessctl \
                 gtk3-devel gtk-layer-shell-devel \
                 polkit-devel pam-devel \
                 lua lua-lgi lua-filesystem \
@@ -244,7 +241,7 @@ install_deps() {
         opensuse*|suse|sles)
             log_info "$(t installing_deps) (zypper)..."
             sudo zypper install -y \
-                gcc make pkg-config \
+                gcc make pkgconfig gettext-tools brightnessctl \
                 gtk3-devel gtk-layer-shell-devel \
                 polkit-devel pam-devel \
                 lua53 lua53-lgi lua53-filesystem \
@@ -471,12 +468,23 @@ build_nede() {
 install_nede() {
     log_info "$(t installing)..."
 
-    # 5 бинарников
+    # 5 бинарников + дополнительные утилиты
     sudo install -Dm755 panel/nedepanel         /usr/local/bin/nedepanel
     sudo install -Dm755 desktop/nedesktop       /usr/local/bin/nedesktop
     sudo install -Dm755 nedeshot/nedess         /usr/local/bin/nedess
     sudo install -Dm755 nedeuac/nedeuac         /usr/local/bin/nedeuac
     sudo install -Dm755 launcher/nedelauncher   /usr/local/bin/nedelauncher
+    sudo install -Dm755 nedeosd/nedeosd         /usr/local/bin/nedeosd
+    sudo install -Dm755 nedesettings/nedesettings /usr/local/bin/nedesettings
+    sudo install -Dm644 data/applications/nedesettings.desktop \
+        /usr/share/applications/nedesettings.desktop
+    # переводы (gettext); без msgfmt .mo не собираются — интерфейс будет на английском
+    if ls po/*.mo >/dev/null 2>&1; then
+        sudo make -C po install LOCALEDIR=/usr/local/share/locale >/dev/null || \
+            log_warn "Translations were not installed"
+    else
+        log_warn "Translations not built (install gettext)"
+    fi
 
     # nepad (Lua-скрипт)
     if [ -f nepad/nepad.lua ]; then
@@ -542,6 +550,40 @@ EOFAUTO
         chmod +x "$autostart_dir/autostart"
     fi
 
+    # Копируем rc.xml из каталога установщика (с fallback на встроенный шаблон)
+    local src_rc="${SCRIPT_DIR}/labwc/rc.xml"
+    local target_dirs=("$HOME/.config/necompositor")
+    if [ "$autostart_dir" != "$HOME/.config/necompositor" ]; then
+        target_dirs+=("$autostart_dir")
+    fi
+
+    local cfg_dir
+    for cfg_dir in "${target_dirs[@]}"; do
+        mkdir -p "$cfg_dir"
+        if [ ! -f "$cfg_dir/rc.xml" ]; then
+            if [ -f "$src_rc" ]; then
+                cp "$src_rc" "$cfg_dir/rc.xml"
+            else
+                cat > "$cfg_dir/rc.xml" << 'EOFRC'
+<?xml version="1.0"?>
+<labwc_config>
+  <keyboard>
+    <default />
+    <!-- NeDE OSD media keys -->
+    <keybind key="XF86AudioRaiseVolume"><action name="Execute" command="nedeosd volume-up" /></keybind>
+    <keybind key="XF86AudioLowerVolume"><action name="Execute" command="nedeosd volume-down" /></keybind>
+    <keybind key="XF86AudioMute"><action name="Execute" command="nedeosd volume-mute" /></keybind>
+    <keybind key="XF86AudioMicMute"><action name="Execute" command="nedeosd mic-mute" /></keybind>
+    <keybind key="XF86MonBrightnessUp"><action name="Execute" command="nedeosd brightness-up" /></keybind>
+    <keybind key="XF86MonBrightnessDown"><action name="Execute" command="nedeosd brightness-down" /></keybind>
+    <!-- /NeDE OSD media keys -->
+  </keyboard>
+</labwc_config>
+EOFRC
+            fi
+        fi
+    done
+
     # PAM для polkit
     if [ ! -f /etc/pam.d/polkit-1 ]; then
         sudo tee /etc/pam.d/polkit-1 > /dev/null << 'EOFPAM'
@@ -593,6 +635,9 @@ uninstall_nede() {
     sudo rm -f /usr/local/bin/nedess
     sudo rm -f /usr/local/bin/nedeuac
     sudo rm -f /usr/local/bin/nedelauncher
+    sudo rm -f /usr/local/bin/nedeosd /usr/local/bin/nedesettings
+    sudo rm -f /usr/share/applications/nedesettings.desktop
+    sudo make -C po uninstall LOCALEDIR=/usr/local/share/locale >/dev/null 2>&1 || true
     sudo rm -f /usr/local/bin/nepad
     sudo rm -f /usr/local/bin/necompositor
     sudo rm -rf /usr/local/lib/necompositor

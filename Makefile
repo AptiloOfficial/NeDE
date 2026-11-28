@@ -2,6 +2,8 @@
 # Main Makefile
 
 PREFIX = /usr/local
+LOCALEDIR = $(PREFIX)/share/locale
+APPDIR = $(PREFIX)/share/applications
 BINDIR = $(PREFIX)/bin
 WAYLAND_SESSIONS = $(PREFIX)/share/wayland-sessions
 
@@ -26,6 +28,15 @@ components:
 	@echo "=== Preparing Launcher ==="
 	@$(MAKE) -C launcher
 	@echo ""
+	@echo "=== Building NeDE OSD ==="
+	@$(MAKE) -C nedeosd LOCALEDIR=$(LOCALEDIR)
+	@echo ""
+	@echo "=== Building NeDE Settings ==="
+	@$(MAKE) -C nedesettings LOCALEDIR=$(LOCALEDIR)
+	@echo ""
+	@echo "=== Building translations ==="
+	@$(MAKE) -C po || echo "! msgfmt (gettext) not found: translations skipped"
+	@echo ""
 	@echo "✓ All components built!"
 
 install: all
@@ -37,6 +48,11 @@ install: all
 	install -Dm755 nedeshot/nedess              $(DESTDIR)$(BINDIR)/nedess
 	install -Dm755 nedeuac/nedeuac              $(DESTDIR)$(BINDIR)/nedeuac
 	install -Dm755 launcher/nedelauncher        $(DESTDIR)$(BINDIR)/nedelauncher
+	install -Dm755 nedeosd/nedeosd              $(DESTDIR)$(BINDIR)/nedeosd
+	install -Dm755 nedesettings/nedesettings    $(DESTDIR)$(BINDIR)/nedesettings
+	install -Dm644 data/applications/nedesettings.desktop \
+		$(DESTDIR)$(APPDIR)/nedesettings.desktop
+	-$(MAKE) -C po install LOCALEDIR=$(LOCALEDIR) DESTDIR=$(DESTDIR)
 	
 	install -Dm644 data/wayland-sessions/nede.desktop \
 		$(DESTDIR)$(WAYLAND_SESSIONS)/nede.desktop
@@ -56,6 +72,9 @@ uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/nedess
 	rm -f $(DESTDIR)$(BINDIR)/nedeuac
 	rm -f $(DESTDIR)$(BINDIR)/nedelauncher
+	rm -f $(DESTDIR)$(BINDIR)/nedeosd $(DESTDIR)$(BINDIR)/nedesettings
+	rm -f $(DESTDIR)$(APPDIR)/nedesettings.desktop
+	-$(MAKE) -C po uninstall LOCALEDIR=$(LOCALEDIR) DESTDIR=$(DESTDIR)
 	rm -f $(DESTDIR)$(WAYLAND_SESSIONS)/nede.desktop
 	@echo "✓ NeDE uninstalled"
 
@@ -66,6 +85,9 @@ clean:
 	@$(MAKE) -C nedeshot clean
 	@$(MAKE) -C nedeuac clean
 	@$(MAKE) -C launcher clean
+	@$(MAKE) -C nedeosd clean
+	@$(MAKE) -C nedesettings clean
+	@$(MAKE) -C po clean
 
 dist: clean
 	@mkdir -p dist
@@ -76,6 +98,9 @@ dist: clean
 		--exclude='panel/nedepanel' \
 		--exclude='desktop/nedesktop' \
 		--exclude='nedeshot/nedess' \
+		--exclude='nedeosd/nedeosd' \
+		--exclude='nedesettings/nedesettings' \
+		--exclude='po/*.mo' \
 		--exclude='nedeuac/nedeuac' \
 		.
 	@echo "✓ Package: dist/$(PACKAGE).tar.gz"

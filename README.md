@@ -1,35 +1,75 @@
- ![NeDE in Ryzen 7](screenshots/screenshot_2026-10-08_10-04-02.png)
+ <img width="1366" height="768" alt="screenshot_2026-04-14_01-07-34" src="https://github.com/user-attachments/assets/3654b3d6-0c99-44d4-96af-435675c163e8" />
+# NeDE — Efficient Desktop Environment
 
-# NeDE - Nede Efficient Desktop Enviroment 
+Lightweight modular DE for Linux based on **Wayland**.
 
-NeDE - Light DE for Linux/Unix systems in **Wayland**
+## Components
 
-**What is NeDE?**
+| Component | Description | Stack | RAM |
+| --- | --- | --- | --- |
+| **NedePanel** | Taskbar | C + GTK3 + LayerShell | ~33 MB |
+| **NeDE Launcher** | App Launcher | Lua + GTK3 | ~10 MB |
+| **NeDE Desktop** | Desktop | C + GTK3 | ~20 MB |
+| **NeDE ScreenShot** | Screenshot tool | C + GTK3 | ~15 MB |
+| **NeDE UAC** | Polkit agent | C + GTK3 + Polkit | ~25 MB |
+| **NeDE Settings** | Settings (theme, keyboard, OSD, language) | C + GTK3 | on demand |
+| **NeDE OSD** | Volume / brightness popups | C + GTK3 + LayerShell | on demand |
+| **LabWC** | Compositor Wayland | wlroots | ~80 MB |
+**Total:** ~200 MB RAM for the entire DE. **
 
-NeDE is a lightweight Wayland desktop environment built on our own NeCompositor. Written in C, GTK3, and LuaLGI, NeDE is a great alternative if you want to switch from heavier DEs.
+## Dependencies
 
-* **nedepanel** - C, GTK3 (~45 MB RAM)
-* **nedesktop** - C, GTK3 (~20 MB RAM)
-* **nedeuac** - C, GTK3 + Polkit + PAM (~25 MB RAM)
-* **nedess** - C, GTK3
-* **nedelauncher** - LuaLGI
-* **NePad** - LuaLGI
-* **NeCompositor** - C, labwc, wlroots (~70 MB RAM)
+```bash
+sudo apt install \
+    gtk-layer-shell \
+    pipewire pipewire-pulse wireplumber \
+    grim slurp wl-clipboard wlrctl \
+    brightnessctl gettext \
+    network-manager \
+    lightdm lightdm-gtk-greeter
 
----
-**Is this project stable?**
-No, NeDE has not been officially released yet (current version is 0.2.0a) and may contain bugs. 
-However, NeDE can be usable if you are familiar with Linux and the terminal (bash).
+ru
+# NeDE — Efficient Desktop Environment
+
+Легковесная модульная DE для Linux на базе **Wayland**.
+
+## Компоненты
+
+| Компонент | Описание | Стек | RAM |
+|-----------|----------|------|-----|
+| **NedePanel** | Панель задач | C + GTK3 + LayerShell | ~33 MB |
+| **NeDE Launcher** | Лаунчер | Lua + GTK3 | ~10 MB |
+| **NeDE Desktop** | Рабочий стол | C + GTK3 | ~20 MB |
+| **NeDE ScreenShot** | Скриншотер | C + GTK3 | ~15 MB |
+| **NeDE UAC** | Polkit-агент | C + GTK3 + Polkit | ~25 MB |
+| **LabWC** | Композитор Wayland | wlroots | ~80 MB |
+
+**Итого:** ~200 MB RAM для всей DE! *
+
+## Зависимости
+
+```bash
+sudo apt install \
+    gtk-layer-shell \
+    pipewire pipewire-pulse wireplumber \
+    grim slurp wl-clipboard wlrctl \
+    network-manager \
+    lightdm lightdm-gtk-greeter
+
+ * Потребление ОЗУ NeDE может быть разной или неточной. Это зависит от вашей ОЗУ, например на 16 ГБ у вас потребление может быть 700 мб - это нормально для Linux.
+ ** RAM usage of NeDE may vary or be inaccurate. It depends on your total RAM—for example, with 16 GB installed, memory usage might reach around 700 MB, which is normal for Linux.
 
 
+## NeDE Settings, NeDE OSD and languages
 
-**System Requirements**
+Run `nedesettings` (or find "NeDE Settings" in the launcher). Config files:
+`~/.config/nede/nede.conf` (language, OSD), `~/.config/<compositor>/themerc-override`
+and `environment` (colours, keyboard layouts; `<compositor>` is `necompositor` or `labwc`).
 
-Example, NeDE in old Intel Celeron: 
-<img width="1366" height="768" alt="screenshot_2026-04-14_01-07-34" src="https://github.com/user-attachments/assets/3654b3d6-0c99-44d4-96af-435675c163e8" />
+`nedeosd` has no daemon: bind it to the media keys (already done in
+`config/labwc/rc.xml`): `nedeosd volume-up|volume-down|volume-mute|mic-mute|brightness-up|brightness-down`,
+or show a custom popup: `nedeosd show --icon NAME --value 60 --text "..."`.
 
-* **CPU:** 1 GHz
-* **RAM:** 512 MB *(note: 512 MB won't be enough for web browsing)*
-* **GPU:** Any card supporting Wayland (nearly all modern GPUs)
-* **Storage:** ~2 GB of free space
-
+**Adding a language:** `cp po/nede.pot po/<code>.po`, translate, add `<code>` to `LINGUAS`
+in `po/Makefile` and to `NEDE_LANGS` in `common/nede-common.h`. Mark new strings in code
+with `_("...")` and run `make -C po update-po`.

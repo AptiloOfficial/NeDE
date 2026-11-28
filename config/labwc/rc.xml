@@ -20,6 +20,26 @@
     <keybind key="Print">
       <action name="Execute" command="nedeshot" />
     </keybind>
+
+    <!-- Media keys -> NeDE OSD (changes the value and shows the popup) -->
+    <keybind key="XF86AudioRaiseVolume">
+      <action name="Execute" command="nedeosd volume-up" />
+    </keybind>
+    <keybind key="XF86AudioLowerVolume">
+      <action name="Execute" command="nedeosd volume-down" />
+    </keybind>
+    <keybind key="XF86AudioMute">
+      <action name="Execute" command="nedeosd volume-mute" />
+    </keybind>
+    <keybind key="XF86AudioMicMute">
+      <action name="Execute" command="nedeosd mic-mute" />
+    </keybind>
+    <keybind key="XF86MonBrightnessUp">
+      <action name="Execute" command="nedeosd brightness-up" />
+    </keybind>
+    <keybind key="XF86MonBrightnessDown">
+      <action name="Execute" command="nedeosd brightness-down" />
+    </keybind>
   </keyboard>
 
   <keyboard>

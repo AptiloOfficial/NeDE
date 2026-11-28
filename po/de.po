@@ -1,0 +1,236 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: NeDE 0.2.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Active title bar"
+msgstr "Titelleiste (aktiv)"
+
+msgid "Inactive title bar"
+msgstr "Titelleiste (inaktiv)"
+
+msgid "Active title text"
+msgstr "Titeltext (aktiv)"
+
+msgid "Inactive title text"
+msgstr "Titeltext (inaktiv)"
+
+msgid "Active window border"
+msgstr "Rahmen (aktiv)"
+
+msgid "Inactive window border"
+msgstr "Rahmen (inaktiv)"
+
+msgid "Background"
+msgstr "Hintergrund"
+
+msgid "Border"
+msgstr "Rahmen"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "No switching shortcut"
+msgstr "Kein Tastenkürzel"
+
+msgid "Alt + Shift"
+msgstr "Alt + Umschalt"
+
+msgid "Ctrl + Shift"
+msgstr "Strg + Umschalt"
+
+msgid "Super + Space"
+msgstr "Super + Leertaste"
+
+msgid "Alt + Space"
+msgstr "Alt + Leertaste"
+
+msgid "Caps Lock"
+msgstr "Feststelltaste"
+
+msgid "Small"
+msgstr "Klein"
+
+msgid "Medium"
+msgstr "Mittel"
+
+msgid "Large"
+msgstr "Groß"
+
+msgid "Media keys are set up."
+msgstr "Medientasten sind eingerichtet."
+
+msgid "rc.xml already binds some media keys. Edit it manually to use nedeosd."
+msgstr "In rc.xml sind bereits einige Medientasten belegt. Bearbeiten Sie die Datei manuell, um nedeosd zu verwenden."
+
+msgid "Media keys are not set up: the volume, brightness and microphone keys will not show the OSD."
+msgstr "Medientasten sind nicht eingerichtet: Die Tasten für Lautstärke, Helligkeit und Mikrofon zeigen kein OSD an."
+
+msgid "Media keys configured."
+msgstr "Medientasten eingerichtet."
+
+msgid "Could not update rc.xml."
+msgstr "rc.xml konnte nicht aktualisiert werden."
+
+msgid "Border width (px)"
+msgstr "Rahmenbreite (px)"
+
+msgid "Windows"
+msgstr "Fenster"
+
+msgid "Applied immediately by reloading the compositor."
+msgstr "Wird sofort angewendet, indem der Compositor neu geladen wird."
+
+msgid "Appearance"
+msgstr "Erscheinungsbild"
+
+msgid "Keyboard layouts"
+msgstr "Tastaturlayouts"
+
+msgid "Switch layout with"
+msgstr "Layout wechseln mit"
+
+msgid "Layouts are XKB codes separated by commas, for example: us,ru,de. Changes take effect after you log in again."
+msgstr "Layouts sind XKB-Kürzel, durch Kommas getrennt, zum Beispiel: us,ru,de. Änderungen werden nach der nächsten Anmeldung wirksam."
+
+msgid "Keyboard"
+msgstr "Tastatur"
+
+msgid "Show on-screen display"
+msgstr "Bildschirmanzeige (OSD) anzeigen"
+
+msgid "Position"
+msgstr "Position"
+
+msgid "Size"
+msgstr "Größe"
+
+msgid "Show percentage"
+msgstr "Prozentwert anzeigen"
+
+msgid "Display time (ms)"
+msgstr "Anzeigedauer (ms)"
+
+msgid "Volume step (%)"
+msgstr "Lautstärkeschritt (%)"
+
+msgid "Brightness step (%)"
+msgstr "Helligkeitsschritt (%)"
+
+msgid "Maximum volume (%)"
+msgstr "Maximale Lautstärke (%)"
+
+msgid "Preview"
+msgstr "Vorschau"
+
+msgid "Set up media keys"
+msgstr "Medientasten einrichten"
+
+msgid "Volume and brightness popup"
+msgstr "Einblendung für Lautstärke und Helligkeit"
+
+msgid "Media keys"
+msgstr "Medientasten"
+
+msgid "Window switcher (Alt+Tab)"
+msgstr "Fensterwechsler (Alt+Tab)"
+
+msgid "On-screen display"
+msgstr "Bildschirmanzeige (OSD)"
+
+msgid "System default"
+msgstr "Systemstandard"
+
+msgid "Interface language"
+msgstr "Oberflächensprache"
+
+msgid "Applies to NeDE Settings and NeDE OSD. Settings restarts itself when the language changes."
+msgstr "Gilt für NeDE Settings und NeDE OSD. Die Einstellungen starten sich bei einem Sprachwechsel selbst neu."
+
+msgid "Language"
+msgstr "Sprache"
+
+msgid "Efficient Desktop Environment"
+msgstr "Effiziente Desktop-Umgebung"
+
+#, c-format
+msgid "Compositor config: %s\nNeDE config: %s"
+msgstr "Compositor-Konfiguration: %s\nNeDE-Konfiguration: %s"
+
+msgid "About"
+msgstr "Info"
+
+msgid "Custom (unchanged)"
+msgstr "Benutzerdefiniert (unverändert)"
+
+msgid "Invalid layout list. Use letters, commas and brackets only."
+msgstr "Ungültige Layout-Liste. Erlaubt sind nur Buchstaben, Ziffern, Kommas und Klammern."
+
+msgid "Could not write some configuration files."
+msgstr "Einige Konfigurationsdateien konnten nicht geschrieben werden."
+
+msgid "Settings applied."
+msgstr "Einstellungen angewendet."
+
+msgid "Could not start nedeosd."
+msgstr "nedeosd konnte nicht gestartet werden."
+
+msgid "Defaults restored. Press Apply to save."
+msgstr "Standardwerte wiederhergestellt. Zum Speichern „Anwenden“ drücken."
+
+msgid "NeDE Settings"
+msgstr "NeDE-Einstellungen"
+
+msgid "Restore defaults"
+msgstr "Standard wiederherstellen"
+
+msgid "Apply"
+msgstr "Anwenden"
+
+msgid "Audio unavailable (is pactl installed?)"
+msgstr "Audio nicht verfügbar (ist pactl installiert?)"
+
+msgid "Muted"
+msgstr "Stumm"
+
+msgid "Microphone unavailable"
+msgstr "Mikrofon nicht verfügbar"
+
+msgid "Microphone muted"
+msgstr "Mikrofon stummgeschaltet"
+
+msgid "Microphone on"
+msgstr "Mikrofon an"
+
+msgid "Brightness unavailable (is brightnessctl installed?)"
+msgstr "Helligkeit nicht verfügbar (ist brightnessctl installiert?)"
+
+msgid "Cannot change brightness"
+msgstr "Helligkeit kann nicht geändert werden"
+
+msgid "Bottom center"
+msgstr "Unten mittig"
+
+msgid "Top center"
+msgstr "Oben mittig"
+
+msgid "Center"
+msgstr "Mitte"
+
+msgid "Bottom left"
+msgstr "Unten links"
+
+msgid "Bottom right"
+msgstr "Unten rechts"
+
+msgid "Top left"
+msgstr "Oben links"
+
+msgid "Top right"
+msgstr "Oben rechts"
+

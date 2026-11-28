@@ -1,0 +1,236 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: NeDE 0.2.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Active title bar"
+msgstr "Заголовок активного вікна"
+
+msgid "Inactive title bar"
+msgstr "Заголовок неактивного вікна"
+
+msgid "Active title text"
+msgstr "Текст заголовка активного вікна"
+
+msgid "Inactive title text"
+msgstr "Текст заголовка неактивного вікна"
+
+msgid "Active window border"
+msgstr "Рамка активного вікна"
+
+msgid "Inactive window border"
+msgstr "Рамка неактивного вікна"
+
+msgid "Background"
+msgstr "Тло"
+
+msgid "Border"
+msgstr "Рамка"
+
+msgid "Text"
+msgstr "Текст"
+
+msgid "No switching shortcut"
+msgstr "Без поєднання клавіш"
+
+msgid "Alt + Shift"
+msgstr "Alt + Shift"
+
+msgid "Ctrl + Shift"
+msgstr "Ctrl + Shift"
+
+msgid "Super + Space"
+msgstr "Super + Пробіл"
+
+msgid "Alt + Space"
+msgstr "Alt + Пробіл"
+
+msgid "Caps Lock"
+msgstr "Caps Lock"
+
+msgid "Small"
+msgstr "Малий"
+
+msgid "Medium"
+msgstr "Середній"
+
+msgid "Large"
+msgstr "Великий"
+
+msgid "Media keys are set up."
+msgstr "Медіа-клавіші налаштовано."
+
+msgid "rc.xml already binds some media keys. Edit it manually to use nedeosd."
+msgstr "У rc.xml уже призначено деякі медіа-клавіші. Щоб використовувати nedeosd, відредагуйте файл вручну."
+
+msgid "Media keys are not set up: the volume, brightness and microphone keys will not show the OSD."
+msgstr "Медіа-клавіші не налаштовано: клавіші гучності, яскравості та мікрофона не показуватимуть OSD."
+
+msgid "Media keys configured."
+msgstr "Медіа-клавіші налаштовано."
+
+msgid "Could not update rc.xml."
+msgstr "Не вдалося оновити rc.xml."
+
+msgid "Border width (px)"
+msgstr "Товщина рамки (px)"
+
+msgid "Windows"
+msgstr "Вікна"
+
+msgid "Applied immediately by reloading the compositor."
+msgstr "Застосовується одразу — композитор перечитує конфігурацію."
+
+msgid "Appearance"
+msgstr "Оформлення"
+
+msgid "Keyboard layouts"
+msgstr "Розкладки клавіатури"
+
+msgid "Switch layout with"
+msgstr "Перемикати розкладку"
+
+msgid "Layouts are XKB codes separated by commas, for example: us,ru,de. Changes take effect after you log in again."
+msgstr "Розкладки задаються кодами XKB через кому, наприклад: us,ua,de. Зміни набудуть чинності після повторного входу в систему."
+
+msgid "Keyboard"
+msgstr "Клавіатура"
+
+msgid "Show on-screen display"
+msgstr "Показувати екранні сповіщення"
+
+msgid "Position"
+msgstr "Розташування"
+
+msgid "Size"
+msgstr "Розмір"
+
+msgid "Show percentage"
+msgstr "Показувати відсотки"
+
+msgid "Display time (ms)"
+msgstr "Час показу (мс)"
+
+msgid "Volume step (%)"
+msgstr "Крок гучності (%)"
+
+msgid "Brightness step (%)"
+msgstr "Крок яскравості (%)"
+
+msgid "Maximum volume (%)"
+msgstr "Максимальна гучність (%)"
+
+msgid "Preview"
+msgstr "Попередній перегляд"
+
+msgid "Set up media keys"
+msgstr "Налаштувати медіа-клавіші"
+
+msgid "Volume and brightness popup"
+msgstr "Спливаюче вікно гучності та яскравості"
+
+msgid "Media keys"
+msgstr "Медіа-клавіші"
+
+msgid "Window switcher (Alt+Tab)"
+msgstr "Перемикання вікон (Alt+Tab)"
+
+msgid "On-screen display"
+msgstr "Екранні сповіщення (OSD)"
+
+msgid "System default"
+msgstr "Як у системі"
+
+msgid "Interface language"
+msgstr "Мова інтерфейсу"
+
+msgid "Applies to NeDE Settings and NeDE OSD. Settings restarts itself when the language changes."
+msgstr "Діє для NeDE Settings та NeDE OSD. Під час зміни мови Налаштування перезапустяться автоматично."
+
+msgid "Language"
+msgstr "Мова"
+
+msgid "Efficient Desktop Environment"
+msgstr "Ефективне середовище робочого столу"
+
+#, c-format
+msgid "Compositor config: %s\nNeDE config: %s"
+msgstr "Конфігурація композитора: %s\nКонфігурація NeDE: %s"
+
+msgid "About"
+msgstr "Про систему"
+
+msgid "Custom (unchanged)"
+msgstr "Власне значення (без змін)"
+
+msgid "Invalid layout list. Use letters, commas and brackets only."
+msgstr "Неправильний список розкладок. Припустимі лише літери, цифри, коми та дужки."
+
+msgid "Could not write some configuration files."
+msgstr "Не вдалося записати частину файлів конфігурації."
+
+msgid "Settings applied."
+msgstr "Налаштування застосовано."
+
+msgid "Could not start nedeosd."
+msgstr "Не вдалося запустити nedeosd."
+
+msgid "Defaults restored. Press Apply to save."
+msgstr "Значення за замовчуванням відновлено. Натисніть «Застосувати», щоб зберегти."
+
+msgid "NeDE Settings"
+msgstr "Налаштування NeDE"
+
+msgid "Restore defaults"
+msgstr "Скинути"
+
+msgid "Apply"
+msgstr "Застосувати"
+
+msgid "Audio unavailable (is pactl installed?)"
+msgstr "Звук недоступний (чи встановлено pactl?)"
+
+msgid "Muted"
+msgstr "Звук вимкнено"
+
+msgid "Microphone unavailable"
+msgstr "Мікрофон недоступний"
+
+msgid "Microphone muted"
+msgstr "Мікрофон вимкнено"
+
+msgid "Microphone on"
+msgstr "Мікрофон увімкнено"
+
+msgid "Brightness unavailable (is brightnessctl installed?)"
+msgstr "Яскравість недоступна (чи встановлено brightnessctl?)"
+
+msgid "Cannot change brightness"
+msgstr "Не вдалося змінити яскравість"
+
+msgid "Bottom center"
+msgstr "Знизу по центру"
+
+msgid "Top center"
+msgstr "Зверху по центру"
+
+msgid "Center"
+msgstr "По центру"
+
+msgid "Bottom left"
+msgstr "Знизу ліворуч"
+
+msgid "Bottom right"
+msgstr "Знизу праворуч"
+
+msgid "Top left"
+msgstr "Зверху ліворуч"
+
+msgid "Top right"
+msgstr "Зверху праворуч"
+

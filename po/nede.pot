@@ -1,0 +1,236 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: NeDE 0.2.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Active title bar"
+msgstr ""
+
+msgid "Inactive title bar"
+msgstr ""
+
+msgid "Active title text"
+msgstr ""
+
+msgid "Inactive title text"
+msgstr ""
+
+msgid "Active window border"
+msgstr ""
+
+msgid "Inactive window border"
+msgstr ""
+
+msgid "Background"
+msgstr ""
+
+msgid "Border"
+msgstr ""
+
+msgid "Text"
+msgstr ""
+
+msgid "No switching shortcut"
+msgstr ""
+
+msgid "Alt + Shift"
+msgstr ""
+
+msgid "Ctrl + Shift"
+msgstr ""
+
+msgid "Super + Space"
+msgstr ""
+
+msgid "Alt + Space"
+msgstr ""
+
+msgid "Caps Lock"
+msgstr ""
+
+msgid "Small"
+msgstr ""
+
+msgid "Medium"
+msgstr ""
+
+msgid "Large"
+msgstr ""
+
+msgid "Media keys are set up."
+msgstr ""
+
+msgid "rc.xml already binds some media keys. Edit it manually to use nedeosd."
+msgstr ""
+
+msgid "Media keys are not set up: the volume, brightness and microphone keys will not show the OSD."
+msgstr ""
+
+msgid "Media keys configured."
+msgstr ""
+
+msgid "Could not update rc.xml."
+msgstr ""
+
+msgid "Border width (px)"
+msgstr ""
+
+msgid "Windows"
+msgstr ""
+
+msgid "Applied immediately by reloading the compositor."
+msgstr ""
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Keyboard layouts"
+msgstr ""
+
+msgid "Switch layout with"
+msgstr ""
+
+msgid "Layouts are XKB codes separated by commas, for example: us,ru,de. Changes take effect after you log in again."
+msgstr ""
+
+msgid "Keyboard"
+msgstr ""
+
+msgid "Show on-screen display"
+msgstr ""
+
+msgid "Position"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Show percentage"
+msgstr ""
+
+msgid "Display time (ms)"
+msgstr ""
+
+msgid "Volume step (%)"
+msgstr ""
+
+msgid "Brightness step (%)"
+msgstr ""
+
+msgid "Maximum volume (%)"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Set up media keys"
+msgstr ""
+
+msgid "Volume and brightness popup"
+msgstr ""
+
+msgid "Media keys"
+msgstr ""
+
+msgid "Window switcher (Alt+Tab)"
+msgstr ""
+
+msgid "On-screen display"
+msgstr ""
+
+msgid "System default"
+msgstr ""
+
+msgid "Interface language"
+msgstr ""
+
+msgid "Applies to NeDE Settings and NeDE OSD. Settings restarts itself when the language changes."
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Efficient Desktop Environment"
+msgstr ""
+
+#, c-format
+msgid "Compositor config: %s\nNeDE config: %s"
+msgstr ""
+
+msgid "About"
+msgstr ""
+
+msgid "Custom (unchanged)"
+msgstr ""
+
+msgid "Invalid layout list. Use letters, commas and brackets only."
+msgstr ""
+
+msgid "Could not write some configuration files."
+msgstr ""
+
+msgid "Settings applied."
+msgstr ""
+
+msgid "Could not start nedeosd."
+msgstr ""
+
+msgid "Defaults restored. Press Apply to save."
+msgstr ""
+
+msgid "NeDE Settings"
+msgstr ""
+
+msgid "Restore defaults"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Audio unavailable (is pactl installed?)"
+msgstr ""
+
+msgid "Muted"
+msgstr ""
+
+msgid "Microphone unavailable"
+msgstr ""
+
+msgid "Microphone muted"
+msgstr ""
+
+msgid "Microphone on"
+msgstr ""
+
+msgid "Brightness unavailable (is brightnessctl installed?)"
+msgstr ""
+
+msgid "Cannot change brightness"
+msgstr ""
+
+msgid "Bottom center"
+msgstr ""
+
+msgid "Top center"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Bottom left"
+msgstr ""
+
+msgid "Bottom right"
+msgstr ""
+
+msgid "Top left"
+msgstr ""
+
+msgid "Top right"
+msgstr ""
+

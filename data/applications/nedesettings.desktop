@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=NeDE Settings
+Name[ru]=Настройки NeDE
+Name[uk]=Налаштування NeDE
+Name[de]=NeDE-Einstellungen
+Name[zh_CN]=NeDE 设置
+Comment=Configure the NeDE desktop and on-screen display
+Comment[ru]=Настройка рабочей среды NeDE и экранных уведомлений
+Comment[uk]=Налаштування середовища NeDE та екранних сповіщень
+Comment[de]=NeDE-Desktop und Bildschirmanzeige konfigurieren
+Comment[zh_CN]=配置 NeDE 桌面和屏幕提示
+Exec=nedesettings
+Icon=preferences-system
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;

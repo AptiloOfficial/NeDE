@@ -33,7 +33,7 @@ Example, NeDE in old Intel Celeron:
 FAQ:
 
 **Is this project stable?**
-No, NeDE has not been officially released yet (current version is 0.2.0a) and may contain bugs. 
+No, NeDE has not been officially released yet (current version is 0.2.7b) and may contain bugs. 
 However, NeDE can be usable if you are familiar with Linux and the terminal (bash).
 
 **What's about X11 support?**

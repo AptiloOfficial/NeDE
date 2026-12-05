@@ -149,8 +149,8 @@ msgstr "Systemstandard"
 msgid "Interface language"
 msgstr "Oberflächensprache"
 
-msgid "Applies to NeDE Settings and NeDE OSD. Settings restarts itself when the language changes."
-msgstr "Gilt für NeDE Settings und NeDE OSD. Die Einstellungen starten sich bei einem Sprachwechsel selbst neu."
+msgid "Applies to all NeDE programs. Settings restarts itself when the language changes; the panel and desktop use the new language after you log in again."
+msgstr "Gilt für alle NeDE-Programme. Die Einstellungen starten sich bei einem Sprachwechsel selbst neu; Leiste und Desktop verwenden die neue Sprache nach der nächsten Anmeldung."
 
 msgid "Language"
 msgstr "Sprache"
@@ -164,6 +164,93 @@ msgstr "Compositor-Konfiguration: %s\nNeDE-Konfiguration: %s"
 
 msgid "About"
 msgstr "Info"
+
+msgid "curl was not found. Install curl to check for updates."
+msgstr "curl wurde nicht gefunden. Installieren Sie curl, um nach Updates zu suchen."
+
+#, c-format
+msgid "Could not reach GitHub (curl error %d)."
+msgstr "GitHub ist nicht erreichbar (curl-Fehler %d)."
+
+msgid "Unexpected answer from GitHub."
+msgstr "Unerwartete Antwort von GitHub."
+
+#, c-format
+msgid "Version %s is available."
+msgstr "Version %s ist verfügbar."
+
+msgid "The download is verified with its published SHA-256 checksum."
+msgstr "Der Download wird mit der veröffentlichten SHA-256-Prüfsumme verifiziert."
+
+msgid "This release publishes no checksum; the download is protected by HTTPS only."
+msgstr "Für diese Version ist keine Prüfsumme veröffentlicht; der Download ist nur durch HTTPS geschützt."
+
+#, c-format
+msgid "You are up to date (version %s)."
+msgstr "Sie sind auf dem neuesten Stand (Version %s)."
+
+msgid "Checking for updates…"
+msgstr "Suche nach Updates…"
+
+msgid "Download failed."
+msgstr "Download fehlgeschlagen."
+
+msgid "Checksum mismatch: the downloaded file was removed."
+msgstr "Prüfsumme stimmt nicht überein: Die heruntergeladene Datei wurde gelöscht."
+
+msgid "Could not unpack the archive."
+msgstr "Das Archiv konnte nicht entpackt werden."
+
+msgid "install.sh was not found in the archive."
+msgstr "install.sh wurde im Archiv nicht gefunden."
+
+msgid "Press Enter to close this window"
+msgstr "Zum Schließen dieses Fensters Eingabetaste drücken"
+
+msgid "The installer is running in a terminal window."
+msgstr "Das Installationsprogramm läuft in einem Terminalfenster."
+
+msgid "Log out and in again when it has finished."
+msgstr "Melden Sie sich danach ab und wieder an."
+
+#, c-format
+msgid "No terminal emulator found. Run this in a terminal:\n%s"
+msgstr "Kein Terminalemulator gefunden. Führen Sie dies in einem Terminal aus:\n%s"
+
+#, c-format
+msgid "Install NeDE %s?"
+msgstr "NeDE %s installieren?"
+
+msgid "The release is downloaded, then its installer runs in a terminal window and asks for your password (sudo)."
+msgstr "Die Version wird heruntergeladen, danach läuft ihr Installationsprogramm in einem Terminalfenster und fragt nach Ihrem Passwort (sudo)."
+
+msgid "Cancel"
+msgstr "Abbrechen"
+
+msgid "Install"
+msgstr "Installieren"
+
+#, c-format
+msgid "Downloading %s…"
+msgstr "%s wird heruntergeladen…"
+
+msgid "Installed version"
+msgstr "Installierte Version"
+
+msgid "Check for updates when Settings starts"
+msgstr "Beim Start der Einstellungen nach Updates suchen"
+
+msgid "Check for updates"
+msgstr "Nach Updates suchen"
+
+msgid "Download and install"
+msgstr "Herunterladen und installieren"
+
+msgid "Release notes"
+msgstr "Versionshinweise"
+
+msgid "Updates"
+msgstr "Updates"
 
 msgid "Custom (unchanged)"
 msgstr "Benutzerdefiniert (unverändert)"
@@ -185,6 +272,15 @@ msgstr "Standardwerte wiederhergestellt. Zum Speichern „Anwenden“ drücken."
 
 msgid "NeDE Settings"
 msgstr "NeDE-Einstellungen"
+
+msgid "Sound"
+msgstr "Ton"
+
+msgid "Wi-Fi"
+msgstr "WLAN"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
 
 msgid "Restore defaults"
 msgstr "Standard wiederherstellen"
@@ -233,4 +329,410 @@ msgstr "Oben links"
 
 msgid "Top right"
 msgstr "Oben rechts"
+
+msgid "Saver"
+msgstr "Sparen"
+
+msgid "Balanced"
+msgstr "Ausgewogen"
+
+msgid "Performance"
+msgstr "Leistung"
+
+msgid "Volume unavailable (pactl)"
+msgstr "Lautstärke nicht verfügbar (pactl)"
+
+#, c-format
+msgid "Volume: %d%%"
+msgstr "Lautstärke: %d%%"
+
+msgid "Unmute"
+msgstr "Stummschaltung aufheben"
+
+msgid "Mute"
+msgstr "Stummschalten"
+
+msgid "No output devices"
+msgstr "Keine Ausgabegeräte"
+
+msgid "Volume"
+msgstr "Lautstärke"
+
+msgid "Output device"
+msgstr "Ausgabegerät"
+
+msgid "Unknown"
+msgstr "Unbekannt"
+
+msgid "Charging"
+msgstr "Wird geladen"
+
+msgid "Discharging"
+msgstr "Wird entladen"
+
+msgid "Full"
+msgstr "Voll"
+
+msgid "Not charging"
+msgstr "Lädt nicht"
+
+msgid "AC power (no battery)"
+msgstr "Netzbetrieb (kein Akku)"
+
+#, c-format
+msgid "Battery: %d%% (%s)"
+msgstr "Akku: %d%% (%s)"
+
+#, c-format
+msgid "Charge level: %d%%"
+msgstr "Ladestand: %d%%"
+
+msgid "Battery low"
+msgstr "Akkustand niedrig"
+
+msgid "No battery detected"
+msgstr "Kein Akku erkannt"
+
+msgid "Status"
+msgstr "Status"
+
+#, c-format
+msgid "%d h %02d min"
+msgstr "%d Std. %02d Min."
+
+msgid "Until full"
+msgstr "Bis voll"
+
+msgid "Time left"
+msgstr "Verbleibende Zeit"
+
+msgid "Power source"
+msgstr "Stromquelle"
+
+msgid "AC adapter"
+msgstr "Netzteil"
+
+msgid "Battery"
+msgstr "Akku"
+
+msgid "Health"
+msgstr "Akkugesundheit"
+
+msgid "Cycles"
+msgstr "Ladezyklen"
+
+msgid "Power profile"
+msgstr "Energieprofil"
+
+msgid "Not connected"
+msgstr "Nicht verbunden"
+
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr "WLAN: %s"
+
+msgid "Ethernet"
+msgstr "Ethernet"
+
+msgid "Connecting…"
+msgstr "Verbinden…"
+
+msgid "open"
+msgstr "offen"
+
+msgid "Wi-Fi is off"
+msgstr "WLAN ist aus"
+
+msgid "Could not list networks"
+msgstr "Netzwerke konnten nicht aufgelistet werden"
+
+#, c-format
+msgid "Networks found: %u"
+msgstr "Gefundene Netzwerke: %u"
+
+msgid "No networks found"
+msgstr "Keine Netzwerke gefunden"
+
+msgid "Scanning…"
+msgstr "Suche läuft…"
+
+msgid "Loading…"
+msgstr "Wird geladen…"
+
+#, c-format
+msgid "Connected to %s"
+msgstr "Verbunden mit %s"
+
+msgid "Wrong password? Try again for"
+msgstr "Falsches Passwort? Erneut versuchen für"
+
+msgid "Password for"
+msgstr "Passwort für"
+
+msgid "Connection failed"
+msgstr "Verbindung fehlgeschlagen"
+
+msgid "Password required"
+msgstr "Passwort erforderlich"
+
+msgid "Unsupported network name"
+msgstr "Nicht unterstützter Netzwerkname"
+
+#, c-format
+msgid "Connecting to %s…"
+msgstr "Verbindung mit %s wird hergestellt…"
+
+msgid "Disconnecting…"
+msgstr "Trennen…"
+
+msgid "Rescan"
+msgstr "Neu suchen"
+
+msgid "Connect"
+msgstr "Verbinden"
+
+msgid "Applications"
+msgstr "Anwendungen"
+
+msgid "Clear trash?"
+msgstr "Papierkorb leeren?"
+
+msgid "Think twice, you won't be able to recover data."
+msgstr "Überlegen Sie es sich gut: Die Daten können nicht wiederhergestellt werden."
+
+#, c-format
+msgid "Clear bin? (%d objects)"
+msgstr "Papierkorb leeren? (%d Objekte)"
+
+msgid "Create folder"
+msgstr "Ordner erstellen"
+
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+msgid "Clear bin?"
+msgstr "Papierkorb leeren?"
+
+msgid "Open Bin"
+msgstr "Papierkorb öffnen"
+
+msgid "Bin"
+msgstr "Papierkorb"
+
+msgid "Authenticating..."
+msgstr "Authentifizierung läuft..."
+
+msgid "Authentication Required"
+msgstr "Authentifizierung erforderlich"
+
+msgid "Authentication is required"
+msgstr "Authentifizierung ist erforderlich"
+
+msgid "Password"
+msgstr "Passwort"
+
+msgid "Authenticate"
+msgstr "Authentifizieren"
+
+msgid "Authentication failed. Try again."
+msgstr "Authentifizierung fehlgeschlagen. Bitte erneut versuchen."
+
+msgid "Authentication could not be started."
+msgstr "Die Authentifizierung konnte nicht gestartet werden."
+
+msgid "v Saved..."
+msgstr "v Gespeichert..."
+
+msgid "Copied..."
+msgstr "Kopiert..."
+
+msgid "New ScreenShot..."
+msgstr "Neuer Screenshot..."
+
+msgid "O Shot Again"
+msgstr "O Erneut aufnehmen"
+
+msgid "/ Save"
+msgstr "/ Speichern"
+
+msgid "> Copy"
+msgstr "> Kopieren"
+
+msgid "X Close"
+msgstr "X Schließen"
+
+msgid "ScreenShot saved."
+msgstr "Screenshot gespeichert."
+
+msgid "Shutdown"
+msgstr "Herunterfahren"
+
+msgid "Reboot"
+msgstr "Neu starten"
+
+msgid "Suspend"
+msgstr "Bereitschaft"
+
+msgid "Hibernate"
+msgstr "Ruhezustand"
+
+msgid "Logout"
+msgstr "Abmelden"
+
+msgid "Search applications..."
+msgstr "Anwendungen suchen..."
+
+msgid "All"
+msgstr "Alle"
+
+msgid "Dev"
+msgstr "Entwicklung"
+
+msgid "Graphics"
+msgstr "Grafik"
+
+msgid "Internet"
+msgstr "Internet"
+
+msgid "Multimedia"
+msgstr "Multimedia"
+
+msgid "Office"
+msgstr "Büro"
+
+msgid "System"
+msgstr "System"
+
+msgid "Utility"
+msgstr "Zubehör"
+
+msgid "No applications found"
+msgstr "Keine Anwendungen gefunden"
+
+msgid "Disconnect"
+msgstr "Trennen"
+
+msgid "Forget"
+msgstr "Vergessen"
+
+msgid "NetworkManager (nmcli) was not found."
+msgstr "NetworkManager (nmcli) wurde nicht gefunden."
+
+msgid "Disconnected."
+msgstr "Getrennt."
+
+msgid "Operation failed."
+msgstr "Vorgang fehlgeschlagen."
+
+msgid "Network forgotten."
+msgstr "Netzwerk vergessen."
+
+msgid "Wi-Fi password"
+msgstr "WLAN-Passwort"
+
+#, c-format
+msgid "Enter the password for %s"
+msgstr "Passwort für %s eingeben"
+
+msgid "Show password"
+msgstr "Passwort anzeigen"
+
+msgid "Paired, but the device did not connect."
+msgstr "Gekoppelt, aber das Gerät hat sich nicht verbunden."
+
+msgid "Paired and connected."
+msgstr "Gekoppelt und verbunden."
+
+msgid "Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
+msgstr "Kopplung fehlgeschlagen. Geräte, die eine PIN verlangen, müssen mit bluetoothctl gekoppelt werden."
+
+msgid "Connected."
+msgstr "Verbunden."
+
+msgid "Device removed."
+msgstr "Gerät entfernt."
+
+msgid "Pairing…"
+msgstr "Kopplung läuft…"
+
+msgid "Removing…"
+msgstr "Wird entfernt…"
+
+msgid "No devices found. Put the device in pairing mode and scan."
+msgstr "Keine Geräte gefunden. Versetzen Sie das Gerät in den Kopplungsmodus und suchen Sie erneut."
+
+msgid "Connected"
+msgstr "Verbunden"
+
+msgid "Paired"
+msgstr "Gekoppelt"
+
+msgid "Not paired"
+msgstr "Nicht gekoppelt"
+
+msgid "Pair"
+msgstr "Koppeln"
+
+msgid "Remove"
+msgstr "Entfernen"
+
+msgid "Bluetooth tools (bluetoothctl) were not found. Install BlueZ."
+msgstr "bluetoothctl wurde nicht gefunden. Installieren Sie BlueZ."
+
+msgid "No Bluetooth adapter found."
+msgstr "Kein Bluetooth-Adapter gefunden."
+
+msgid "Bluetooth is off"
+msgstr "Bluetooth ist aus"
+
+msgid "Scan for devices"
+msgstr "Nach Geräten suchen"
+
+msgid "No Bluetooth audio devices are connected."
+msgstr "Keine Bluetooth-Audiogeräte verbunden."
+
+msgid "Applying restarts the audio session manager (WirePlumber); sound pauses for a moment."
+msgstr "Beim Anwenden wird der Audio-Sitzungsmanager (WirePlumber) neu gestartet; der Ton setzt kurz aus."
+
+msgid "These options need WirePlumber 0.5 or newer."
+msgstr "Diese Optionen benötigen WirePlumber 0.5 oder neuer."
+
+msgid "WirePlumber was not found: these options are not available."
+msgstr "WirePlumber wurde nicht gefunden: Diese Optionen sind nicht verfügbar."
+
+msgid "Audio services restarted."
+msgstr "Audio-Dienste neu gestartet."
+
+msgid "Could not restart WirePlumber."
+msgstr "WirePlumber konnte nicht neu gestartet werden."
+
+msgid "Could not write the WirePlumber configuration."
+msgstr "Die WirePlumber-Konfiguration konnte nicht geschrieben werden."
+
+msgid "Input device"
+msgstr "Eingabegerät"
+
+msgid "Use high-quality SBC (SBC-XQ)"
+msgstr "Hochwertiges SBC verwenden (SBC-XQ)"
+
+msgid "Don't switch to the headset profile automatically"
+msgstr "Nicht automatisch auf das Headset-Profil wechseln"
+
+msgid "Apply and restart audio"
+msgstr "Anwenden und Audio neu starten"
+
+msgid "Output"
+msgstr "Ausgabe"
+
+msgid "Input"
+msgstr "Eingabe"
+
+msgid "Bluetooth audio (A2DP)"
+msgstr "Bluetooth-Audio (A2DP)"
+
+msgid "A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) enables the microphone but sounds worse. Choose the profile, and with it the codec, for each device."
+msgstr "A2DP bietet hochwertige Stereowiedergabe. Das Headset-Profil (HSP/HFP) aktiviert das Mikrofon, klingt aber schlechter. Wählen Sie für jedes Gerät das Profil und damit den Codec."
+
+msgid "Bluetooth audio options"
+msgstr "Bluetooth-Audio-Optionen"
 

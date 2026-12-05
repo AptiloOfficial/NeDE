@@ -24,6 +24,8 @@
 #include <stdlib.h>
 #include <time.h>
 
+#include "../common/nede-common.h"
+
 #define PANEL_HEIGHT 28
 #define POPUP_GAP    4
 #define BAT_SYSFS    "/sys/class/power_supply"
@@ -76,7 +78,7 @@ static PanelState W;
 static char *wlr_env = NULL;
 
 static const char *PROFILES[3]       = { "power-saver", "balanced", "performance" };
-static const char *PROFILE_LABELS[3] = { "Saver", "Balanced", "Performance" };
+static const char *PROFILE_LABELS[3] = { N_("Saver"), N_("Balanced"), N_("Performance") };
 
 /* ====================================================================== */
 /*  ASYNC COMMAND RUNNER                                                  */
@@ -255,17 +257,17 @@ static void icon_tip(GtkWidget *image, const char *text) {
 static void volume_refresh(void);
 
 static void volume_ui_update(void) {
-    char tip[64];
+    char tip[96];
     const char *icon;
     if (!W.volume_known) {
         icon = ICON_VOL_NONE;
-        snprintf(tip, sizeof tip, "Volume unavailable (pactl)");
+        g_strlcpy(tip, _("Volume unavailable (pactl)"), sizeof tip);
     } else if (W.muted) {
         icon = ICON_VOL_MUTE;
-        snprintf(tip, sizeof tip, "Muted");
+        g_strlcpy(tip, _("Muted"), sizeof tip);
     } else {
         icon = W.volume == 0 ? ICON_VOL_NONE : (W.volume <= 50 ? ICON_VOL_LOW : ICON_VOL_HIGH);
-        snprintf(tip, sizeof tip, "Volume: %d%%", W.volume);
+        snprintf(tip, sizeof tip, _("Volume: %d%%"), W.volume);
     }
     svg_set(W.volume_icon, icon);
     icon_tip(W.volume_icon, tip);
@@ -280,7 +282,7 @@ static void volume_ui_update(void) {
         char v[16];
         snprintf(v, sizeof v, "%d%%", W.volume);
         gtk_label_set_text(GTK_LABEL(ps->vol_value), v);
-        gtk_button_set_label(GTK_BUTTON(ps->vol_mute), W.muted ? "Unmute" : "Mute");
+        gtk_button_set_label(GTK_BUTTON(ps->vol_mute), W.muted ? _("Unmute") : _("Mute"));
     }
 }
 
@@ -447,7 +449,7 @@ static void default_sink_done(int st, const char *out, const char *err UNUSED, g
             gtk_box_pack_start(GTK_BOX(ps->vol_devices), b, FALSE, FALSE, 0);
         }
         if (!sinks->len) {
-            GtkWidget *l = gtk_label_new("No output devices");
+            GtkWidget *l = gtk_label_new(_("No output devices"));
             gtk_style_context_add_class(gtk_widget_get_style_context(l), "dim-label");
             gtk_box_pack_start(GTK_BOX(ps->vol_devices), l, FALSE, FALSE, 0);
         }
@@ -514,7 +516,7 @@ static void show_volume_popup(GtkWidget *btn, gpointer d UNUSED) {
     PopupState *ps = &W.ps;
 
     GtkWidget *hdr = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
-    GtkWidget *title = gtk_label_new("Volume");
+    GtkWidget *title = gtk_label_new(_("Volume"));
     gtk_widget_set_halign(title, GTK_ALIGN_START);
     gtk_widget_set_hexpand(title, TRUE);
     ps->vol_value = gtk_label_new("--");
@@ -530,12 +532,12 @@ static void show_volume_popup(GtkWidget *btn, gpointer d UNUSED) {
     g_signal_connect(ps->vol_scale, "value-changed", G_CALLBACK(on_volume_scale_changed), NULL);
     gtk_box_pack_start(GTK_BOX(box), ps->vol_scale, FALSE, FALSE, 0);
 
-    ps->vol_mute = gtk_button_new_with_label(W.muted ? "Unmute" : "Mute");
+    ps->vol_mute = gtk_button_new_with_label(W.muted ? _("Unmute") : _("Mute"));
     g_signal_connect(ps->vol_mute, "clicked", G_CALLBACK(on_mute_clicked), NULL);
     gtk_box_pack_start(GTK_BOX(box), ps->vol_mute, FALSE, FALSE, 0);
 
     gtk_box_pack_start(GTK_BOX(box), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE, FALSE, 2);
-    GtkWidget *dl = gtk_label_new("Output device");
+    GtkWidget *dl = gtk_label_new(_("Output device"));
     gtk_widget_set_halign(dl, GTK_ALIGN_START);
     gtk_style_context_add_class(gtk_widget_get_style_context(dl), "dim-label");
     gtk_box_pack_start(GTK_BOX(box), dl, FALSE, FALSE, 0);
@@ -656,10 +658,21 @@ static void read_battery(BatInfo *b) {
     if (read_ll(bat_dir, "cycle_count", &v) && v > 0) b->cycles = (int)v;
 }
 
+/* sysfs reports English status words; they are compared as-is elsewhere and
+ * translated only for display. */
+static const char *bat_status_label(const char *s) {
+    if (!s || !s[0])                    return _("Unknown");
+    if (!strcmp(s, "Charging"))         return _("Charging");
+    if (!strcmp(s, "Discharging"))      return _("Discharging");
+    if (!strcmp(s, "Full"))             return _("Full");
+    if (!strcmp(s, "Not charging"))     return _("Not charging");
+    return s;
+}
+
 static void battery_label_update(const BatInfo *b) {
     if (!b->found) {
         svg_set(W.battery_icon, ICON_AC);
-        icon_tip(W.battery_icon, "AC power (no battery)");
+        icon_tip(W.battery_icon, _("AC power (no battery)"));
         return;
     }
 
@@ -683,7 +696,7 @@ static void battery_label_update(const BatInfo *b) {
     g_free(svg);
 
     char tip[96];
-    snprintf(tip, sizeof tip, "Battery: %d%% (%s)", b->capacity, b->status[0] ? b->status : "Unknown");
+    snprintf(tip, sizeof tip, _("Battery: %d%% (%s)"), b->capacity, bat_status_label(b->status));
     icon_tip(W.battery_icon, tip);
 }
 
@@ -691,10 +704,10 @@ static void battery_check_low(const BatInfo *b) {
     gboolean discharging = b->found && !strcmp(b->status, "Discharging");
     if (discharging && b->capacity <= 15) {
         if (!W.bat_notified) {
-            char msg[48];
+            char msg[96];
             W.bat_notified = TRUE;
-            snprintf(msg, sizeof msg, "Charge level: %d%%", b->capacity);
-            RUN(NULL, NULL, "notify-send", "-u", "critical", "Battery low", msg);
+            snprintf(msg, sizeof msg, _("Charge level: %d%%"), b->capacity);
+            RUN(NULL, NULL, "notify-send", "-u", "critical", _("Battery low"), msg);
         }
     } else if (!discharging || b->capacity > 20) {
         W.bat_notified = FALSE;
@@ -744,7 +757,7 @@ static void show_battery_popup(GtkWidget *btn, gpointer d UNUSED) {
     if (!box) return;
 
     if (!b.found) {
-        GtkWidget *l = gtk_label_new("No battery detected");
+        GtkWidget *l = gtk_label_new(_("No battery detected"));
         gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
     } else {
         char t[64];
@@ -758,20 +771,20 @@ static void show_battery_popup(GtkWidget *btn, gpointer d UNUSED) {
         gtk_grid_set_row_spacing(GTK_GRID(grid), 4);
         gtk_grid_set_column_spacing(GTK_GRID(grid), 12);
         int row = 0;
-        grid_row(grid, row++, "Status", b.status[0] ? b.status : "Unknown");
+        grid_row(grid, row++, _("Status"), bat_status_label(b.status));
         if (b.has_time) {
             int m = (int)(b.hours * 60.0 + 0.5);
-            snprintf(t, sizeof t, "%d h %02d min", m / 60, m % 60);
-            grid_row(grid, row++, !strcmp(b.status, "Charging") ? "Until full" : "Time left", t);
+            snprintf(t, sizeof t, _("%d h %02d min"), m / 60, m % 60);
+            grid_row(grid, row++, !strcmp(b.status, "Charging") ? _("Until full") : _("Time left"), t);
         }
-        grid_row(grid, row++, "Power source", b.ac ? "AC adapter" : "Battery");
+        grid_row(grid, row++, _("Power source"), b.ac ? _("AC adapter") : _("Battery"));
         if (b.health) {
             snprintf(t, sizeof t, "%d%%", b.health);
-            grid_row(grid, row++, "Health", t);
+            grid_row(grid, row++, _("Health"), t);
         }
         if (b.cycles) {
             snprintf(t, sizeof t, "%d", b.cycles);
-            grid_row(grid, row++, "Cycles", t);
+            grid_row(grid, row++, _("Cycles"), t);
         }
         gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
     }
@@ -780,7 +793,7 @@ static void show_battery_popup(GtkWidget *btn, gpointer d UNUSED) {
     if (pp) {
         g_free(pp);
         gtk_box_pack_start(GTK_BOX(box), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL), FALSE, FALSE, 2);
-        GtkWidget *l = gtk_label_new("Power profile");
+        GtkWidget *l = gtk_label_new(_("Power profile"));
         gtk_widget_set_halign(l, GTK_ALIGN_START);
         gtk_style_context_add_class(gtk_widget_get_style_context(l), "dim-label");
         gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 0);
@@ -788,7 +801,7 @@ static void show_battery_popup(GtkWidget *btn, gpointer d UNUSED) {
         GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
         gtk_box_set_homogeneous(GTK_BOX(row), TRUE);
         for (int i = 0; i < 3; i++) {
-            GtkWidget *pb = gtk_button_new_with_label(PROFILE_LABELS[i]);
+            GtkWidget *pb = gtk_button_new_with_label(_(PROFILE_LABELS[i]));
             W.ps.prof_btn[i] = pb;
             g_signal_connect(pb, "clicked", G_CALLBACK(on_profile_clicked), (gpointer)PROFILES[i]);
             gtk_box_pack_start(GTK_BOX(row), pb, TRUE, TRUE, 0);
@@ -806,7 +819,8 @@ static void show_battery_popup(GtkWidget *btn, gpointer d UNUSED) {
 
 static void network_state_done(int st, const char *out, const char *err UNUSED, gpointer d UNUSED) {
     const char *icon = ICON_NET_OFF;
-    char tip[192] = "Not connected";
+    char tip[192];
+    g_strlcpy(tip, _("Not connected"), sizeof tip);
 
     if (st == 0) {
         gboolean eth = FALSE, busy = FALSE;
@@ -832,13 +846,13 @@ static void network_state_done(int st, const char *out, const char *err UNUSED, 
 
         if (wifi_name) {
             icon = ICON_NET_WIFI;
-            snprintf(tip, sizeof tip, "Wi-Fi: %s", wifi_name);
+            snprintf(tip, sizeof tip, _("Wi-Fi: %s"), wifi_name);
         } else if (eth) {
             icon = ICON_NET_ETH;
-            snprintf(tip, sizeof tip, "Ethernet");
+            g_strlcpy(tip, _("Ethernet"), sizeof tip);
         } else if (busy) {
             icon = ICON_NET_BUSY;
-            snprintf(tip, sizeof tip, "Connecting…");
+            g_strlcpy(tip, _("Connecting…"), sizeof tip);
         }
         g_free(wifi_name);
     }
@@ -889,7 +903,7 @@ static void on_wifi_row_clicked(GtkWidget *b, gpointer d);
 static void wifi_add_row(const WifiNet *n) {
     gboolean secure = n->sec[0] && strcmp(n->sec, "--");
     char info[64];
-    snprintf(info, sizeof info, "%d%%  %s", n->signal, secure ? n->sec : "open");
+    snprintf(info, sizeof info, "%d%%  %s", n->signal, secure ? n->sec : _("open"));
 
     GtkWidget *btn = gtk_button_new();
     gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
@@ -925,8 +939,8 @@ static void wifi_list_done(int st, const char *out, const char *err, gpointer d 
 
     if (st != 0) {
         gboolean on = ps->wifi_switch && gtk_switch_get_active(GTK_SWITCH(ps->wifi_switch));
-        char *msg = on ? first_line(err) : g_strdup("Wi-Fi is off");
-        wifi_set_status(msg[0] ? msg : "Could not list networks");
+        char *msg = on ? first_line(err) : g_strdup(_("Wi-Fi is off"));
+        wifi_set_status(msg[0] ? msg : _("Could not list networks"));
         g_free(msg);
         return;
     }
@@ -964,18 +978,18 @@ static void wifi_list_done(int st, const char *out, const char *err, gpointer d 
     for (guint i = 0; i < nets->len; i++) wifi_add_row(g_ptr_array_index(nets, i));
 
     if (nets->len) {
-        char msg[48];
-        snprintf(msg, sizeof msg, "%u network%s", nets->len, nets->len == 1 ? "" : "s");
+        char msg[96];
+        snprintf(msg, sizeof msg, _("Networks found: %u"), nets->len);
         wifi_set_status(msg);
     } else {
-        wifi_set_status("No networks found");
+        wifi_set_status(_("No networks found"));
     }
     g_ptr_array_free(nets, TRUE);
     gtk_widget_show_all(ps->wifi_list);
 }
 
 static void wifi_refresh_list(gboolean rescan) {
-    wifi_set_status(rescan ? "Scanning…" : "Loading…");
+    wifi_set_status(rescan ? _("Scanning…") : _("Loading…"));
     RUN(wifi_list_done, NULL, "nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY",
         "device", "wifi", "list", "--rescan", rescan ? "yes" : "auto");
 }
@@ -1006,19 +1020,19 @@ static void wifi_connect_done(int st, const char *out UNUSED, const char *err, g
         network_refresh();
         if (ps->wifi_list) {
             if (ps->pass_box) gtk_widget_hide(ps->pass_box);
-            char *m = g_strdup_printf("Connected to %s", c->ssid);
+            char *m = g_strdup_printf(_("Connected to %s"), c->ssid);
             wifi_set_status(m);
             g_free(m);
             wifi_refresh_list(FALSE);
         }
     } else if (ps->wifi_list) {
         if (c->secure) {
-            wifi_ask_password(c->ssid, c->had_pw ? "Wrong password? Try again for"
-                                                 : "Password for");
-            wifi_set_status(c->had_pw ? "Connection failed" : "Password required");
+            wifi_ask_password(c->ssid, c->had_pw ? _("Wrong password? Try again for")
+                                                 : _("Password for"));
+            wifi_set_status(c->had_pw ? _("Connection failed") : _("Password required"));
         } else {
             char *m = first_line(err);
-            wifi_set_status(m[0] ? m : "Connection failed");
+            wifi_set_status(m[0] ? m : _("Connection failed"));
             g_free(m);
         }
     }
@@ -1030,10 +1044,10 @@ static void wifi_connect_done(int st, const char *out UNUSED, const char *err, g
 static void wifi_connect(const char *ssid, gboolean secure, const char *pw) {
     PopupState *ps = &W.ps;
     if (ssid[0] == '-') {           /* would be parsed as an nmcli option */
-        wifi_set_status("Unsupported network name");
+        wifi_set_status(_("Unsupported network name"));
         return;
     }
-    char *m = g_strdup_printf("Connecting to %s…", ssid);
+    char *m = g_strdup_printf(_("Connecting to %s…"), ssid);
     wifi_set_status(m);
     g_free(m);
     if (ps->wifi_scroll) gtk_widget_set_sensitive(ps->wifi_scroll, FALSE);
@@ -1058,7 +1072,7 @@ static void on_wifi_row_clicked(GtkWidget *b, gpointer d UNUSED) {
     gboolean active = GPOINTER_TO_INT(g_object_get_data(G_OBJECT(b), "active"));
     if (!ssid) return;
     if (active) {
-        wifi_set_status("Disconnecting…");
+        wifi_set_status(_("Disconnecting…"));
         RUN(after_disconnect, NULL, "nmcli", "connection", "down", "id", ssid);
     } else {
         wifi_connect(ssid, secure, NULL);
@@ -1096,7 +1110,7 @@ static void radio_state_done(int st, const char *out, const char *err UNUSED, gp
     W.ps.wifi_updating = FALSE;
     if (!on && W.ps.wifi_list) {
         clear_container(W.ps.wifi_list);
-        wifi_set_status("Wi-Fi is off");
+        wifi_set_status(_("Wi-Fi is off"));
     }
 }
 
@@ -1115,7 +1129,7 @@ static void on_wifi_switch(GObject *sw, GParamSpec *p UNUSED, gpointer d UNUSED)
     gboolean on = gtk_switch_get_active(GTK_SWITCH(sw));
     if (!on && W.ps.wifi_list) {
         clear_container(W.ps.wifi_list);
-        wifi_set_status("Wi-Fi is off");
+        wifi_set_status(_("Wi-Fi is off"));
     }
     RUN(after_radio, NULL, "nmcli", "radio", "wifi", on ? "on" : "off");
 }
@@ -1130,7 +1144,7 @@ static void show_network_popup(GtkWidget *btn, gpointer d UNUSED) {
     GtkWidget *title = gtk_label_new("Wi-Fi");
     gtk_widget_set_halign(title, GTK_ALIGN_START);
     gtk_widget_set_hexpand(title, TRUE);
-    GtkWidget *rescan = gtk_button_new_with_label("Rescan");
+    GtkWidget *rescan = gtk_button_new_with_label(_("Rescan"));
     g_signal_connect(rescan, "clicked", G_CALLBACK(on_wifi_rescan), NULL);
     ps->wifi_switch = gtk_switch_new();
     gtk_widget_set_valign(ps->wifi_switch, GTK_ALIGN_CENTER);
@@ -1140,7 +1154,7 @@ static void show_network_popup(GtkWidget *btn, gpointer d UNUSED) {
     gtk_box_pack_start(GTK_BOX(hdr), ps->wifi_switch, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), hdr, FALSE, FALSE, 0);
 
-    ps->wifi_status = gtk_label_new("Loading…");
+    ps->wifi_status = gtk_label_new(_("Loading…"));
     gtk_widget_set_halign(ps->wifi_status, GTK_ALIGN_START);
     gtk_label_set_xalign(GTK_LABEL(ps->wifi_status), 0);
     gtk_style_context_add_class(gtk_widget_get_style_context(ps->wifi_status), "dim-label");
@@ -1168,8 +1182,8 @@ static void show_network_popup(GtkWidget *btn, gpointer d UNUSED) {
     gtk_entry_set_input_purpose(GTK_ENTRY(ps->pass_entry), GTK_INPUT_PURPOSE_PASSWORD);
     g_signal_connect(ps->pass_entry, "activate", G_CALLBACK(on_pass_connect), NULL);
     GtkWidget *brow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
-    GtkWidget *bc = gtk_button_new_with_label("Connect");
-    GtkWidget *bx = gtk_button_new_with_label("Cancel");
+    GtkWidget *bc = gtk_button_new_with_label(_("Connect"));
+    GtkWidget *bx = gtk_button_new_with_label(_("Cancel"));
     g_signal_connect(bc, "clicked", G_CALLBACK(on_pass_connect), NULL);
     g_signal_connect(bx, "clicked", G_CALLBACK(on_pass_cancel), NULL);
     gtk_box_pack_end(GTK_BOX(brow), bc, FALSE, FALSE, 0);
@@ -1420,6 +1434,8 @@ static GtkWidget *make_indicator(GtkWidget *right_box, GtkWidget **icon_out, GCa
 }
 
 int main(int argc, char **argv) {
+    nede_i18n_init();           /* language from ~/.config/nede/nede.conf */
+    gtk_disable_setlocale();    /* nede_i18n_init() already called setlocale() */
     gtk_init(&argc, &argv);
     apply_css();
 
@@ -1455,7 +1471,7 @@ int main(int argc, char **argv) {
     GtkWidget *start_img = gtk_image_new();
     gtk_container_add(GTK_CONTAINER(start), start_img);
     svg_set(start_img, ICON_START);
-    gtk_widget_set_tooltip_text(start, "Applications");
+    gtk_widget_set_tooltip_text(start, _("Applications"));
     g_signal_connect(start, "clicked", G_CALLBACK(on_start_clicked), NULL);
     gtk_box_pack_start(GTK_BOX(box), start, FALSE, FALSE, 0);
 

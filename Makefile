@@ -7,32 +7,32 @@ APPDIR = $(PREFIX)/share/applications
 BINDIR = $(PREFIX)/bin
 WAYLAND_SESSIONS = $(PREFIX)/share/wayland-sessions
 
-VERSION = 0.1.0
+VERSION = 0.2.0
 PACKAGE = nede-$(VERSION)
 
 all: components
 
 components:
 	@echo "=== Building NedePanel ==="
-	@$(MAKE) -C panel
+	@$(MAKE) -C panel LOCALEDIR=$(LOCALEDIR)
 	@echo ""
 	@echo "=== Building NeDE Desktop ==="
-	@$(MAKE) -C desktop
+	@$(MAKE) -C desktop LOCALEDIR=$(LOCALEDIR)
 	@echo ""
 	@echo "=== Building NeDE ScreenShot ==="
-	@$(MAKE) -C nedeshot
+	@$(MAKE) -C nedeshot LOCALEDIR=$(LOCALEDIR)
 	@echo ""
 	@echo "=== Building NeDE UAC ==="
-	@$(MAKE) -C nedeuac
+	@$(MAKE) -C nedeuac LOCALEDIR=$(LOCALEDIR)
 	@echo ""
 	@echo "=== Preparing Launcher ==="
 	@$(MAKE) -C launcher
 	@echo ""
 	@echo "=== Building NeDE OSD ==="
-	@$(MAKE) -C nedeosd LOCALEDIR=$(LOCALEDIR)
+	@$(MAKE) -C nedeosd LOCALEDIR=$(LOCALEDIR) NEDE_VERSION=$(VERSION)
 	@echo ""
 	@echo "=== Building NeDE Settings ==="
-	@$(MAKE) -C nedesettings LOCALEDIR=$(LOCALEDIR)
+	@$(MAKE) -C nedesettings LOCALEDIR=$(LOCALEDIR) NEDE_VERSION=$(VERSION)
 	@echo ""
 	@echo "=== Building translations ==="
 	@$(MAKE) -C po || echo "! msgfmt (gettext) not found: translations skipped"

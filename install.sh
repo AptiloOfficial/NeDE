@@ -15,7 +15,7 @@ CYAN='\033[0;36m'
 NC='\033[0m'
 
 # ============ ПУТИ ============
-NEDE_VERSION="0.2.0"
+NEDE_VERSION="0.2.7b"
 NECOMPOSITOR_VERSION="0.1.0"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BUNDLE_DIR="${SCRIPT_DIR}/compositor"
@@ -39,7 +39,7 @@ detect_lang() {
 
 declare -A MSG_EN MSG_RU MSG_ZH
 
-MSG_EN[title]="NeDE Installer NeDE-v.${NEDE_VERSION}"
+MSG_EN[title]="NeDE Installer v${NEDE_VERSION}"
 MSG_EN[choose_lang]="Choose language"
 MSG_EN[detected_distro]="Detected distribution"
 MSG_EN[installing_deps]="Installing runtime dependencies"
@@ -47,6 +47,7 @@ MSG_EN[deps_installed]="Dependencies installed"
 MSG_EN[unknown_distro]="Unknown distribution"
 MSG_EN[install_manually]="Please install dependencies manually"
 MSG_EN[installing_compositor]="Installing NeCompositor from bundle"
+MSG_EN[session_running]="A NeDE session is running. Files are replaced safely, but log out and back in after the installation to start the new version."
 MSG_EN[compositor_installed]="NeCompositor installed"
 MSG_EN[compositor_missing]="Bundled NeCompositor not found, using labwc fallback"
 MSG_EN[building]="Building NeDE components"
@@ -55,7 +56,7 @@ MSG_EN[installing]="Installing NeDE"
 MSG_EN[installed]="NeDE installed"
 MSG_EN[configuring]="Configuring session"
 MSG_EN[uninstalled]="NeDE uninstalled"
-MSG_EN[success]="NeDE-v.${NEDE_VERSION} installed successfully!"
+MSG_EN[success]="NeDE ${NEDE_VERSION} installed successfully!"
 MSG_EN[what_next]="What next"
 MSG_EN[step1]="1. Log out from current session"
 MSG_EN[step2]="2. Select 'NeDE' in your display manager"
@@ -69,7 +70,7 @@ MSG_EN[libs_unresolved]="Could not resolve automatically"
 MSG_EN[libs_hint]="Try: sudo apt install apt-file && sudo apt-file update, then run the installer again"
 MSG_EN[libs_fallback]="NeCompositor cannot start, session will use labwc"
 
-MSG_RU[title]="Установщик NeDE NeDE-v.${NEDE_VERSION}"
+MSG_RU[title]="Установщик NeDE v${NEDE_VERSION}"
 MSG_RU[choose_lang]="Выберите язык"
 MSG_RU[detected_distro]="Обнаружен дистрибутив"
 MSG_RU[installing_deps]="Установка runtime-зависимостей"
@@ -77,6 +78,7 @@ MSG_RU[deps_installed]="Зависимости установлены"
 MSG_RU[unknown_distro]="Неизвестный дистрибутив"
 MSG_RU[install_manually]="Установите зависимости вручную"
 MSG_RU[installing_compositor]="Установка NeCompositor из бандла"
+MSG_RU[session_running]="Сейчас запущена сессия NeDE. Файлы заменяются безопасно, но после установки выйдите из сессии и войдите снова, чтобы запустилась новая версия."
 MSG_RU[compositor_installed]="NeCompositor установлен"
 MSG_RU[compositor_missing]="Бандл NeCompositor не найден, fallback на labwc"
 MSG_RU[building]="Сборка компонентов NeDE"
@@ -85,7 +87,7 @@ MSG_RU[installing]="Установка NeDE"
 MSG_RU[installed]="NeDE установлена"
 MSG_RU[configuring]="Настройка сессии"
 MSG_RU[uninstalled]="NeDE удалена"
-MSG_RU[success]="NeDE-v.${NEDE_VERSION} успешно установлена!"
+MSG_RU[success]="NeDE ${NEDE_VERSION} успешно установлена!"
 MSG_RU[what_next]="Что дальше"
 MSG_RU[step1]="1. Выйдите из текущей сессии"
 MSG_RU[step2]="2. Выберите 'NeDE' в менеджере входа"
@@ -99,7 +101,7 @@ MSG_RU[libs_unresolved]="Не удалось определить автомат
 MSG_RU[libs_hint]="Попробуйте: sudo apt install apt-file && sudo apt-file update, затем запустите установщик снова"
 MSG_RU[libs_fallback]="NeCompositor не запускается, сессия будет использовать labwc"
 
-MSG_ZH[title]="NeDE 安装程序 NeDE-v.${NEDE_VERSION}"
+MSG_ZH[title]="NeDE 安装程序 v${NEDE_VERSION}"
 MSG_ZH[choose_lang]="选择语言"
 MSG_ZH[detected_distro]="检测到的发行版"
 MSG_ZH[installing_deps]="安装运行时依赖"
@@ -107,6 +109,7 @@ MSG_ZH[deps_installed]="依赖已安装"
 MSG_ZH[unknown_distro]="未知发行版"
 MSG_ZH[install_manually]="请手动安装依赖"
 MSG_ZH[installing_compositor]="从包安装 NeCompositor"
+MSG_ZH[session_running]="检测到正在运行的 NeDE 会话。文件会被安全替换，安装完成后请注销并重新登录以使用新版本。"
 MSG_ZH[compositor_installed]="NeCompositor 已安装"
 MSG_ZH[compositor_missing]="未找到 NeCompositor 包，回退到 labwc"
 MSG_ZH[building]="编译 NeDE 组件"
@@ -115,7 +118,7 @@ MSG_ZH[installing]="安装 NeDE"
 MSG_ZH[installed]="NeDE 已安装"
 MSG_ZH[configuring]="配置会话"
 MSG_ZH[uninstalled]="NeDE 已卸载"
-MSG_ZH[success]="NeDE-v.${NEDE_VERSION} 安装成功！"
+MSG_ZH[success]="NeDE ${NEDE_VERSION} 安装成功！"
 MSG_ZH[what_next]="下一步"
 MSG_ZH[step1]="1. 注销当前会话"
 MSG_ZH[step2]="2. 在登录管理器选择 'NeDE'"
@@ -141,10 +144,13 @@ t() {
 print_logo() {
     echo -e "${CYAN}"
     cat << "EOF"
-■●
-▲★
+    _   _      ____  _____
+   | \ | |    |  _ \| ____|
+   |  \| | ___| | | |  _|
+   | |\  |/ _ \ |_| | |___
+   |_| \_|\___/____/|_____|
 EOF
-    echo -e "NeDE — Efficient Desktop Environment (NeDE-v.${NEDE_VERSION})"
+    echo -e "   NeDE — Efficient Desktop Environment v${NEDE_VERSION}"
     echo -e "${NC}"
 }
 
@@ -199,7 +205,7 @@ install_deps() {
                 lua5.3 lua-lgi lua-filesystem \
                 lightdm lightdm-gtk-greeter \
                 pipewire pipewire-pulse wireplumber rtkit \
-                network-manager \
+                network-manager bluez \
                 pulseaudio-utils libnotify-bin librsvg2-common \
                 grim slurp wl-clipboard wlrctl \
                 swaybg \
@@ -215,7 +221,7 @@ install_deps() {
                 polkit lua lua-lgi lua-filesystem \
                 lightdm lightdm-gtk-greeter \
                 pipewire pipewire-pulse wireplumber rtkit \
-                networkmanager \
+                networkmanager bluez bluez-utils \
                 grim slurp wl-clipboard wlrctl \
                 swaybg \
                 ttf-dejavu \
@@ -231,7 +237,7 @@ install_deps() {
                 lua lua-lgi lua-filesystem \
                 lightdm lightdm-gtk-greeter \
                 pipewire pipewire-pulseaudio wireplumber rtkit \
-                NetworkManager \
+                NetworkManager bluez \
                 grim slurp wl-clipboard wlrctl \
                 swaybg \
                 dejavu-sans-fonts \
@@ -241,13 +247,13 @@ install_deps() {
         opensuse*|suse|sles)
             log_info "$(t installing_deps) (zypper)..."
             sudo zypper install -y \
-                gcc make pkgconfig gettext-tools brightnessctl \
+                gcc make pkg-config gettext-tools brightnessctl \
                 gtk3-devel gtk-layer-shell-devel \
                 polkit-devel pam-devel \
                 lua53 lua53-lgi lua53-filesystem \
                 lightdm lightdm-gtk-greeter \
                 pipewire pipewire-pulseaudio wireplumber rtkit \
-                NetworkManager \
+                NetworkManager bluez \
                 grim slurp wl-clipboard wlrctl \
                 swaybg \
                 dejavu-fonts \
@@ -263,7 +269,7 @@ install_deps() {
                 lua5.3 lua-lgi lua-filesystem \
                 lightdm lightdm-gtk-greeter \
                 pipewire pipewire-pulse wireplumber rtkit \
-                networkmanager \
+                networkmanager bluez \
                 grim slurp wl-clipboard wlrctl \
                 swaybg \
                 font-dejavu \
@@ -279,6 +285,43 @@ install_deps() {
 }
 
 # ============ УСТАНОВКА NECOMPOSITOR ИЗ БАНДЛА ============
+# ============ БЕЗОПАСНАЯ ЗАМЕНА ФАЙЛОВ ============
+# Установщик можно запускать и внутри работающей сессии. Композитор, панель и другие
+# процессы держат свои библиотеки и кеши в памяти (mmap). Если перезаписать такой файл
+# "на месте" (cp поверх, tee, >), страницы меняются прямо под работающим процессом: он
+# падает (SIGILL/SIGBUS), а когда это композитор — сессия закрывается и вы оказываетесь
+# в экране входа. Поэтому новый файл кладётся рядом и подменяется переименованием:
+# у него новый inode, старые процессы доживают со старым файлом, новые берут новый.
+
+# install_libs_atomic SRC_DIR DST_DIR — копирует *.so* (симлинки остаются симлинками)
+install_libs_atomic() {
+    local src_dir="$1" dst_dir="$2" f name tmp rc=0
+    for f in "$src_dir"/*.so*; do
+        [ -e "$f" ] || [ -L "$f" ] || continue
+        name="$(basename "$f")"
+        tmp="$dst_dir/.$name.new.$$"
+        if [ -L "$f" ]; then
+            sudo ln -sfn "$(readlink "$f")" "$tmp" || { rc=1; continue; }
+        else
+            sudo install -m755 "$f" "$tmp" || { rc=1; continue; }
+        fi
+        sudo mv -f "$tmp" "$dst_dir/$name" || { sudo rm -f "$tmp"; rc=1; }
+    done
+    return $rc
+}
+
+# copy_replace SRC... DST — как cp -r, но существующие файлы удаляются перед записью
+# (иначе перезаписанный "на месте" кеш иконок, который GTK держит в памяти, роняет панель)
+copy_replace() {
+    sudo cp -r --remove-destination "$@" 2>/dev/null || sudo cp -r "$@" 2>/dev/null || true
+}
+
+warn_if_session_running() {
+    if pgrep -x necompositor >/dev/null 2>&1 || pgrep -x labwc >/dev/null 2>&1; then
+        log_warn "$(t session_running)"
+    fi
+}
+
 install_necompositor_bundle() {
     if [ ! -d "$BUNDLE_DIR" ]; then
         log_warn "$(t compositor_missing)"
@@ -296,7 +339,8 @@ install_necompositor_bundle() {
          "$NECO_INSTALL_DIR/necompositor"
 
     # Wrapper — генерируем сами (правильная версия с readlink)
-    sudo tee "$NECO_INSTALL_DIR/necompositor-wrapper" > /dev/null << 'EOFWRAPPER'
+    local wrapper_tmp="$NECO_INSTALL_DIR/.necompositor-wrapper.new.$$"
+    sudo tee "$wrapper_tmp" > /dev/null << 'EOFWRAPPER'
 #!/bin/sh
 # NeCompositor wrapper: sets LD_LIBRARY_PATH to use bundled libraries.
 # Resolve symlink so we know the real install directory.
@@ -311,11 +355,13 @@ fi
 exec "$SELF_DIR/necompositor" "$@"
 EOFWRAPPER
 
-sudo chmod +x "$NECO_INSTALL_DIR/necompositor-wrapper"
+    sudo chmod 755 "$wrapper_tmp"
+    sudo mv -f "$wrapper_tmp" "$NECO_INSTALL_DIR/necompositor-wrapper"
 
     # 3) Библиотеки
     if [ -d "$BUNDLE_DIR/lib" ] && [ -n "$(ls -A "$BUNDLE_DIR/lib" 2>/dev/null)" ]; then
-        sudo cp -P "$BUNDLE_DIR/lib/"*.so* "$NECO_BUNDLE_LIB/" 2>/dev/null || true
+        install_libs_atomic "$BUNDLE_DIR/lib" "$NECO_BUNDLE_LIB" || \
+            log_warn "Some NeCompositor libraries could not be installed"
     fi
 
     # 4) Симлинк для запуска по имени
@@ -325,15 +371,11 @@ sudo chmod +x "$NECO_INSTALL_DIR/necompositor-wrapper"
     if [ -d "$BUNDLE_DIR/share" ]; then
         sudo mkdir -p /usr/local/share/wayland-sessions /usr/local/share/icons \
                       /usr/local/share/xdg-desktop-portal
-        sudo cp -r "$BUNDLE_DIR/share/wayland-sessions/"* \
-            /usr/local/share/wayland-sessions/ 2>/dev/null || true
-        sudo cp -r "$BUNDLE_DIR/share/icons/"* \
-            /usr/local/share/icons/ 2>/dev/null || true
+        copy_replace "$BUNDLE_DIR/share/wayland-sessions/"* /usr/local/share/wayland-sessions/
+        copy_replace "$BUNDLE_DIR/share/icons/"* /usr/local/share/icons/
         sudo mkdir -p /usr/local/share/doc/necompositor
-        sudo cp -r "$BUNDLE_DIR/share/doc/necompositor/"* \
-            /usr/local/share/doc/necompositor/ 2>/dev/null || true
-        sudo cp -r "$BUNDLE_DIR/share/xdg-desktop-portal/"* \
-            /usr/local/share/xdg-desktop-portal/ 2>/dev/null || true
+        copy_replace "$BUNDLE_DIR/share/doc/necompositor/"* /usr/local/share/doc/necompositor/
+        copy_replace "$BUNDLE_DIR/share/xdg-desktop-portal/"* /usr/local/share/xdg-desktop-portal/
     fi
 
     # 6) Обновляем кеш
@@ -468,7 +510,7 @@ build_nede() {
 install_nede() {
     log_info "$(t installing)..."
 
-    # 5 бинарников + дополнительные утилиты
+    # 5 бинарников
     sudo install -Dm755 panel/nedepanel         /usr/local/bin/nedepanel
     sudo install -Dm755 desktop/nedesktop       /usr/local/bin/nedesktop
     sudo install -Dm755 nedeshot/nedess         /usr/local/bin/nedess
@@ -550,21 +592,10 @@ EOFAUTO
         chmod +x "$autostart_dir/autostart"
     fi
 
-    # Копируем rc.xml из каталога установщика (с fallback на встроенный шаблон)
-    local src_rc="${SCRIPT_DIR}/labwc/rc.xml"
-    local target_dirs=("$HOME/.config/necompositor")
-    if [ "$autostart_dir" != "$HOME/.config/necompositor" ]; then
-        target_dirs+=("$autostart_dir")
-    fi
-
-    local cfg_dir
-    for cfg_dir in "${target_dirs[@]}"; do
-        mkdir -p "$cfg_dir"
-        if [ ! -f "$cfg_dir/rc.xml" ]; then
-            if [ -f "$src_rc" ]; then
-                cp "$src_rc" "$cfg_dir/rc.xml"
-            else
-                cat > "$cfg_dir/rc.xml" << 'EOFRC'
+    # Медиа-клавиши -> nedeosd (только если rc.xml ещё нет; существующий не трогаем,
+    # для него есть кнопка в NeDE Settings -> OSD)
+    if [ ! -f "$autostart_dir/rc.xml" ]; then
+        cat > "$autostart_dir/rc.xml" << 'EOFRC'
 <?xml version="1.0"?>
 <labwc_config>
   <keyboard>
@@ -580,9 +611,7 @@ EOFAUTO
   </keyboard>
 </labwc_config>
 EOFRC
-            fi
-        fi
-    done
+    fi
 
     # PAM для polkit
     if [ ! -f /etc/pam.d/polkit-1 ]; then
@@ -606,6 +635,7 @@ enable_services() {
     command -v systemctl >/dev/null && {
         sudo systemctl enable lightdm 2>/dev/null || true
         sudo systemctl enable --now NetworkManager 2>/dev/null || true
+        sudo systemctl enable --now bluetooth 2>/dev/null || true
         sudo systemctl enable --now rtkit-daemon 2>/dev/null || true
         sudo systemctl enable --now polkit 2>/dev/null || true
     }
@@ -680,6 +710,7 @@ EOF
 
     print_logo
     detect_distro
+    warn_if_session_running
     install_deps
     install_compositor_runtime_deps
     if install_necompositor_bundle; then

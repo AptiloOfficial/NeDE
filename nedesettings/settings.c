@@ -1,7 +1,8 @@
 /*
  * nedesettings — NeDE Settings.
  *
- * Pages: Appearance, Keyboard, OSD, Language, About.
+ * Pages: Appearance, Keyboard, Sound (+Bluetooth audio/A2DP), Wi-Fi, Bluetooth, OSD, Language,
+ * Updates, About.
  *
  * What is written where:
  *   ~/.config/nede/nede.conf                 [General] language, [OSD] ...
@@ -11,14 +12,16 @@
  * otherwise labwc. Only the keys managed here are touched; everything else
  * the user wrote in those files is preserved.
  *
- * Usage: nedesettings [--page=appearance|keyboard|osd|language|about]
+ * Usage: nedesettings [--page=appearance|keyboard|osd|language|updates|sound|wifi|bluetooth|about]
  */
 
 #include <gtk/gtk.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/wait.h>
 
 #include "../common/nede-common.h"
+#include "../common/nede-update.h"
 
 /* ---------------------------------------------------------------- */
 /*  data tables                                                      */
@@ -60,12 +63,15 @@ static const struct { const char *id; const char *label; } XKB_TOGGLES[] = {
 static const char *SIZE_LABELS[] = { N_("Small"), N_("Medium"), N_("Large") };
 
 typedef struct {
-    GtkWidget *win, *stack, *status;
+    GtkWidget *win, *stack, *status, *action_bar;
     GtkWidget *border_spin;
     GtkWidget *layout_entry, *toggle_combo;
     GtkWidget *osd_enabled, *osd_pos, *osd_size, *osd_percent;
     GtkWidget *osd_timeout, *osd_vstep, *osd_bstep, *osd_maxvol;
     GtkWidget *media_label, *media_btn;
+    GtkWidget *upd_status, *upd_info, *upd_notes, *upd_check, *upd_install, *upd_spin, *upd_auto;
+    NedeRelease rel;
+    gboolean rel_valid, upd_busy, loading, auto_check;
     GtkWidget *lang_combo;
     char *initial_lang;
 } App;
@@ -402,8 +408,9 @@ static GtkWidget *page_language(void) {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
     gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box),
-        note_label(_("Applies to NeDE Settings and NeDE OSD. Settings restarts "
-                     "itself when the language changes.")), FALSE, FALSE, 0);
+        note_label(_("Applies to all NeDE programs. Settings restarts itself when the "
+                     "language changes; the panel and desktop use the new language after "
+                     "you log in again.")), FALSE, FALSE, 0);
     return make_page(_("Language"), box);
 }
 
@@ -424,6 +431,360 @@ static GtkWidget *page_about(void) {
     g_free(info); g_free(cdir); g_free(cfg);
     return make_page(_("About"), box);
 }
+
+/* ---------------------------------------------------------------- */
+/*  updates (GitHub releases)                                        */
+/* ---------------------------------------------------------------- */
+
+/* Network and unpacking run in a worker thread (GTask); nothing in the
+ * thread functions touches GTK. Downloads are only taken from the NeDE
+ * repository (see nede-update.h), over https, and the release's own
+ * install.sh is run in a terminal where the user enters the sudo password.
+ * Nothing runs as root from here. */
+
+static int run_cmd(const char *const *argv, char **out) {
+    int status = 0;
+    GError *e = NULL;
+    GSpawnFlags fl = G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL;
+    if (!out) fl |= G_SPAWN_STDOUT_TO_DEV_NULL;
+    if (!g_spawn_sync(NULL, (char **)argv, NULL, fl, NULL, NULL, out, NULL, &status, &e)) {
+        g_clear_error(&e);
+        return -1;                                  /* could not start (not installed?) */
+    }
+    return WIFEXITED(status) ? WEXITSTATUS(status) : -2;
+}
+
+static gboolean have_program(const char *name) {
+    char *f = g_find_program_in_path(name);
+    gboolean ok = (f != NULL);
+    g_free(f);
+    return ok;
+}
+
+static void check_thread(GTask *task, gpointer src, gpointer data, GCancellable *c) {
+    (void)src; (void)data; (void)c;
+    char *ua = g_strdup_printf("User-Agent: NeDE-Settings/%s", NEDE_VERSION);
+    const char *argv[] = { "curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
+                           "--connect-timeout", "15", "--max-time", "30",
+                           "--max-filesize", "2097152",
+                           "-H", ua, "-H", "Accept: application/vnd.github+json",
+                           NEDE_API_LATEST, NULL };
+    char *body = NULL;
+    int rc = run_cmd(argv, &body);
+    g_free(ua);
+
+    if (rc == -1) {
+        g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED, "%s",
+                                _("curl was not found. Install curl to check for updates."));
+    } else if (rc != 0 || !body) {
+        g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED,
+                                _("Could not reach GitHub (curl error %d)."), rc);
+    } else {
+        NedeRelease *r = g_new0(NedeRelease, 1);
+        char *err = NULL;
+        if (nede_release_parse(body, strlen(body), have_program("unzip"), r, &err)) {
+            g_task_return_pointer(task, r, NULL);
+            g_free(body);
+            return;
+        }
+        g_free(err);
+        g_free(r);
+        g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED, "%s",
+                                _("Unexpected answer from GitHub."));
+    }
+    g_free(body);
+}
+
+static void upd_set_busy(gboolean busy) {
+    A.upd_busy = busy;
+    gtk_widget_set_sensitive(A.upd_check, !busy);
+    gtk_widget_set_sensitive(A.upd_install, !busy && A.rel_valid);
+    if (busy) gtk_spinner_start(GTK_SPINNER(A.upd_spin));
+    else      gtk_spinner_stop(GTK_SPINNER(A.upd_spin));
+    gtk_widget_set_visible(A.upd_spin, busy);
+}
+
+static void upd_show_release(void) {
+    GtkTextBuffer *buf = gtk_text_view_get_buffer(GTK_TEXT_VIEW(A.upd_notes));
+    gtk_text_buffer_set_text(buf, A.rel.notes ? A.rel.notes : "", -1);
+
+    char *msg;
+    if (nede_version_cmp(A.rel.version, NEDE_VERSION) > 0) {
+        msg = g_strdup_printf(_("Version %s is available."), A.rel.version);
+        gtk_label_set_text(GTK_LABEL(A.upd_info), A.rel.sha256
+            ? _("The download is verified with its published SHA-256 checksum.")
+            : _("This release publishes no checksum; the download is protected by HTTPS only."));
+    } else {
+        msg = g_strdup_printf(_("You are up to date (version %s)."), NEDE_VERSION);
+        gtk_label_set_text(GTK_LABEL(A.upd_info), "");
+        A.rel_valid = FALSE;                           /* nothing to install */
+    }
+    gtk_label_set_text(GTK_LABEL(A.upd_status), msg);
+    g_free(msg);
+}
+
+static void check_done(GObject *src, GAsyncResult *res, gpointer user) {
+    (void)src;
+    gboolean silent = GPOINTER_TO_INT(user);
+    GError *err = NULL;
+    NedeRelease *r = g_task_propagate_pointer(G_TASK(res), &err);
+
+    if (r) {
+        nede_release_clear(&A.rel);
+        A.rel = *r;
+        g_free(r);
+        A.rel_valid = TRUE;
+        upd_show_release();
+    } else {
+        A.rel_valid = FALSE;
+        gtk_label_set_text(GTK_LABEL(A.upd_status), silent ? "" : (err ? err->message : ""));
+        gtk_label_set_text(GTK_LABEL(A.upd_info), "");
+    }
+    g_clear_error(&err);
+    upd_set_busy(FALSE);
+}
+
+static void start_check(gboolean silent) {
+    if (A.upd_busy) return;
+    A.rel_valid = FALSE;
+    upd_set_busy(TRUE);
+    gtk_label_set_text(GTK_LABEL(A.upd_status), silent ? "" : _("Checking for updates…"));
+    gtk_label_set_text(GTK_LABEL(A.upd_info), "");
+    GTask *t = g_task_new(NULL, NULL, check_done, GINT_TO_POINTER(silent));
+    g_task_run_in_thread(t, check_thread);
+    g_object_unref(t);
+}
+
+/* ---- download + unpack ---- */
+
+typedef struct { char *url, *name, *tag, *sha256; gboolean zip; } InstJob;
+
+static void inst_job_free(gpointer p) {
+    InstJob *j = p;
+    g_free(j->url); g_free(j->name); g_free(j->tag); g_free(j->sha256);
+    g_free(j);
+}
+
+/* directory that contains install.sh: src/ or one level below */
+static char *find_installer_dir(const char *src) {
+    char *direct = g_build_filename(src, "install.sh", NULL);
+    gboolean ok = g_file_test(direct, G_FILE_TEST_IS_REGULAR) && !g_file_test(direct, G_FILE_TEST_IS_SYMLINK);
+    g_free(direct);
+    if (ok) return g_strdup(src);
+
+    GDir *d = g_dir_open(src, 0, NULL);
+    if (!d) return NULL;
+    char *found = NULL;
+    const char *n;
+    while (!found && (n = g_dir_read_name(d))) {
+        char *sub = g_build_filename(src, n, NULL);
+        char *inst = g_build_filename(sub, "install.sh", NULL);
+        if (g_file_test(sub, G_FILE_TEST_IS_DIR) && !g_file_test(sub, G_FILE_TEST_IS_SYMLINK) &&
+            g_file_test(inst, G_FILE_TEST_IS_REGULAR) && !g_file_test(inst, G_FILE_TEST_IS_SYMLINK))
+            found = g_strdup(sub);
+        g_free(inst);
+        g_free(sub);
+    }
+    g_dir_close(d);
+    return found;
+}
+
+static void install_thread(GTask *task, gpointer src, gpointer data, GCancellable *c) {
+    (void)src; (void)c;
+    InstJob *j = data;
+    char *base = g_build_filename(g_get_user_cache_dir(), "nede", "update", j->tag, NULL);
+    char *file = g_build_filename(base, j->name, NULL);
+    char *unpack = g_build_filename(base, "src", NULL);
+    char *ua = g_strdup_printf("User-Agent: NeDE-Settings/%s", NEDE_VERSION);
+    const char *msg = NULL;
+
+    const char *rm[] = { "rm", "-rf", "--", base, NULL };
+    run_cmd(rm, NULL);
+    if (g_mkdir_with_parents(unpack, 0700) != 0) msg = _("Download failed.");
+
+    if (!msg) {
+        const char *dl[] = { "curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https",
+                             "--connect-timeout", "15", "--max-time", "900",
+                             "--max-filesize", "524288000", "-H", ua, "-o", file, j->url, NULL };
+        if (run_cmd(dl, NULL) != 0 || !g_file_test(file, G_FILE_TEST_IS_REGULAR)) msg = _("Download failed.");
+    }
+    if (!msg && j->sha256) {
+        char *h = nede_sha256_file(file);
+        if (!h || g_ascii_strcasecmp(h, j->sha256) != 0) {
+            g_unlink(file);
+            msg = _("Checksum mismatch: the downloaded file was removed.");
+        }
+        g_free(h);
+    }
+    if (!msg) {
+        const char *tar[] = { "tar", "-xzf", file, "--no-same-owner", "-C", unpack, NULL };
+        const char *unz[] = { "unzip", "-q", "-o", file, "-d", unpack, NULL };
+        if (run_cmd(j->zip ? unz : tar, NULL) != 0) msg = _("Could not unpack the archive.");
+    }
+
+    char *dir = NULL;
+    if (!msg) {
+        dir = find_installer_dir(unpack);
+        if (!dir) msg = _("install.sh was not found in the archive.");
+    }
+
+    if (msg) g_task_return_new_error(task, G_IO_ERROR, G_IO_ERROR_FAILED, "%s", msg);
+    else     g_task_return_pointer(task, dir, g_free);
+    g_free(ua); g_free(unpack); g_free(file); g_free(base);
+}
+
+/* Runs <dir>/install.sh in a terminal emulator so the user sees what it
+ * does and can enter the sudo password. */
+static gboolean launch_in_terminal(const char *dir) {
+    static const struct { const char *bin; const char *flag; } TERMS[] = {
+        { "foot", NULL }, { "kitty", NULL }, { "alacritty", "-e" }, { "xfce4-terminal", "-x" },
+        { "gnome-terminal", "--" }, { "konsole", "-e" }, { "nedeterminal", "-e" },
+        { "xterm", "-e" }, { "x-terminal-emulator", "-e" },
+    };
+    const char *script = "cd \"$1\" || exit 1; bash ./install.sh; st=$?; echo; read -r -p \"$2\" _; exit $st";
+    for (int i = 0; i < N_ELEMS(TERMS); i++) {
+        if (!have_program(TERMS[i].bin)) continue;
+        GPtrArray *a = g_ptr_array_new();
+        g_ptr_array_add(a, (gpointer)TERMS[i].bin);
+        if (TERMS[i].flag) g_ptr_array_add(a, (gpointer)TERMS[i].flag);
+        g_ptr_array_add(a, (gpointer)"bash");
+        g_ptr_array_add(a, (gpointer)"-c");
+        g_ptr_array_add(a, (gpointer)script);
+        g_ptr_array_add(a, (gpointer)"nede-update");
+        g_ptr_array_add(a, (gpointer)dir);
+        g_ptr_array_add(a, (gpointer)_("Press Enter to close this window"));
+        g_ptr_array_add(a, NULL);
+        gboolean ok = g_spawn_async(NULL, (char **)a->pdata, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, NULL);
+        g_ptr_array_free(a, TRUE);
+        if (ok) return TRUE;
+    }
+    return FALSE;
+}
+
+static void install_done(GObject *src, GAsyncResult *res, gpointer user) {
+    (void)src; (void)user;
+    GError *err = NULL;
+    char *dir = g_task_propagate_pointer(G_TASK(res), &err);
+    upd_set_busy(FALSE);
+
+    if (!dir) {
+        gtk_label_set_text(GTK_LABEL(A.upd_status), err ? err->message : _("Download failed."));
+        g_clear_error(&err);
+        return;
+    }
+    if (launch_in_terminal(dir)) {
+        gtk_label_set_text(GTK_LABEL(A.upd_status), _("The installer is running in a terminal window."));
+        gtk_label_set_text(GTK_LABEL(A.upd_info), _("Log out and in again when it has finished."));
+    } else {
+        char *q = g_shell_quote(dir);
+        char *cmd = g_strdup_printf("cd %s && ./install.sh", q);
+        char *m = g_strdup_printf(_("No terminal emulator found. Run this in a terminal:\n%s"), cmd);
+        gtk_label_set_text(GTK_LABEL(A.upd_status), m);
+        g_free(m); g_free(cmd); g_free(q);
+    }
+    g_free(dir);
+}
+
+static void on_upd_check(GtkButton *b, gpointer d) {
+    (void)b; (void)d;
+    start_check(FALSE);
+}
+
+static void on_upd_install(GtkButton *b, gpointer d) {
+    (void)b; (void)d;
+    if (!A.rel_valid || A.upd_busy) return;
+
+    GtkWidget *dlg = gtk_message_dialog_new(GTK_WINDOW(A.win), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
+                                            GTK_BUTTONS_NONE, _("Install NeDE %s?"), A.rel.version);
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dlg), "%s",
+        _("The release is downloaded, then its installer runs in a terminal window and asks "
+          "for your password (sudo)."));
+    gtk_dialog_add_button(GTK_DIALOG(dlg), _("Cancel"), GTK_RESPONSE_CANCEL);
+    gtk_dialog_add_button(GTK_DIALOG(dlg), _("Install"), GTK_RESPONSE_OK);
+    gtk_dialog_set_default_response(GTK_DIALOG(dlg), GTK_RESPONSE_CANCEL);
+    gboolean go = gtk_dialog_run(GTK_DIALOG(dlg)) == GTK_RESPONSE_OK;
+    gtk_widget_destroy(dlg);
+    if (!go) return;
+
+    InstJob *j = g_new0(InstJob, 1);
+    j->url = g_strdup(A.rel.dl_url);
+    j->name = g_strdup(A.rel.dl_name);
+    j->tag = g_strdup(A.rel.tag);
+    j->sha256 = g_strdup(A.rel.sha256);
+    j->zip = A.rel.is_zip;
+
+    upd_set_busy(TRUE);
+    char *m = g_strdup_printf(_("Downloading %s…"), A.rel.dl_name);
+    gtk_label_set_text(GTK_LABEL(A.upd_status), m);
+    g_free(m);
+    GTask *t = g_task_new(NULL, NULL, install_done, NULL);
+    g_task_set_task_data(t, j, inst_job_free);
+    g_task_run_in_thread(t, install_thread);
+    g_object_unref(t);
+}
+
+static void on_upd_auto(GObject *sw, GParamSpec *p, gpointer d) {
+    (void)p; (void)d;
+    if (A.loading) return;
+    GKeyFile *kf = nede_config_load();
+    g_key_file_set_boolean(kf, "Updates", "auto_check", gtk_switch_get_active(GTK_SWITCH(sw)));
+    nede_config_save(kf);
+    g_key_file_free(kf);
+}
+
+static GtkWidget *page_updates(void) {
+    GtkWidget *grid = new_grid();
+    GtkWidget *ver = gtk_label_new(NEDE_VERSION);
+    gtk_label_set_selectable(GTK_LABEL(ver), TRUE);
+    add_row(grid, 0, _("Installed version"), ver);
+
+    A.upd_auto = gtk_switch_new();
+    g_signal_connect(A.upd_auto, "notify::active", G_CALLBACK(on_upd_auto), NULL);
+    add_row(grid, 1, _("Check for updates when Settings starts"), A.upd_auto);
+
+    A.upd_check = gtk_button_new_with_label(_("Check for updates"));
+    g_signal_connect(A.upd_check, "clicked", G_CALLBACK(on_upd_check), NULL);
+    A.upd_spin = gtk_spinner_new();
+    gtk_widget_set_no_show_all(A.upd_spin, TRUE);
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    gtk_box_pack_start(GTK_BOX(row), A.upd_check, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(row), A.upd_spin, FALSE, FALSE, 0);
+
+    A.upd_status = gtk_label_new("");
+    gtk_label_set_line_wrap(GTK_LABEL(A.upd_status), TRUE);
+    gtk_label_set_selectable(GTK_LABEL(A.upd_status), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(A.upd_status), 0.0f);
+    A.upd_info = note_label("");
+
+    A.upd_notes = gtk_text_view_new();
+    gtk_text_view_set_editable(GTK_TEXT_VIEW(A.upd_notes), FALSE);
+    gtk_text_view_set_cursor_visible(GTK_TEXT_VIEW(A.upd_notes), FALSE);
+    gtk_text_view_set_wrap_mode(GTK_TEXT_VIEW(A.upd_notes), GTK_WRAP_WORD_CHAR);
+    gtk_text_view_set_left_margin(GTK_TEXT_VIEW(A.upd_notes), 8);
+    gtk_text_view_set_right_margin(GTK_TEXT_VIEW(A.upd_notes), 8);
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
+    gtk_widget_set_size_request(sw, -1, 150);
+    gtk_container_add(GTK_CONTAINER(sw), A.upd_notes);
+
+    A.upd_install = gtk_button_new_with_label(_("Download and install"));
+    gtk_style_context_add_class(gtk_widget_get_style_context(A.upd_install), "suggested-action");
+    gtk_widget_set_sensitive(A.upd_install, FALSE);
+    gtk_widget_set_halign(A.upd_install, GTK_ALIGN_START);
+    g_signal_connect(A.upd_install, "clicked", G_CALLBACK(on_upd_install), NULL);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), row, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), A.upd_status, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), A.upd_info, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), section_label(_("Release notes")), FALSE, FALSE, 4);
+    gtk_box_pack_start(GTK_BOX(box), sw, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(box), A.upd_install, FALSE, FALSE, 0);
+    return make_page(_("Updates"), box);
+}
+
+#include "netpages.h"
 
 /* ---------------------------------------------------------------- */
 /*  load (files -> widgets)                                          */
@@ -487,6 +848,11 @@ static void load_all(void) {
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.osd_bstep), oc.brightness_step);
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.osd_maxvol), oc.max_volume);
     nede_osd_config_clear(&oc);
+
+    A.loading = TRUE;
+    A.auto_check = nede_cfg_bool(kf, "Updates", "auto_check", FALSE);
+    gtk_switch_set_active(GTK_SWITCH(A.upd_auto), A.auto_check);
+    A.loading = FALSE;
 
     A.initial_lang = nede_cfg_str(kf, "General", "language", "auto");
     if (!gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.lang_combo), A.initial_lang))
@@ -692,9 +1058,15 @@ static void build_ui(void) {
     A.stack = gtk_stack_new();
     gtk_stack_add_titled(GTK_STACK(A.stack), page_appearance(), "appearance", _("Appearance"));
     gtk_stack_add_titled(GTK_STACK(A.stack), page_keyboard(),   "keyboard",   _("Keyboard"));
+    gtk_stack_add_titled(GTK_STACK(A.stack), page_sound(),      "sound",      _("Sound"));
+    gtk_stack_add_titled(GTK_STACK(A.stack), page_wifi(),       "wifi",       _("Wi-Fi"));
+    gtk_stack_add_titled(GTK_STACK(A.stack), page_bluetooth(),  "bluetooth",  _("Bluetooth"));
     gtk_stack_add_titled(GTK_STACK(A.stack), page_osd(),        "osd",        _("On-screen display"));
     gtk_stack_add_titled(GTK_STACK(A.stack), page_language(),   "language",   _("Language"));
+    gtk_stack_add_titled(GTK_STACK(A.stack), page_updates(),    "updates",    _("Updates"));
     gtk_stack_add_titled(GTK_STACK(A.stack), page_about(),      "about",      _("About"));
+
+    g_signal_connect(A.stack, "notify::visible-child-name", G_CALLBACK(on_stack_page), NULL);
 
     GtkWidget *sidebar = gtk_stack_sidebar_new();
     gtk_stack_sidebar_set_stack(GTK_STACK_SIDEBAR(sidebar), GTK_STACK(A.stack));
@@ -705,6 +1077,7 @@ static void build_ui(void) {
     gtk_box_pack_start(GTK_BOX(hbox), A.stack, TRUE, TRUE, 0);
 
     GtkWidget *bar = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    A.action_bar = bar;
     gtk_container_set_border_width(GTK_CONTAINER(bar), 10);
     GtkWidget *reset = gtk_button_new_with_label(_("Restore defaults"));
     GtkWidget *apply = gtk_button_new_with_label(_("Apply"));
@@ -738,8 +1111,11 @@ int main(int argc, char **argv) {
     refresh_media_ui();
     gtk_widget_show_all(A.win);
     if (page) gtk_stack_set_visible_child_name(GTK_STACK(A.stack), page);
+    on_stack_page(NULL, NULL, NULL);          /* Apply bar for the first page; refresh network pages */
+    if (A.auto_check) start_check(TRUE);
 
     gtk_main();
     g_free(A.initial_lang);
+    nede_release_clear(&A.rel);
     return 0;
 }

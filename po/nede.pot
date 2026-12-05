@@ -149,7 +149,7 @@ msgstr ""
 msgid "Interface language"
 msgstr ""
 
-msgid "Applies to NeDE Settings and NeDE OSD. Settings restarts itself when the language changes."
+msgid "Applies to all NeDE programs. Settings restarts itself when the language changes; the panel and desktop use the new language after you log in again."
 msgstr ""
 
 msgid "Language"
@@ -163,6 +163,93 @@ msgid "Compositor config: %s\nNeDE config: %s"
 msgstr ""
 
 msgid "About"
+msgstr ""
+
+msgid "curl was not found. Install curl to check for updates."
+msgstr ""
+
+#, c-format
+msgid "Could not reach GitHub (curl error %d)."
+msgstr ""
+
+msgid "Unexpected answer from GitHub."
+msgstr ""
+
+#, c-format
+msgid "Version %s is available."
+msgstr ""
+
+msgid "The download is verified with its published SHA-256 checksum."
+msgstr ""
+
+msgid "This release publishes no checksum; the download is protected by HTTPS only."
+msgstr ""
+
+#, c-format
+msgid "You are up to date (version %s)."
+msgstr ""
+
+msgid "Checking for updates…"
+msgstr ""
+
+msgid "Download failed."
+msgstr ""
+
+msgid "Checksum mismatch: the downloaded file was removed."
+msgstr ""
+
+msgid "Could not unpack the archive."
+msgstr ""
+
+msgid "install.sh was not found in the archive."
+msgstr ""
+
+msgid "Press Enter to close this window"
+msgstr ""
+
+msgid "The installer is running in a terminal window."
+msgstr ""
+
+msgid "Log out and in again when it has finished."
+msgstr ""
+
+#, c-format
+msgid "No terminal emulator found. Run this in a terminal:\n%s"
+msgstr ""
+
+#, c-format
+msgid "Install NeDE %s?"
+msgstr ""
+
+msgid "The release is downloaded, then its installer runs in a terminal window and asks for your password (sudo)."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Install"
+msgstr ""
+
+#, c-format
+msgid "Downloading %s…"
+msgstr ""
+
+msgid "Installed version"
+msgstr ""
+
+msgid "Check for updates when Settings starts"
+msgstr ""
+
+msgid "Check for updates"
+msgstr ""
+
+msgid "Download and install"
+msgstr ""
+
+msgid "Release notes"
+msgstr ""
+
+msgid "Updates"
 msgstr ""
 
 msgid "Custom (unchanged)"
@@ -184,6 +271,15 @@ msgid "Defaults restored. Press Apply to save."
 msgstr ""
 
 msgid "NeDE Settings"
+msgstr ""
+
+msgid "Sound"
+msgstr ""
+
+msgid "Wi-Fi"
+msgstr ""
+
+msgid "Bluetooth"
 msgstr ""
 
 msgid "Restore defaults"
@@ -232,5 +328,411 @@ msgid "Top left"
 msgstr ""
 
 msgid "Top right"
+msgstr ""
+
+msgid "Saver"
+msgstr ""
+
+msgid "Balanced"
+msgstr ""
+
+msgid "Performance"
+msgstr ""
+
+msgid "Volume unavailable (pactl)"
+msgstr ""
+
+#, c-format
+msgid "Volume: %d%%"
+msgstr ""
+
+msgid "Unmute"
+msgstr ""
+
+msgid "Mute"
+msgstr ""
+
+msgid "No output devices"
+msgstr ""
+
+msgid "Volume"
+msgstr ""
+
+msgid "Output device"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Charging"
+msgstr ""
+
+msgid "Discharging"
+msgstr ""
+
+msgid "Full"
+msgstr ""
+
+msgid "Not charging"
+msgstr ""
+
+msgid "AC power (no battery)"
+msgstr ""
+
+#, c-format
+msgid "Battery: %d%% (%s)"
+msgstr ""
+
+#, c-format
+msgid "Charge level: %d%%"
+msgstr ""
+
+msgid "Battery low"
+msgstr ""
+
+msgid "No battery detected"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+#, c-format
+msgid "%d h %02d min"
+msgstr ""
+
+msgid "Until full"
+msgstr ""
+
+msgid "Time left"
+msgstr ""
+
+msgid "Power source"
+msgstr ""
+
+msgid "AC adapter"
+msgstr ""
+
+msgid "Battery"
+msgstr ""
+
+msgid "Health"
+msgstr ""
+
+msgid "Cycles"
+msgstr ""
+
+msgid "Power profile"
+msgstr ""
+
+msgid "Not connected"
+msgstr ""
+
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr ""
+
+msgid "Ethernet"
+msgstr ""
+
+msgid "Connecting…"
+msgstr ""
+
+msgid "open"
+msgstr ""
+
+msgid "Wi-Fi is off"
+msgstr ""
+
+msgid "Could not list networks"
+msgstr ""
+
+#, c-format
+msgid "Networks found: %u"
+msgstr ""
+
+msgid "No networks found"
+msgstr ""
+
+msgid "Scanning…"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+#, c-format
+msgid "Connected to %s"
+msgstr ""
+
+msgid "Wrong password? Try again for"
+msgstr ""
+
+msgid "Password for"
+msgstr ""
+
+msgid "Connection failed"
+msgstr ""
+
+msgid "Password required"
+msgstr ""
+
+msgid "Unsupported network name"
+msgstr ""
+
+#, c-format
+msgid "Connecting to %s…"
+msgstr ""
+
+msgid "Disconnecting…"
+msgstr ""
+
+msgid "Rescan"
+msgstr ""
+
+msgid "Connect"
+msgstr ""
+
+msgid "Applications"
+msgstr ""
+
+msgid "Clear trash?"
+msgstr ""
+
+msgid "Think twice, you won't be able to recover data."
+msgstr ""
+
+#, c-format
+msgid "Clear bin? (%d objects)"
+msgstr ""
+
+msgid "Create folder"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Clear bin?"
+msgstr ""
+
+msgid "Open Bin"
+msgstr ""
+
+msgid "Bin"
+msgstr ""
+
+msgid "Authenticating..."
+msgstr ""
+
+msgid "Authentication Required"
+msgstr ""
+
+msgid "Authentication is required"
+msgstr ""
+
+msgid "Password"
+msgstr ""
+
+msgid "Authenticate"
+msgstr ""
+
+msgid "Authentication failed. Try again."
+msgstr ""
+
+msgid "Authentication could not be started."
+msgstr ""
+
+msgid "v Saved..."
+msgstr ""
+
+msgid "Copied..."
+msgstr ""
+
+msgid "New ScreenShot..."
+msgstr ""
+
+msgid "O Shot Again"
+msgstr ""
+
+msgid "/ Save"
+msgstr ""
+
+msgid "> Copy"
+msgstr ""
+
+msgid "X Close"
+msgstr ""
+
+msgid "ScreenShot saved."
+msgstr ""
+
+msgid "Shutdown"
+msgstr ""
+
+msgid "Reboot"
+msgstr ""
+
+msgid "Suspend"
+msgstr ""
+
+msgid "Hibernate"
+msgstr ""
+
+msgid "Logout"
+msgstr ""
+
+msgid "Search applications..."
+msgstr ""
+
+msgid "All"
+msgstr ""
+
+msgid "Dev"
+msgstr ""
+
+msgid "Graphics"
+msgstr ""
+
+msgid "Internet"
+msgstr ""
+
+msgid "Multimedia"
+msgstr ""
+
+msgid "Office"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Utility"
+msgstr ""
+
+msgid "No applications found"
+msgstr ""
+
+msgid "Disconnect"
+msgstr ""
+
+msgid "Forget"
+msgstr ""
+
+msgid "NetworkManager (nmcli) was not found."
+msgstr ""
+
+msgid "Disconnected."
+msgstr ""
+
+msgid "Operation failed."
+msgstr ""
+
+msgid "Network forgotten."
+msgstr ""
+
+msgid "Wi-Fi password"
+msgstr ""
+
+#, c-format
+msgid "Enter the password for %s"
+msgstr ""
+
+msgid "Show password"
+msgstr ""
+
+msgid "Paired, but the device did not connect."
+msgstr ""
+
+msgid "Paired and connected."
+msgstr ""
+
+msgid "Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
+msgstr ""
+
+msgid "Connected."
+msgstr ""
+
+msgid "Device removed."
+msgstr ""
+
+msgid "Pairing…"
+msgstr ""
+
+msgid "Removing…"
+msgstr ""
+
+msgid "No devices found. Put the device in pairing mode and scan."
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "Paired"
+msgstr ""
+
+msgid "Not paired"
+msgstr ""
+
+msgid "Pair"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+msgid "Bluetooth tools (bluetoothctl) were not found. Install BlueZ."
+msgstr ""
+
+msgid "No Bluetooth adapter found."
+msgstr ""
+
+msgid "Bluetooth is off"
+msgstr ""
+
+msgid "Scan for devices"
+msgstr ""
+
+msgid "No Bluetooth audio devices are connected."
+msgstr ""
+
+msgid "Applying restarts the audio session manager (WirePlumber); sound pauses for a moment."
+msgstr ""
+
+msgid "These options need WirePlumber 0.5 or newer."
+msgstr ""
+
+msgid "WirePlumber was not found: these options are not available."
+msgstr ""
+
+msgid "Audio services restarted."
+msgstr ""
+
+msgid "Could not restart WirePlumber."
+msgstr ""
+
+msgid "Could not write the WirePlumber configuration."
+msgstr ""
+
+msgid "Input device"
+msgstr ""
+
+msgid "Use high-quality SBC (SBC-XQ)"
+msgstr ""
+
+msgid "Don't switch to the headset profile automatically"
+msgstr ""
+
+msgid "Apply and restart audio"
+msgstr ""
+
+msgid "Output"
+msgstr ""
+
+msgid "Input"
+msgstr ""
+
+msgid "Bluetooth audio (A2DP)"
+msgstr ""
+
+msgid "A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) enables the microphone but sounds worse. Choose the profile, and with it the codec, for each device."
+msgstr ""
+
+msgid "Bluetooth audio options"
 msgstr ""
 

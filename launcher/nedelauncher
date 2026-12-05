@@ -61,6 +61,114 @@ local table = table
 local ipairs = ipairs
 local pairs = pairs
 
+-- ===== ЛОКАЛИЗАЦИЯ =====
+-- Те же каталоги .mo (домен "nede"), что и у C-программ NeDE. Язык: [General] language
+-- в ~/.config/nede/nede.conf (его выбирают в NeDE Settings) либо "auto" = окружение.
+-- .mo читаем сами: не нужны ни gettext для Lua, ни сгенерированные системные локали.
+-- Код совместим с Lua 5.1–5.4 и LuaJIT (без string.unpack).
+-- >>> i18n
+local I18N = { catalog = nil }
+
+local function u32(s, pos, swap)                     -- 32-битное число из байтов
+    local a, b, c, d = s:byte(pos, pos + 3)
+    if not d then return nil end
+    if swap then a, b, c, d = d, c, b, a end
+    return a + b * 256 + c * 65536 + d * 16777216
+end
+
+function I18N.load_mo(path)
+    local f = io.open(path, "rb")
+    if not f then return nil end
+    local data = f:read("*a")
+    f:close()
+    if not data or #data < 28 then return nil end
+    local magic = u32(data, 1, false)
+    local swap
+    if magic == 0x950412de then swap = false
+    elseif magic == 0xde120495 then swap = true
+    else return nil end
+    local n, orig, trans = u32(data, 9, swap), u32(data, 13, swap), u32(data, 17, swap)
+    if orig + n * 8 > #data or trans + n * 8 > #data then return nil end
+    local t = {}
+    for i = 0, n - 1 do
+        local l1, o1 = u32(data, orig + 8 * i + 1, swap), u32(data, orig + 8 * i + 5, swap)
+        local l2, o2 = u32(data, trans + 8 * i + 1, swap), u32(data, trans + 8 * i + 5, swap)
+        if l1 > 0 and l2 > 0 and o1 + l1 < #data and o2 + l2 < #data then
+            t[data:sub(o1 + 1, o1 + l1)] = data:sub(o2 + 1, o2 + l2)
+        end
+    end
+    return t
+end
+
+local function safe_lang(l)                          -- значение попадёт в путь к файлу
+    return type(l) == "string" and #l > 0 and #l <= 15 and l:match("^[%w_]+$") ~= nil
+end
+
+function I18N.config_language()
+    local base = os.getenv("XDG_CONFIG_HOME")
+    if not base or base == "" then base = (os.getenv("HOME") or "") .. "/.config" end
+    local f = io.open(base .. "/nede/nede.conf", "r")
+    if not f then return "auto" end
+    local lang, section = "auto", nil
+    for line in f:lines() do
+        local sec = line:match("^%s*%[(.-)%]%s*$")
+        if sec then
+            section = sec
+        elseif section == "General" then
+            local v = line:match("^%s*language%s*=%s*(.-)%s*$")
+            if v then lang = v end
+        end
+    end
+    f:close()
+    return lang
+end
+
+function I18N.env_language()                         -- "ru_RU.UTF-8" -> "ru_RU"; C/POSIX -> nil
+    for _, var in ipairs({ "LC_ALL", "LC_MESSAGES", "LANGUAGE", "LANG" }) do
+        local v = os.getenv(var)
+        if v and v ~= "" then
+            local first = v:match("^([^:]*)")
+            first = first:gsub("[%.@].*$", "")
+            if first == "" or first == "C" or first == "POSIX" then return nil end
+            return first
+        end
+    end
+    return nil
+end
+
+-- Загружает каталог; возвращает список кодов ("ru_RU", "ru") — они же нужны для Name[xx]=.
+function I18N.init()
+    local lang = I18N.config_language()
+    if lang == "auto" or lang == "" then lang = I18N.env_language() end
+    if not safe_lang(lang) or lang == "en" then return {} end
+    local codes = { lang }
+    local base = lang:match("^([^_]+)_")
+    if base then codes[#codes + 1] = base end
+
+    local dirs = {}
+    local env_dir = os.getenv("NEDE_LOCALEDIR")
+    if env_dir and env_dir ~= "" then dirs[#dirs + 1] = env_dir end
+    dirs[#dirs + 1] = "/usr/local/share/locale"
+    dirs[#dirs + 1] = "/usr/share/locale"
+    for _, code in ipairs(codes) do
+        for _, dir in ipairs(dirs) do
+            local t = I18N.load_mo(dir .. "/" .. code .. "/LC_MESSAGES/nede.mo")
+            if t then I18N.catalog = t; return codes end
+        end
+    end
+    return codes
+end
+
+local LANG_CODES = I18N.init()
+
+-- tr(строка) -> перевод или исходная строка. Не "_": имя "_" в этом файле занято под
+-- безымянную переменную циклов.
+local function tr(s)
+    local c = I18N.catalog
+    return (c and c[s]) or s
+end
+-- <<< i18n
+
 -- Проверяем DISPLAY
 if not os.getenv("DISPLAY") and not os.getenv("WAYLAND_DISPLAY") then
     os.execute('export DISPLAY=:0')
@@ -90,6 +198,31 @@ local CONFIG = {
     keyboard = "exclusive",
 }
 
+-- ===== ВСПОМОГАТЕЛЬНОЕ =====
+local find = string.find
+
+-- Нижний регистр с учётом UTF-8 (string.lower не понимает кириллицу).
+local function lower(s)
+    local ok, r = pcall(GLib.utf8_strdown, s, -1)
+    if ok and type(r) == "string" then return r end
+    return s:lower()
+end
+
+-- Значение ключа из .desktop. Ключ привязан к началу строки: иначе "Name=" находилось бы
+-- внутри "GenericName=", "Exec=" внутри "TryExec=", "Type=" внутри "MimeType=".
+local function field(content, key)
+    return content:match("\n" .. key .. "=([^\n\r]*)")
+end
+
+-- Name[ru_RU]= / Name[ru]= из .desktop (порядок как в спецификации); nil если нет.
+local function localized_field(content, key)
+    for _, code in ipairs(LANG_CODES) do
+        local v = content:match("\n" .. key .. "%[" .. code .. "%]=([^\n\r]*)")
+        if v and v ~= "" then return v end
+    end
+    return nil
+end
+
 -- ===== ЗАГРУЗКА ПРИЛОЖЕНИЙ =====
 local function load_applications()
     local apps = {}
@@ -110,13 +243,13 @@ local function load_applications()
                         local content = f:read("*all")
                         f:close()
                         
-                        local name = content:match("Name=(.-)\n")
-                        local exec = content:match("Exec=(.-)\n")
-                        local icon = content:match("Icon=(.-)\n")
-                        local type = content:match("Type=(.-)\n")
-                        local hidden = content:match("Hidden=(.-)\n")
-                        local terminal = content:match("Terminal=(.-)\n")
-                        local categories = content:match("Categories=(.-)\n")
+                        local name = field(content, "Name")
+                        local exec = field(content, "Exec")
+                        local icon = field(content, "Icon")
+                        local type = field(content, "Type")
+                        local hidden = field(content, "Hidden")
+                        local terminal = field(content, "Terminal")
+                        local categories = field(content, "Categories")
                         
                         if name and exec and type == "Application" and hidden ~= "true" then
                             exec = exec:gsub("%%[UuFfDdNnckvm]", ""):gsub("%s+", " "):match("^%s*(.-)%s*$")
@@ -142,8 +275,12 @@ local function load_applications()
                                 end
                             end
                             
+                            local shown = localized_field(content, "Name") or name
                             table.insert(apps, {
-                                name = name,
+                                name = shown,                 -- что показываем (на языке пользователя)
+                                name_en = name,               -- исходное, чтобы искать и по нему
+                                sort_key = lower(shown),
+                                search_en = lower(name),
                                 exec = exec,
                                 icon = icon,
                                 icon_path = icon_path,
@@ -158,7 +295,7 @@ local function load_applications()
     end
     
     table.sort(apps, function(a, b)
-        return a.name:lower() < b.name:lower()
+        return a.sort_key < b.sort_key
     end)
     
     return apps
@@ -284,11 +421,11 @@ local function create_launcher()
         power_menu = Gtk.Menu()
         
         local actions = {
-            {"⏻  Shutdown", "systemctl poweroff"},
-            {"⟳  Reboot", "systemctl reboot"},
-            {"⏾  Suspend", "systemctl suspend"},
-            {"⏾  Hibernate", "systemctl hibernate"},
-            {"⏏  Logout", "necompositor --exit"}
+            {"⏻  " .. tr("Shutdown"), "systemctl poweroff"},
+            {"⟳  " .. tr("Reboot"), "systemctl reboot"},
+            {"⏾  " .. tr("Suspend"), "systemctl suspend"},
+            {"⏾  " .. tr("Hibernate"), "systemctl hibernate"},
+            {"⏏  " .. tr("Logout"), "necompositor --exit"}
         }
         
         for _, action in ipairs(actions) do
@@ -340,7 +477,7 @@ local function create_launcher()
     }
     
     local search_entry = Gtk.Entry {
-        placeholder_text = "Search applications...",
+        placeholder_text = tr("Search applications..."),
         hexpand = true,
         margin_start = 0,
         margin_end = 0
@@ -381,8 +518,14 @@ local function create_launcher()
     categories_box:set_margin_end(16)
     categories_box:set_margin_bottom(12)
     
-    local categories = {"All", "Dev", "Graphics", "Internet", "Multimedia", "Office", "System", "Utility"}
+    -- {ключ для фильтра (английский, как в Categories= у .desktop), подпись на языке пользователя}
+    local categories = {
+        {"All", tr("All")}, {"Dev", tr("Dev")}, {"Graphics", tr("Graphics")},
+        {"Internet", tr("Internet")}, {"Multimedia", tr("Multimedia")}, {"Office", tr("Office")},
+        {"System", tr("System")}, {"Utility", tr("Utility")},
+    }
     local category_buttons = {}
+    local category_key = {}            -- кнопка -> ключ (подпись переводится, по ней фильтровать нельзя)
     
     -- ===== ФУНКЦИЯ ДОБАВЛЕНИЯ ПРИЛОЖЕНИЙ =====
     local function add_apps(filter, category)
@@ -393,11 +536,13 @@ local function create_launcher()
         end
         
         local count = 0
+        local needle = (filter and #filter > 0) and lower(filter) or nil
         for _, app in ipairs(apps) do
             if count >= CONFIG.max_apps then break end
             
-            if filter and #filter > 0 then
-                if not app.name:lower():match(filter:lower()) then
+            if needle then
+                -- подстрока (не Lua-паттерн), по показываемому и по исходному названию
+                if not find(app.sort_key, needle, 1, true) and not find(app.search_en, needle, 1, true) then
                     goto continue
                 end
             end
@@ -475,7 +620,7 @@ local function create_launcher()
         
         if count == 0 then
             local label = Gtk.Label {
-                label = "🔍 No applications found",
+                label = "🔍 " .. tr("No applications found"),
                 halign = Gtk.Align.CENTER,
                 valign = Gtk.Align.CENTER
             }
@@ -488,14 +633,16 @@ local function create_launcher()
     
     -- Создаем кнопки категорий
     for _, cat in ipairs(categories) do
+        local key, label = cat[1], cat[2]
         local btn = Gtk.Button {
-            label = cat,
+            label = label,
             relief = Gtk.ReliefStyle.NONE,
             halign = Gtk.Align.CENTER
         }
+        category_key[btn] = key
         btn:set_size_request(40, 28)
         btn:get_style_context():add_class("category-btn")
-        if cat == "All" then
+        if key == "All" then
             btn:get_style_context():add_class("category-active")
         end
         btn.on_clicked = function()
@@ -503,7 +650,7 @@ local function create_launcher()
                 b:get_style_context():remove_class("category-active")
             end
             btn:get_style_context():add_class("category-active")
-            add_apps(search_entry.text, cat)
+            add_apps(search_entry.text, key)
         end
         categories_box:pack_start(btn, false, false, 0)
         table.insert(category_buttons, btn)
@@ -514,7 +661,7 @@ local function create_launcher()
         local active_cat = "All"
         for _, btn in ipairs(category_buttons) do
             if btn:get_style_context():has_class("category-active") then
-                active_cat = btn.label
+                active_cat = category_key[btn] or "All"
                 break
             end
         end

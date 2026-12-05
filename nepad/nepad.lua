@@ -675,7 +675,7 @@ end
 local function action_about()
     local dialog = Gtk.AboutDialog {
         program_name = 'NePad',
-        version = '0.1.1',
+        version = '0.2.0',
         comments = (is_xfce() and L(
             'Текстовый редактор для NeDE Desktop Environment\n' ..
             'С поддержкой подсветки синтаксиса и компиляции\n\n' ..

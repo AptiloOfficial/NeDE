@@ -21,6 +21,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <stdio.h>
+
+#include "../common/nede-common.h"
 #if defined(__GLIBC__)
 #include <malloc.h>
 #endif
@@ -134,9 +136,9 @@ static void on_empty_done(GObject *src, GAsyncResult *res, gpointer d UNUSED) {
 static void empty_trash(GtkWidget *w UNUSED, gpointer d UNUSED) {
     GtkWidget *dialog = gtk_message_dialog_new(GTK_WINDOW(app.window), GTK_DIALOG_MODAL,
                                                GTK_MESSAGE_QUESTION, GTK_BUTTONS_YES_NO,
-                                               "Clear trash?");
+                                               "%s", _("Clear trash?"));
     gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dialog),
-                                             "Think twice, you won't be able to recover data.");
+                                             "%s", _("Think twice, you won't be able to recover data."));
     gboolean yes = gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_YES;
     gtk_widget_destroy(dialog);
     if (!yes) return;
@@ -156,8 +158,8 @@ static gboolean on_trash_press(GtkWidget *w UNUSED, GdkEventButton *ev, gpointer
     if (ev->button != 3) return FALSE;
 
     int n = trash_count();
-    char label[64];
-    snprintf(label, sizeof label, "Clear bin? (%d objects)", n);
+    char label[128];
+    snprintf(label, sizeof label, _("Clear bin? (%d objects)"), n);
     gtk_menu_item_set_label(GTK_MENU_ITEM(app.trash_empty_item), label);
     gtk_widget_set_sensitive(app.trash_empty_item, n > 0);
     gtk_menu_popup_at_pointer(GTK_MENU(app.trash_menu), (GdkEvent *)ev);   /* menu is built once */
@@ -419,8 +421,8 @@ static gboolean on_desktop_press(GtkWidget *w UNUSED, GdkEventButton *ev, gpoint
 
 static void build_menus(void) {
     app.desk_menu = gtk_menu_new();
-    GtkWidget *folder = gtk_menu_item_new_with_label("Create folder");
-    GtkWidget *refresh = gtk_menu_item_new_with_label("Refresh");
+    GtkWidget *folder = gtk_menu_item_new_with_label(_("Create folder"));
+    GtkWidget *refresh = gtk_menu_item_new_with_label(_("Refresh"));
     g_signal_connect(folder, "activate", G_CALLBACK(on_create_folder), NULL);
     g_signal_connect(refresh, "activate", G_CALLBACK(on_refresh_clicked), NULL);
     gtk_menu_shell_append(GTK_MENU_SHELL(app.desk_menu), folder);
@@ -428,8 +430,8 @@ static void build_menus(void) {
     gtk_widget_show_all(app.desk_menu);
 
     app.trash_menu = gtk_menu_new();
-    app.trash_empty_item = gtk_menu_item_new_with_label("Clear bin?");
-    GtkWidget *open = gtk_menu_item_new_with_label("Open Bin");
+    app.trash_empty_item = gtk_menu_item_new_with_label(_("Clear bin?"));
+    GtkWidget *open = gtk_menu_item_new_with_label(_("Open Bin"));
     g_signal_connect(app.trash_empty_item, "activate", G_CALLBACK(empty_trash), NULL);
     g_signal_connect(open, "activate", G_CALLBACK(open_trash), NULL);
     gtk_menu_shell_append(GTK_MENU_SHELL(app.trash_menu), app.trash_empty_item);
@@ -447,7 +449,7 @@ static GtkWidget *create_trash_button(void) {
     GtkWidget *btn = gtk_button_new();
     gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
     gtk_widget_set_size_request(btn, 80, 90);
-    gtk_widget_set_tooltip_text(btn, "Bin");
+    gtk_widget_set_tooltip_text(btn, _("Bin"));
 
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
     gtk_container_add(GTK_CONTAINER(btn), vbox);
@@ -456,7 +458,7 @@ static GtkWidget *create_trash_button(void) {
     gtk_widget_set_halign(app.trash_img, GTK_ALIGN_CENTER);
     gtk_box_pack_start(GTK_BOX(vbox), app.trash_img, FALSE, FALSE, 0);
 
-    GtkWidget *label = gtk_label_new("Bin");
+    GtkWidget *label = gtk_label_new(_("Bin"));
     gtk_widget_set_halign(label, GTK_ALIGN_CENTER);
     gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
 
@@ -518,6 +520,8 @@ int main(int argc, char **argv) {
     g_setenv("NO_AT_BRIDGE", "1", FALSE);
     g_setenv("GDK_GL", "disable", FALSE);
 
+    nede_i18n_init();           /* language from ~/.config/nede/nede.conf */
+    gtk_disable_setlocale();    /* nede_i18n_init() already called setlocale() */
     gtk_init(&argc, &argv);
 
     const char *fs = g_getenv("NEDESKTOP_FULLSCREEN");

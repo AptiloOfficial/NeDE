@@ -29,6 +29,8 @@
 #include <string.h>
 #include <stdlib.h>
 #include <unistd.h>
+
+#include "../common/nede-common.h"
 #if defined(__GLIBC__)
 #include <malloc.h>
 #endif
@@ -84,6 +86,8 @@ static gboolean ensure_gtk(void) {
     gtk_tried = TRUE;
     g_setenv("NO_AT_BRIDGE", "1", FALSE);   /* no AT-SPI bridge / extra D-Bus connection */
     g_setenv("GDK_GL", "disable", FALSE);   /* no EGL/GL stack for a password box */
+    nede_i18n_init();           /* loaded lazily: an idle agent stays a plain GLib process */
+    gtk_disable_setlocale();
     gtk_started = gtk_init_check(NULL, NULL);
     return gtk_started;
 }
@@ -137,7 +141,7 @@ static void on_login_clicked(GtkWidget *w UNUSED, gpointer d UNUSED) {
     if (!pw || !*pw) return;
 
     gtk_widget_set_sensitive(ui.login_btn, FALSE);
-    set_status("Authenticating...");
+    set_status(_("Authenticating..."));
     polkit_agent_session_response(req->session, pw);   /* copies the string */
     gtk_entry_set_text(GTK_ENTRY(ui.entry), "");
 }
@@ -195,11 +199,11 @@ static void build_ui(Request *r, const char *message) {
     gtk_container_set_border_width(GTK_CONTAINER(vbox), 25);
     gtk_container_add(GTK_CONTAINER(win), vbox);
 
-    GtkWidget *title = gtk_label_new("Authentication Required");
+    GtkWidget *title = gtk_label_new(_("Authentication Required"));
     gtk_widget_set_name(title, "uac-title");
     gtk_box_pack_start(GTK_BOX(vbox), title, FALSE, FALSE, 0);
 
-    ui.message = gtk_label_new(message && *message ? message : "Authentication is required");
+    ui.message = gtk_label_new(message && *message ? message : _("Authentication is required"));
     gtk_label_set_line_wrap(GTK_LABEL(ui.message), TRUE);
     gtk_label_set_max_width_chars(GTK_LABEL(ui.message), 48);
     gtk_label_set_xalign(GTK_LABEL(ui.message), 0);
@@ -231,7 +235,7 @@ static void build_ui(Request *r, const char *message) {
     ui.entry = gtk_entry_new();
     gtk_entry_set_visibility(GTK_ENTRY(ui.entry), FALSE);
     gtk_entry_set_input_purpose(GTK_ENTRY(ui.entry), GTK_INPUT_PURPOSE_PASSWORD);
-    gtk_entry_set_placeholder_text(GTK_ENTRY(ui.entry), "Password");
+    gtk_entry_set_placeholder_text(GTK_ENTRY(ui.entry), _("Password"));
     gtk_widget_set_size_request(ui.entry, -1, 40);
     g_signal_connect(ui.entry, "activate", G_CALLBACK(on_login_clicked), NULL);
     gtk_box_pack_start(GTK_BOX(vbox), ui.entry, FALSE, FALSE, 0);
@@ -242,11 +246,11 @@ static void build_ui(Request *r, const char *message) {
 
     /* [RAM] plain text on the buttons/status: the old emoji (✅ ❌ ⏳) pulled the colour emoji font in */
     GtkWidget *btn_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
-    GtkWidget *cancel = gtk_button_new_with_label("Cancel");
+    GtkWidget *cancel = gtk_button_new_with_label(_("Cancel"));
     g_signal_connect(cancel, "clicked", G_CALLBACK(on_cancel_clicked), NULL);
     gtk_box_pack_start(GTK_BOX(btn_box), cancel, TRUE, TRUE, 0);
 
-    ui.login_btn = gtk_button_new_with_label("Authenticate");
+    ui.login_btn = gtk_button_new_with_label(_("Authenticate"));
     gtk_widget_set_name(ui.login_btn, "auth-btn");
     gtk_widget_set_sensitive(ui.login_btn, FALSE);              /* enabled when PAM asks for a password */
     g_signal_connect(ui.login_btn, "clicked", G_CALLBACK(on_login_clicked), NULL);
@@ -305,12 +309,12 @@ static void on_completed(PolkitAgentSession *s, gboolean gained, gpointer d) {
 
     if (r->got_request) {
         /* wrong password: this session is spent, open a fresh one for the retry */
-        set_status("Authentication failed. Try again.");
+        set_status(_("Authentication failed. Try again."));
         g_idle_add(restart_idle, GUINT_TO_POINTER(r->id));
     } else {
         /* it failed before asking for anything (helper missing, PAM error):
          * retrying automatically would just loop, so let the user cancel */
-        set_status("Authentication could not be started.");
+        set_status(_("Authentication could not be started."));
         gtk_widget_set_sensitive(ui.login_btn, FALSE);
     }
 }

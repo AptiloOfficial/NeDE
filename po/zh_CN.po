@@ -149,8 +149,8 @@ msgstr "跟随系统"
 msgid "Interface language"
 msgstr "界面语言"
 
-msgid "Applies to NeDE Settings and NeDE OSD. Settings restarts itself when the language changes."
-msgstr "适用于 NeDE 设置和 NeDE OSD。更改语言时，设置程序会自动重启。"
+msgid "Applies to all NeDE programs. Settings restarts itself when the language changes; the panel and desktop use the new language after you log in again."
+msgstr "适用于所有 NeDE 程序。更改语言时，设置程序会自动重启；面板和桌面将在重新登录后使用新语言。"
 
 msgid "Language"
 msgstr "语言"
@@ -164,6 +164,93 @@ msgstr "合成器配置：%s\nNeDE 配置：%s"
 
 msgid "About"
 msgstr "关于"
+
+msgid "curl was not found. Install curl to check for updates."
+msgstr "未找到 curl。请安装 curl 以检查更新。"
+
+#, c-format
+msgid "Could not reach GitHub (curl error %d)."
+msgstr "无法连接 GitHub（curl 错误 %d）。"
+
+msgid "Unexpected answer from GitHub."
+msgstr "GitHub 返回了意外的响应。"
+
+#, c-format
+msgid "Version %s is available."
+msgstr "有可用的新版本 %s。"
+
+msgid "The download is verified with its published SHA-256 checksum."
+msgstr "下载内容将使用已发布的 SHA-256 校验和进行验证。"
+
+msgid "This release publishes no checksum; the download is protected by HTTPS only."
+msgstr "此版本未发布校验和；下载仅受 HTTPS 保护。"
+
+#, c-format
+msgid "You are up to date (version %s)."
+msgstr "已是最新版本（%s）。"
+
+msgid "Checking for updates…"
+msgstr "正在检查更新…"
+
+msgid "Download failed."
+msgstr "下载失败。"
+
+msgid "Checksum mismatch: the downloaded file was removed."
+msgstr "校验和不匹配：已删除下载的文件。"
+
+msgid "Could not unpack the archive."
+msgstr "无法解压归档文件。"
+
+msgid "install.sh was not found in the archive."
+msgstr "在归档文件中未找到 install.sh。"
+
+msgid "Press Enter to close this window"
+msgstr "按回车键关闭此窗口"
+
+msgid "The installer is running in a terminal window."
+msgstr "安装程序正在终端窗口中运行。"
+
+msgid "Log out and in again when it has finished."
+msgstr "完成后请注销并重新登录。"
+
+#, c-format
+msgid "No terminal emulator found. Run this in a terminal:\n%s"
+msgstr "未找到终端模拟器。请在终端中运行：\n%s"
+
+#, c-format
+msgid "Install NeDE %s?"
+msgstr "安装 NeDE %s？"
+
+msgid "The release is downloaded, then its installer runs in a terminal window and asks for your password (sudo)."
+msgstr "将下载该版本，然后在终端窗口中运行其安装程序，并要求输入密码（sudo）。"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Install"
+msgstr "安装"
+
+#, c-format
+msgid "Downloading %s…"
+msgstr "正在下载 %s…"
+
+msgid "Installed version"
+msgstr "已安装版本"
+
+msgid "Check for updates when Settings starts"
+msgstr "启动设置时检查更新"
+
+msgid "Check for updates"
+msgstr "检查更新"
+
+msgid "Download and install"
+msgstr "下载并安装"
+
+msgid "Release notes"
+msgstr "发行说明"
+
+msgid "Updates"
+msgstr "更新"
 
 msgid "Custom (unchanged)"
 msgstr "自定义（保持不变）"
@@ -185,6 +272,15 @@ msgstr "已恢复默认值。点击“应用”以保存。"
 
 msgid "NeDE Settings"
 msgstr "NeDE 设置"
+
+msgid "Sound"
+msgstr "声音"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Bluetooth"
+msgstr "蓝牙"
 
 msgid "Restore defaults"
 msgstr "恢复默认"
@@ -233,4 +329,410 @@ msgstr "左上"
 
 msgid "Top right"
 msgstr "右上"
+
+msgid "Saver"
+msgstr "节能"
+
+msgid "Balanced"
+msgstr "平衡"
+
+msgid "Performance"
+msgstr "性能"
+
+msgid "Volume unavailable (pactl)"
+msgstr "音量不可用（pactl）"
+
+#, c-format
+msgid "Volume: %d%%"
+msgstr "音量：%d%%"
+
+msgid "Unmute"
+msgstr "取消静音"
+
+msgid "Mute"
+msgstr "静音"
+
+msgid "No output devices"
+msgstr "没有输出设备"
+
+msgid "Volume"
+msgstr "音量"
+
+msgid "Output device"
+msgstr "输出设备"
+
+msgid "Unknown"
+msgstr "未知"
+
+msgid "Charging"
+msgstr "正在充电"
+
+msgid "Discharging"
+msgstr "正在放电"
+
+msgid "Full"
+msgstr "已充满"
+
+msgid "Not charging"
+msgstr "未在充电"
+
+msgid "AC power (no battery)"
+msgstr "交流供电（无电池）"
+
+#, c-format
+msgid "Battery: %d%% (%s)"
+msgstr "电池：%d%%（%s）"
+
+#, c-format
+msgid "Charge level: %d%%"
+msgstr "电量：%d%%"
+
+msgid "Battery low"
+msgstr "电量低"
+
+msgid "No battery detected"
+msgstr "未检测到电池"
+
+msgid "Status"
+msgstr "状态"
+
+#, c-format
+msgid "%d h %02d min"
+msgstr "%d 小时 %02d 分钟"
+
+msgid "Until full"
+msgstr "充满还需"
+
+msgid "Time left"
+msgstr "剩余时间"
+
+msgid "Power source"
+msgstr "电源"
+
+msgid "AC adapter"
+msgstr "电源适配器"
+
+msgid "Battery"
+msgstr "电池"
+
+msgid "Health"
+msgstr "健康度"
+
+msgid "Cycles"
+msgstr "循环次数"
+
+msgid "Power profile"
+msgstr "电源模式"
+
+msgid "Not connected"
+msgstr "未连接"
+
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr "Wi-Fi：%s"
+
+msgid "Ethernet"
+msgstr "以太网"
+
+msgid "Connecting…"
+msgstr "正在连接…"
+
+msgid "open"
+msgstr "开放"
+
+msgid "Wi-Fi is off"
+msgstr "Wi-Fi 已关闭"
+
+msgid "Could not list networks"
+msgstr "无法列出网络"
+
+#, c-format
+msgid "Networks found: %u"
+msgstr "找到的网络：%u"
+
+msgid "No networks found"
+msgstr "未找到网络"
+
+msgid "Scanning…"
+msgstr "正在扫描…"
+
+msgid "Loading…"
+msgstr "正在加载…"
+
+#, c-format
+msgid "Connected to %s"
+msgstr "已连接到 %s"
+
+msgid "Wrong password? Try again for"
+msgstr "密码错误？请重试："
+
+msgid "Password for"
+msgstr "密码："
+
+msgid "Connection failed"
+msgstr "连接失败"
+
+msgid "Password required"
+msgstr "需要密码"
+
+msgid "Unsupported network name"
+msgstr "不支持的网络名称"
+
+#, c-format
+msgid "Connecting to %s…"
+msgstr "正在连接到 %s…"
+
+msgid "Disconnecting…"
+msgstr "正在断开…"
+
+msgid "Rescan"
+msgstr "重新扫描"
+
+msgid "Connect"
+msgstr "连接"
+
+msgid "Applications"
+msgstr "应用程序"
+
+msgid "Clear trash?"
+msgstr "清空回收站？"
+
+msgid "Think twice, you won't be able to recover data."
+msgstr "请三思：数据将无法恢复。"
+
+#, c-format
+msgid "Clear bin? (%d objects)"
+msgstr "清空回收站？（%d 个对象）"
+
+msgid "Create folder"
+msgstr "新建文件夹"
+
+msgid "Refresh"
+msgstr "刷新"
+
+msgid "Clear bin?"
+msgstr "清空回收站？"
+
+msgid "Open Bin"
+msgstr "打开回收站"
+
+msgid "Bin"
+msgstr "回收站"
+
+msgid "Authenticating..."
+msgstr "正在验证..."
+
+msgid "Authentication Required"
+msgstr "需要身份验证"
+
+msgid "Authentication is required"
+msgstr "需要进行身份验证"
+
+msgid "Password"
+msgstr "密码"
+
+msgid "Authenticate"
+msgstr "验证"
+
+msgid "Authentication failed. Try again."
+msgstr "验证失败。请重试。"
+
+msgid "Authentication could not be started."
+msgstr "无法开始身份验证。"
+
+msgid "v Saved..."
+msgstr "v 已保存..."
+
+msgid "Copied..."
+msgstr "已复制..."
+
+msgid "New ScreenShot..."
+msgstr "新截图..."
+
+msgid "O Shot Again"
+msgstr "O 重新截图"
+
+msgid "/ Save"
+msgstr "/ 保存"
+
+msgid "> Copy"
+msgstr "> 复制"
+
+msgid "X Close"
+msgstr "X 关闭"
+
+msgid "ScreenShot saved."
+msgstr "截图已保存。"
+
+msgid "Shutdown"
+msgstr "关机"
+
+msgid "Reboot"
+msgstr "重启"
+
+msgid "Suspend"
+msgstr "睡眠"
+
+msgid "Hibernate"
+msgstr "休眠"
+
+msgid "Logout"
+msgstr "注销"
+
+msgid "Search applications..."
+msgstr "搜索应用程序..."
+
+msgid "All"
+msgstr "全部"
+
+msgid "Dev"
+msgstr "开发"
+
+msgid "Graphics"
+msgstr "图形"
+
+msgid "Internet"
+msgstr "网络"
+
+msgid "Multimedia"
+msgstr "多媒体"
+
+msgid "Office"
+msgstr "办公"
+
+msgid "System"
+msgstr "系统"
+
+msgid "Utility"
+msgstr "实用工具"
+
+msgid "No applications found"
+msgstr "未找到应用程序"
+
+msgid "Disconnect"
+msgstr "断开"
+
+msgid "Forget"
+msgstr "忘记"
+
+msgid "NetworkManager (nmcli) was not found."
+msgstr "未找到 NetworkManager (nmcli)。"
+
+msgid "Disconnected."
+msgstr "已断开。"
+
+msgid "Operation failed."
+msgstr "操作失败。"
+
+msgid "Network forgotten."
+msgstr "已忘记该网络。"
+
+msgid "Wi-Fi password"
+msgstr "Wi-Fi 密码"
+
+#, c-format
+msgid "Enter the password for %s"
+msgstr "请输入 %s 的密码"
+
+msgid "Show password"
+msgstr "显示密码"
+
+msgid "Paired, but the device did not connect."
+msgstr "已配对，但设备未能连接。"
+
+msgid "Paired and connected."
+msgstr "已配对并连接。"
+
+msgid "Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
+msgstr "配对失败。需要 PIN 码的设备请使用 bluetoothctl 配对。"
+
+msgid "Connected."
+msgstr "已连接。"
+
+msgid "Device removed."
+msgstr "设备已移除。"
+
+msgid "Pairing…"
+msgstr "正在配对…"
+
+msgid "Removing…"
+msgstr "正在移除…"
+
+msgid "No devices found. Put the device in pairing mode and scan."
+msgstr "未找到设备。请让设备进入配对模式后再扫描。"
+
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Paired"
+msgstr "已配对"
+
+msgid "Not paired"
+msgstr "未配对"
+
+msgid "Pair"
+msgstr "配对"
+
+msgid "Remove"
+msgstr "移除"
+
+msgid "Bluetooth tools (bluetoothctl) were not found. Install BlueZ."
+msgstr "未找到 bluetoothctl。请安装 BlueZ。"
+
+msgid "No Bluetooth adapter found."
+msgstr "未找到蓝牙适配器。"
+
+msgid "Bluetooth is off"
+msgstr "蓝牙已关闭"
+
+msgid "Scan for devices"
+msgstr "扫描设备"
+
+msgid "No Bluetooth audio devices are connected."
+msgstr "没有已连接的蓝牙音频设备。"
+
+msgid "Applying restarts the audio session manager (WirePlumber); sound pauses for a moment."
+msgstr "应用时会重启音频会话管理器（WirePlumber），声音会短暂中断。"
+
+msgid "These options need WirePlumber 0.5 or newer."
+msgstr "这些选项需要 WirePlumber 0.5 或更高版本。"
+
+msgid "WirePlumber was not found: these options are not available."
+msgstr "未找到 WirePlumber：这些选项不可用。"
+
+msgid "Audio services restarted."
+msgstr "音频服务已重启。"
+
+msgid "Could not restart WirePlumber."
+msgstr "无法重启 WirePlumber。"
+
+msgid "Could not write the WirePlumber configuration."
+msgstr "无法写入 WirePlumber 配置。"
+
+msgid "Input device"
+msgstr "输入设备"
+
+msgid "Use high-quality SBC (SBC-XQ)"
+msgstr "使用高音质 SBC（SBC-XQ）"
+
+msgid "Don't switch to the headset profile automatically"
+msgstr "不自动切换到耳机麦克风模式"
+
+msgid "Apply and restart audio"
+msgstr "应用并重启音频"
+
+msgid "Output"
+msgstr "输出"
+
+msgid "Input"
+msgstr "输入"
+
+msgid "Bluetooth audio (A2DP)"
+msgstr "蓝牙音频（A2DP）"
+
+msgid "A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) enables the microphone but sounds worse. Choose the profile, and with it the codec, for each device."
+msgstr "A2DP 提供高音质立体声播放。耳机麦克风模式（HSP/HFP）可使用麦克风，但音质较差。请为每个设备选择模式（同时也决定编解码器）。"
+
+msgid "Bluetooth audio options"
+msgstr "蓝牙音频选项"
 

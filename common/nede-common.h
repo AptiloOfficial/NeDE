@@ -157,6 +157,7 @@ static inline gboolean nede_catalog_load(const char *path) {
     return ok;
 }
 
+static inline const char *nede_tr(const char *msgid) G_GNUC_FORMAT(1);
 static inline const char *nede_tr(const char *msgid) {
     if (nede_catalog) {
         const char *t = g_hash_table_lookup(nede_catalog, msgid);

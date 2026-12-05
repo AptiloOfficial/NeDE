@@ -149,8 +149,8 @@ msgstr "Как в системе"
 msgid "Interface language"
 msgstr "Язык интерфейса"
 
-msgid "Applies to NeDE Settings and NeDE OSD. Settings restarts itself when the language changes."
-msgstr "Действует для NeDE Settings и NeDE OSD. При смене языка Настройки перезапустятся автоматически."
+msgid "Applies to all NeDE programs. Settings restarts itself when the language changes; the panel and desktop use the new language after you log in again."
+msgstr "Действует для всех программ NeDE. Настройки перезапускаются сами при смене языка; панель и рабочий стол перейдут на новый язык после повторного входа в систему."
 
 msgid "Language"
 msgstr "Язык"
@@ -164,6 +164,93 @@ msgstr "Конфигурация композитора: %s\nКонфигура�
 
 msgid "About"
 msgstr "О системе"
+
+msgid "curl was not found. Install curl to check for updates."
+msgstr "curl не найден. Установите curl, чтобы проверять обновления."
+
+#, c-format
+msgid "Could not reach GitHub (curl error %d)."
+msgstr "Не удалось связаться с GitHub (ошибка curl %d)."
+
+msgid "Unexpected answer from GitHub."
+msgstr "Неожиданный ответ от GitHub."
+
+#, c-format
+msgid "Version %s is available."
+msgstr "Доступна версия %s."
+
+msgid "The download is verified with its published SHA-256 checksum."
+msgstr "Загрузка будет проверена по опубликованной контрольной сумме SHA-256."
+
+msgid "This release publishes no checksum; the download is protected by HTTPS only."
+msgstr "Для этого релиза не опубликована контрольная сумма; загрузка защищена только HTTPS."
+
+#, c-format
+msgid "You are up to date (version %s)."
+msgstr "У вас последняя версия (%s)."
+
+msgid "Checking for updates…"
+msgstr "Проверка обновлений…"
+
+msgid "Download failed."
+msgstr "Не удалось скачать файл."
+
+msgid "Checksum mismatch: the downloaded file was removed."
+msgstr "Контрольная сумма не совпала: скачанный файл удалён."
+
+msgid "Could not unpack the archive."
+msgstr "Не удалось распаковать архив."
+
+msgid "install.sh was not found in the archive."
+msgstr "В архиве не найден install.sh."
+
+msgid "Press Enter to close this window"
+msgstr "Нажмите Enter, чтобы закрыть это окно"
+
+msgid "The installer is running in a terminal window."
+msgstr "Установщик запущен в окне терминала."
+
+msgid "Log out and in again when it has finished."
+msgstr "После завершения выйдите из системы и войдите снова."
+
+#, c-format
+msgid "No terminal emulator found. Run this in a terminal:\n%s"
+msgstr "Эмулятор терминала не найден. Выполните в терминале:\n%s"
+
+#, c-format
+msgid "Install NeDE %s?"
+msgstr "Установить NeDE %s?"
+
+msgid "The release is downloaded, then its installer runs in a terminal window and asks for your password (sudo)."
+msgstr "Релиз будет скачан, затем его установщик запустится в окне терминала и запросит ваш пароль (sudo)."
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Install"
+msgstr "Установить"
+
+#, c-format
+msgid "Downloading %s…"
+msgstr "Скачивание %s…"
+
+msgid "Installed version"
+msgstr "Установленная версия"
+
+msgid "Check for updates when Settings starts"
+msgstr "Проверять обновления при запуске Настроек"
+
+msgid "Check for updates"
+msgstr "Проверить обновления"
+
+msgid "Download and install"
+msgstr "Скачать и установить"
+
+msgid "Release notes"
+msgstr "Список изменений"
+
+msgid "Updates"
+msgstr "Обновления"
 
 msgid "Custom (unchanged)"
 msgstr "Своё значение (без изменений)"
@@ -185,6 +272,15 @@ msgstr "Значения по умолчанию восстановлены. Н�
 
 msgid "NeDE Settings"
 msgstr "Настройки NeDE"
+
+msgid "Sound"
+msgstr "Звук"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
 
 msgid "Restore defaults"
 msgstr "Сбросить"
@@ -233,4 +329,410 @@ msgstr "Сверху слева"
 
 msgid "Top right"
 msgstr "Сверху справа"
+
+msgid "Saver"
+msgstr "Экономия"
+
+msgid "Balanced"
+msgstr "Баланс"
+
+msgid "Performance"
+msgstr "Производительность"
+
+msgid "Volume unavailable (pactl)"
+msgstr "Громкость недоступна (pactl)"
+
+#, c-format
+msgid "Volume: %d%%"
+msgstr "Громкость: %d%%"
+
+msgid "Unmute"
+msgstr "Включить звук"
+
+msgid "Mute"
+msgstr "Выключить звук"
+
+msgid "No output devices"
+msgstr "Нет устройств вывода"
+
+msgid "Volume"
+msgstr "Громкость"
+
+msgid "Output device"
+msgstr "Устройство вывода"
+
+msgid "Unknown"
+msgstr "Неизвестно"
+
+msgid "Charging"
+msgstr "Заряжается"
+
+msgid "Discharging"
+msgstr "Разряжается"
+
+msgid "Full"
+msgstr "Заряжена"
+
+msgid "Not charging"
+msgstr "Не заряжается"
+
+msgid "AC power (no battery)"
+msgstr "Питание от сети (без батареи)"
+
+#, c-format
+msgid "Battery: %d%% (%s)"
+msgstr "Батарея: %d%% (%s)"
+
+#, c-format
+msgid "Charge level: %d%%"
+msgstr "Уровень заряда: %d%%"
+
+msgid "Battery low"
+msgstr "Низкий заряд батареи"
+
+msgid "No battery detected"
+msgstr "Батарея не обнаружена"
+
+msgid "Status"
+msgstr "Состояние"
+
+#, c-format
+msgid "%d h %02d min"
+msgstr "%d ч %02d мин"
+
+msgid "Until full"
+msgstr "До полной зарядки"
+
+msgid "Time left"
+msgstr "Осталось времени"
+
+msgid "Power source"
+msgstr "Источник питания"
+
+msgid "AC adapter"
+msgstr "Сетевой адаптер"
+
+msgid "Battery"
+msgstr "Батарея"
+
+msgid "Health"
+msgstr "Ресурс батареи"
+
+msgid "Cycles"
+msgstr "Циклы"
+
+msgid "Power profile"
+msgstr "Профиль питания"
+
+msgid "Not connected"
+msgstr "Нет подключения"
+
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr "Wi-Fi: %s"
+
+msgid "Ethernet"
+msgstr "Ethernet"
+
+msgid "Connecting…"
+msgstr "Подключение…"
+
+msgid "open"
+msgstr "открытая"
+
+msgid "Wi-Fi is off"
+msgstr "Wi-Fi выключен"
+
+msgid "Could not list networks"
+msgstr "Не удалось получить список сетей"
+
+#, c-format
+msgid "Networks found: %u"
+msgstr "Найдено сетей: %u"
+
+msgid "No networks found"
+msgstr "Сети не найдены"
+
+msgid "Scanning…"
+msgstr "Сканирование…"
+
+msgid "Loading…"
+msgstr "Загрузка…"
+
+#, c-format
+msgid "Connected to %s"
+msgstr "Подключено к %s"
+
+msgid "Wrong password? Try again for"
+msgstr "Неверный пароль? Повторите для"
+
+msgid "Password for"
+msgstr "Пароль для"
+
+msgid "Connection failed"
+msgstr "Не удалось подключиться"
+
+msgid "Password required"
+msgstr "Требуется пароль"
+
+msgid "Unsupported network name"
+msgstr "Неподдерживаемое имя сети"
+
+#, c-format
+msgid "Connecting to %s…"
+msgstr "Подключение к %s…"
+
+msgid "Disconnecting…"
+msgstr "Отключение…"
+
+msgid "Rescan"
+msgstr "Сканировать"
+
+msgid "Connect"
+msgstr "Подключиться"
+
+msgid "Applications"
+msgstr "Приложения"
+
+msgid "Clear trash?"
+msgstr "Очистить корзину?"
+
+msgid "Think twice, you won't be able to recover data."
+msgstr "Подумайте дважды: восстановить данные будет невозможно."
+
+#, c-format
+msgid "Clear bin? (%d objects)"
+msgstr "Очистить корзину? (объектов: %d)"
+
+msgid "Create folder"
+msgstr "Создать папку"
+
+msgid "Refresh"
+msgstr "Обновить"
+
+msgid "Clear bin?"
+msgstr "Очистить корзину?"
+
+msgid "Open Bin"
+msgstr "Открыть корзину"
+
+msgid "Bin"
+msgstr "Корзина"
+
+msgid "Authenticating..."
+msgstr "Проверка подлинности..."
+
+msgid "Authentication Required"
+msgstr "Требуется аутентификация"
+
+msgid "Authentication is required"
+msgstr "Необходима аутентификация"
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Authenticate"
+msgstr "Подтвердить"
+
+msgid "Authentication failed. Try again."
+msgstr "Не удалось пройти аутентификацию. Попробуйте ещё раз."
+
+msgid "Authentication could not be started."
+msgstr "Не удалось начать аутентификацию."
+
+msgid "v Saved..."
+msgstr "v Сохранено..."
+
+msgid "Copied..."
+msgstr "Скопировано..."
+
+msgid "New ScreenShot..."
+msgstr "Новый снимок..."
+
+msgid "O Shot Again"
+msgstr "O Снять заново"
+
+msgid "/ Save"
+msgstr "/ Сохранить"
+
+msgid "> Copy"
+msgstr "> Копировать"
+
+msgid "X Close"
+msgstr "X Закрыть"
+
+msgid "ScreenShot saved."
+msgstr "Снимок сохранён."
+
+msgid "Shutdown"
+msgstr "Выключение"
+
+msgid "Reboot"
+msgstr "Перезагрузка"
+
+msgid "Suspend"
+msgstr "Сон"
+
+msgid "Hibernate"
+msgstr "Гибернация"
+
+msgid "Logout"
+msgstr "Выход"
+
+msgid "Search applications..."
+msgstr "Поиск приложений..."
+
+msgid "All"
+msgstr "Все"
+
+msgid "Dev"
+msgstr "Разработка"
+
+msgid "Graphics"
+msgstr "Графика"
+
+msgid "Internet"
+msgstr "Интернет"
+
+msgid "Multimedia"
+msgstr "Мультимедиа"
+
+msgid "Office"
+msgstr "Офис"
+
+msgid "System"
+msgstr "Система"
+
+msgid "Utility"
+msgstr "Утилиты"
+
+msgid "No applications found"
+msgstr "Приложения не найдены"
+
+msgid "Disconnect"
+msgstr "Отключить"
+
+msgid "Forget"
+msgstr "Забыть"
+
+msgid "NetworkManager (nmcli) was not found."
+msgstr "NetworkManager (nmcli) не найден."
+
+msgid "Disconnected."
+msgstr "Отключено."
+
+msgid "Operation failed."
+msgstr "Не удалось выполнить операцию."
+
+msgid "Network forgotten."
+msgstr "Сеть забыта."
+
+msgid "Wi-Fi password"
+msgstr "Пароль Wi-Fi"
+
+#, c-format
+msgid "Enter the password for %s"
+msgstr "Введите пароль для %s"
+
+msgid "Show password"
+msgstr "Показать пароль"
+
+msgid "Paired, but the device did not connect."
+msgstr "Сопряжено, но устройство не подключилось."
+
+msgid "Paired and connected."
+msgstr "Сопряжено и подключено."
+
+msgid "Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
+msgstr "Не удалось выполнить сопряжение. Устройства, которым нужен PIN-код, сопрягайте через bluetoothctl."
+
+msgid "Connected."
+msgstr "Подключено."
+
+msgid "Device removed."
+msgstr "Устройство удалено."
+
+msgid "Pairing…"
+msgstr "Сопряжение…"
+
+msgid "Removing…"
+msgstr "Удаление…"
+
+msgid "No devices found. Put the device in pairing mode and scan."
+msgstr "Устройства не найдены. Переведите устройство в режим сопряжения и запустите поиск."
+
+msgid "Connected"
+msgstr "Подключено"
+
+msgid "Paired"
+msgstr "Сопряжено"
+
+msgid "Not paired"
+msgstr "Не сопряжено"
+
+msgid "Pair"
+msgstr "Сопрячь"
+
+msgid "Remove"
+msgstr "Удалить"
+
+msgid "Bluetooth tools (bluetoothctl) were not found. Install BlueZ."
+msgstr "Утилита bluetoothctl не найдена. Установите BlueZ."
+
+msgid "No Bluetooth adapter found."
+msgstr "Адаптер Bluetooth не найден."
+
+msgid "Bluetooth is off"
+msgstr "Bluetooth выключен"
+
+msgid "Scan for devices"
+msgstr "Искать устройства"
+
+msgid "No Bluetooth audio devices are connected."
+msgstr "Нет подключённых аудиоустройств Bluetooth."
+
+msgid "Applying restarts the audio session manager (WirePlumber); sound pauses for a moment."
+msgstr "При применении перезапускается менеджер аудиосессий (WirePlumber); звук ненадолго прервётся."
+
+msgid "These options need WirePlumber 0.5 or newer."
+msgstr "Для этих параметров нужен WirePlumber 0.5 или новее."
+
+msgid "WirePlumber was not found: these options are not available."
+msgstr "WirePlumber не найден: эти параметры недоступны."
+
+msgid "Audio services restarted."
+msgstr "Аудиослужбы перезапущены."
+
+msgid "Could not restart WirePlumber."
+msgstr "Не удалось перезапустить WirePlumber."
+
+msgid "Could not write the WirePlumber configuration."
+msgstr "Не удалось записать конфигурацию WirePlumber."
+
+msgid "Input device"
+msgstr "Устройство ввода"
+
+msgid "Use high-quality SBC (SBC-XQ)"
+msgstr "Использовать SBC повышенного качества (SBC-XQ)"
+
+msgid "Don't switch to the headset profile automatically"
+msgstr "Не переключаться на профиль гарнитуры автоматически"
+
+msgid "Apply and restart audio"
+msgstr "Применить и перезапустить звук"
+
+msgid "Output"
+msgstr "Вывод"
+
+msgid "Input"
+msgstr "Ввод"
+
+msgid "Bluetooth audio (A2DP)"
+msgstr "Аудио по Bluetooth (A2DP)"
+
+msgid "A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) enables the microphone but sounds worse. Choose the profile, and with it the codec, for each device."
+msgstr "A2DP даёт стереозвук высокого качества. Профиль гарнитуры (HSP/HFP) включает микрофон, но звучит хуже. Выберите профиль, а вместе с ним и кодек, для каждого устройства."
+
+msgid "Bluetooth audio options"
+msgstr "Параметры аудио Bluetooth"
 

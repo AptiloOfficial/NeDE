@@ -4,7 +4,8 @@
 LINGUAS = ru uk de zh_CN
 LOCALEDIR ?= /usr/local/share/locale
 MSGFMT ?= msgfmt
-SOURCES = ../nedesettings/settings.c ../nedeosd/osd.c ../common/nede-common.h
+SOURCES = ../nedesettings/settings.c ../nedeosd/osd.c ../common/nede-common.h \
+          ../nedesettings/netpages.h ../panel/panel.c ../desktop/desktop.c ../nedeuac/nedeuac.c ../nedeshot/nedeshot.c
 
 all: $(addsuffix .mo,$(LINGUAS))
 
@@ -23,6 +24,8 @@ uninstall:
 update-pot:
 	xgettext --from-code=UTF-8 --language=C --keyword=_ --keyword=N_ \
 	  --package-name=NeDE -o nede.pot $(SOURCES)
+	xgettext --from-code=UTF-8 --language=Lua --keyword=tr -j \
+	  -o nede.pot ../launcher/nedelauncher
 
 update-po: update-pot
 	for l in $(LINGUAS); do msgmerge --update --backup=none $$l.po nede.pot; done

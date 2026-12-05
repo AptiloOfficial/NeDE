@@ -149,8 +149,8 @@ msgstr "Як у системі"
 msgid "Interface language"
 msgstr "Мова інтерфейсу"
 
-msgid "Applies to NeDE Settings and NeDE OSD. Settings restarts itself when the language changes."
-msgstr "Діє для NeDE Settings та NeDE OSD. Під час зміни мови Налаштування перезапустяться автоматично."
+msgid "Applies to all NeDE programs. Settings restarts itself when the language changes; the panel and desktop use the new language after you log in again."
+msgstr "Діє для всіх програм NeDE. Налаштування перезапускаються самі під час зміни мови; панель і робочий стіл перейдуть на нову мову після повторного входу в систему."
 
 msgid "Language"
 msgstr "Мова"
@@ -164,6 +164,93 @@ msgstr "Конфігурація композитора: %s\nКонфігура�
 
 msgid "About"
 msgstr "Про систему"
+
+msgid "curl was not found. Install curl to check for updates."
+msgstr "curl не знайдено. Встановіть curl, щоб перевіряти оновлення."
+
+#, c-format
+msgid "Could not reach GitHub (curl error %d)."
+msgstr "Не вдалося зв’язатися з GitHub (помилка curl %d)."
+
+msgid "Unexpected answer from GitHub."
+msgstr "Несподівана відповідь від GitHub."
+
+#, c-format
+msgid "Version %s is available."
+msgstr "Доступна версія %s."
+
+msgid "The download is verified with its published SHA-256 checksum."
+msgstr "Завантаження буде перевірено за опублікованою контрольною сумою SHA-256."
+
+msgid "This release publishes no checksum; the download is protected by HTTPS only."
+msgstr "Для цього релізу не опубліковано контрольну суму; завантаження захищене лише HTTPS."
+
+#, c-format
+msgid "You are up to date (version %s)."
+msgstr "У вас остання версія (%s)."
+
+msgid "Checking for updates…"
+msgstr "Перевірка оновлень…"
+
+msgid "Download failed."
+msgstr "Не вдалося завантажити файл."
+
+msgid "Checksum mismatch: the downloaded file was removed."
+msgstr "Контрольна сума не збігається: завантажений файл видалено."
+
+msgid "Could not unpack the archive."
+msgstr "Не вдалося розпакувати архів."
+
+msgid "install.sh was not found in the archive."
+msgstr "В архіві не знайдено install.sh."
+
+msgid "Press Enter to close this window"
+msgstr "Натисніть Enter, щоб закрити це вікно"
+
+msgid "The installer is running in a terminal window."
+msgstr "Інсталятор запущено у вікні термінала."
+
+msgid "Log out and in again when it has finished."
+msgstr "Після завершення вийдіть із системи й увійдіть знову."
+
+#, c-format
+msgid "No terminal emulator found. Run this in a terminal:\n%s"
+msgstr "Емулятор термінала не знайдено. Виконайте в терміналі:\n%s"
+
+#, c-format
+msgid "Install NeDE %s?"
+msgstr "Встановити NeDE %s?"
+
+msgid "The release is downloaded, then its installer runs in a terminal window and asks for your password (sudo)."
+msgstr "Реліз буде завантажено, потім його інсталятор запуститься у вікні термінала та запросить ваш пароль (sudo)."
+
+msgid "Cancel"
+msgstr "Скасувати"
+
+msgid "Install"
+msgstr "Встановити"
+
+#, c-format
+msgid "Downloading %s…"
+msgstr "Завантаження %s…"
+
+msgid "Installed version"
+msgstr "Встановлена версія"
+
+msgid "Check for updates when Settings starts"
+msgstr "Перевіряти оновлення під час запуску Налаштувань"
+
+msgid "Check for updates"
+msgstr "Перевірити оновлення"
+
+msgid "Download and install"
+msgstr "Завантажити та встановити"
+
+msgid "Release notes"
+msgstr "Список змін"
+
+msgid "Updates"
+msgstr "Оновлення"
 
 msgid "Custom (unchanged)"
 msgstr "Власне значення (без змін)"
@@ -185,6 +272,15 @@ msgstr "Значення за замовчуванням відновлено. �
 
 msgid "NeDE Settings"
 msgstr "Налаштування NeDE"
+
+msgid "Sound"
+msgstr "Звук"
+
+msgid "Wi-Fi"
+msgstr "Wi-Fi"
+
+msgid "Bluetooth"
+msgstr "Bluetooth"
 
 msgid "Restore defaults"
 msgstr "Скинути"
@@ -233,4 +329,410 @@ msgstr "Зверху ліворуч"
 
 msgid "Top right"
 msgstr "Зверху праворуч"
+
+msgid "Saver"
+msgstr "Економія"
+
+msgid "Balanced"
+msgstr "Баланс"
+
+msgid "Performance"
+msgstr "Продуктивність"
+
+msgid "Volume unavailable (pactl)"
+msgstr "Гучність недоступна (pactl)"
+
+#, c-format
+msgid "Volume: %d%%"
+msgstr "Гучність: %d%%"
+
+msgid "Unmute"
+msgstr "Увімкнути звук"
+
+msgid "Mute"
+msgstr "Вимкнути звук"
+
+msgid "No output devices"
+msgstr "Немає пристроїв виводу"
+
+msgid "Volume"
+msgstr "Гучність"
+
+msgid "Output device"
+msgstr "Пристрій виводу"
+
+msgid "Unknown"
+msgstr "Невідомо"
+
+msgid "Charging"
+msgstr "Заряджається"
+
+msgid "Discharging"
+msgstr "Розряджається"
+
+msgid "Full"
+msgstr "Заряджено"
+
+msgid "Not charging"
+msgstr "Не заряджається"
+
+msgid "AC power (no battery)"
+msgstr "Живлення від мережі (без батареї)"
+
+#, c-format
+msgid "Battery: %d%% (%s)"
+msgstr "Батарея: %d%% (%s)"
+
+#, c-format
+msgid "Charge level: %d%%"
+msgstr "Рівень заряду: %d%%"
+
+msgid "Battery low"
+msgstr "Низький заряд батареї"
+
+msgid "No battery detected"
+msgstr "Батарею не виявлено"
+
+msgid "Status"
+msgstr "Стан"
+
+#, c-format
+msgid "%d h %02d min"
+msgstr "%d год %02d хв"
+
+msgid "Until full"
+msgstr "До повного заряду"
+
+msgid "Time left"
+msgstr "Залишилось часу"
+
+msgid "Power source"
+msgstr "Джерело живлення"
+
+msgid "AC adapter"
+msgstr "Мережевий адаптер"
+
+msgid "Battery"
+msgstr "Батарея"
+
+msgid "Health"
+msgstr "Ресурс батареї"
+
+msgid "Cycles"
+msgstr "Цикли"
+
+msgid "Power profile"
+msgstr "Профіль живлення"
+
+msgid "Not connected"
+msgstr "Немає підключення"
+
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr "Wi-Fi: %s"
+
+msgid "Ethernet"
+msgstr "Ethernet"
+
+msgid "Connecting…"
+msgstr "Підключення…"
+
+msgid "open"
+msgstr "відкрита"
+
+msgid "Wi-Fi is off"
+msgstr "Wi-Fi вимкнено"
+
+msgid "Could not list networks"
+msgstr "Не вдалося отримати список мереж"
+
+#, c-format
+msgid "Networks found: %u"
+msgstr "Знайдено мереж: %u"
+
+msgid "No networks found"
+msgstr "Мереж не знайдено"
+
+msgid "Scanning…"
+msgstr "Сканування…"
+
+msgid "Loading…"
+msgstr "Завантаження…"
+
+#, c-format
+msgid "Connected to %s"
+msgstr "Підключено до %s"
+
+msgid "Wrong password? Try again for"
+msgstr "Неправильний пароль? Спробуйте ще раз для"
+
+msgid "Password for"
+msgstr "Пароль для"
+
+msgid "Connection failed"
+msgstr "Не вдалося підключитися"
+
+msgid "Password required"
+msgstr "Потрібен пароль"
+
+msgid "Unsupported network name"
+msgstr "Непідтримувана назва мережі"
+
+#, c-format
+msgid "Connecting to %s…"
+msgstr "Підключення до %s…"
+
+msgid "Disconnecting…"
+msgstr "Відключення…"
+
+msgid "Rescan"
+msgstr "Сканувати"
+
+msgid "Connect"
+msgstr "Підключитися"
+
+msgid "Applications"
+msgstr "Застосунки"
+
+msgid "Clear trash?"
+msgstr "Очистити смітник?"
+
+msgid "Think twice, you won't be able to recover data."
+msgstr "Подумайте двічі: відновити дані буде неможливо."
+
+#, c-format
+msgid "Clear bin? (%d objects)"
+msgstr "Очистити смітник? (об’єктів: %d)"
+
+msgid "Create folder"
+msgstr "Створити теку"
+
+msgid "Refresh"
+msgstr "Оновити"
+
+msgid "Clear bin?"
+msgstr "Очистити смітник?"
+
+msgid "Open Bin"
+msgstr "Відкрити смітник"
+
+msgid "Bin"
+msgstr "Смітник"
+
+msgid "Authenticating..."
+msgstr "Перевірка автентичності..."
+
+msgid "Authentication Required"
+msgstr "Потрібна автентифікація"
+
+msgid "Authentication is required"
+msgstr "Необхідна автентифікація"
+
+msgid "Password"
+msgstr "Пароль"
+
+msgid "Authenticate"
+msgstr "Підтвердити"
+
+msgid "Authentication failed. Try again."
+msgstr "Не вдалося пройти автентифікацію. Спробуйте ще раз."
+
+msgid "Authentication could not be started."
+msgstr "Не вдалося розпочати автентифікацію."
+
+msgid "v Saved..."
+msgstr "v Збережено..."
+
+msgid "Copied..."
+msgstr "Скопійовано..."
+
+msgid "New ScreenShot..."
+msgstr "Новий знімок..."
+
+msgid "O Shot Again"
+msgstr "O Знімати знову"
+
+msgid "/ Save"
+msgstr "/ Зберегти"
+
+msgid "> Copy"
+msgstr "> Копіювати"
+
+msgid "X Close"
+msgstr "X Закрити"
+
+msgid "ScreenShot saved."
+msgstr "Знімок збережено."
+
+msgid "Shutdown"
+msgstr "Вимкнення"
+
+msgid "Reboot"
+msgstr "Перезавантаження"
+
+msgid "Suspend"
+msgstr "Сон"
+
+msgid "Hibernate"
+msgstr "Гібернація"
+
+msgid "Logout"
+msgstr "Вихід"
+
+msgid "Search applications..."
+msgstr "Пошук застосунків..."
+
+msgid "All"
+msgstr "Усі"
+
+msgid "Dev"
+msgstr "Розробка"
+
+msgid "Graphics"
+msgstr "Графіка"
+
+msgid "Internet"
+msgstr "Інтернет"
+
+msgid "Multimedia"
+msgstr "Мультимедіа"
+
+msgid "Office"
+msgstr "Офіс"
+
+msgid "System"
+msgstr "Система"
+
+msgid "Utility"
+msgstr "Утиліти"
+
+msgid "No applications found"
+msgstr "Застосунки не знайдено"
+
+msgid "Disconnect"
+msgstr "Від’єднати"
+
+msgid "Forget"
+msgstr "Забути"
+
+msgid "NetworkManager (nmcli) was not found."
+msgstr "NetworkManager (nmcli) не знайдено."
+
+msgid "Disconnected."
+msgstr "Від’єднано."
+
+msgid "Operation failed."
+msgstr "Не вдалося виконати операцію."
+
+msgid "Network forgotten."
+msgstr "Мережу забуто."
+
+msgid "Wi-Fi password"
+msgstr "Пароль Wi-Fi"
+
+#, c-format
+msgid "Enter the password for %s"
+msgstr "Введіть пароль для %s"
+
+msgid "Show password"
+msgstr "Показати пароль"
+
+msgid "Paired, but the device did not connect."
+msgstr "Сполучено, але пристрій не підключився."
+
+msgid "Paired and connected."
+msgstr "Сполучено та підключено."
+
+msgid "Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
+msgstr "Не вдалося виконати сполучення. Пристрої, яким потрібен PIN-код, сполучайте через bluetoothctl."
+
+msgid "Connected."
+msgstr "Підключено."
+
+msgid "Device removed."
+msgstr "Пристрій видалено."
+
+msgid "Pairing…"
+msgstr "Сполучення…"
+
+msgid "Removing…"
+msgstr "Видалення…"
+
+msgid "No devices found. Put the device in pairing mode and scan."
+msgstr "Пристрої не знайдено. Переведіть пристрій у режим сполучення та запустіть пошук."
+
+msgid "Connected"
+msgstr "Підключено"
+
+msgid "Paired"
+msgstr "Сполучено"
+
+msgid "Not paired"
+msgstr "Не сполучено"
+
+msgid "Pair"
+msgstr "Сполучити"
+
+msgid "Remove"
+msgstr "Видалити"
+
+msgid "Bluetooth tools (bluetoothctl) were not found. Install BlueZ."
+msgstr "Утиліту bluetoothctl не знайдено. Встановіть BlueZ."
+
+msgid "No Bluetooth adapter found."
+msgstr "Адаптер Bluetooth не знайдено."
+
+msgid "Bluetooth is off"
+msgstr "Bluetooth вимкнено"
+
+msgid "Scan for devices"
+msgstr "Шукати пристрої"
+
+msgid "No Bluetooth audio devices are connected."
+msgstr "Немає підключених аудіопристроїв Bluetooth."
+
+msgid "Applying restarts the audio session manager (WirePlumber); sound pauses for a moment."
+msgstr "Під час застосування перезапускається менеджер аудіосесій (WirePlumber); звук ненадовго перерветься."
+
+msgid "These options need WirePlumber 0.5 or newer."
+msgstr "Для цих параметрів потрібен WirePlumber 0.5 або новіший."
+
+msgid "WirePlumber was not found: these options are not available."
+msgstr "WirePlumber не знайдено: ці параметри недоступні."
+
+msgid "Audio services restarted."
+msgstr "Аудіослужби перезапущено."
+
+msgid "Could not restart WirePlumber."
+msgstr "Не вдалося перезапустити WirePlumber."
+
+msgid "Could not write the WirePlumber configuration."
+msgstr "Не вдалося записати конфігурацію WirePlumber."
+
+msgid "Input device"
+msgstr "Пристрій введення"
+
+msgid "Use high-quality SBC (SBC-XQ)"
+msgstr "Використовувати SBC підвищеної якості (SBC-XQ)"
+
+msgid "Don't switch to the headset profile automatically"
+msgstr "Не перемикатися на профіль гарнітури автоматично"
+
+msgid "Apply and restart audio"
+msgstr "Застосувати та перезапустити звук"
+
+msgid "Output"
+msgstr "Виведення"
+
+msgid "Input"
+msgstr "Введення"
+
+msgid "Bluetooth audio (A2DP)"
+msgstr "Аудіо через Bluetooth (A2DP)"
+
+msgid "A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) enables the microphone but sounds worse. Choose the profile, and with it the codec, for each device."
+msgstr "A2DP забезпечує стереозвук високої якості. Профіль гарнітури (HSP/HFP) вмикає мікрофон, але звучить гірше. Виберіть профіль, а разом із ним і кодек, для кожного пристрою."
+
+msgid "Bluetooth audio options"
+msgstr "Параметри аудіо Bluetooth"
 

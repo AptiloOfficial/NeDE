@@ -1,12 +1,13 @@
 CC = gcc
-CFLAGS = -Wall -Wextra -O2 -std=c99 -D_GNU_SOURCE
+LOCALEDIR ?= /usr/local/share/locale
+CFLAGS = -Wall -Wextra -O2 -std=c99 -D_GNU_SOURCE -DLOCALEDIR=\"$(LOCALEDIR)\"
 LIBS = `pkg-config --cflags --libs gtk+-3.0 gtk-layer-shell-0`
 TARGET = nedepanel
 SOURCES = panel.c
 
 all: $(TARGET)
 
-$(TARGET): $(SOURCES)
+$(TARGET): $(SOURCES) ../common/nede-common.h
 	$(CC) $(CFLAGS) -o $(TARGET) $(SOURCES) $(LIBS)
 
 clean:

@@ -7,6 +7,8 @@
 #include <unistd.h>
 #include <sys/stat.h>
 
+#include "../common/nede-common.h"
+
 typedef struct {
     GtkWidget *window;
     GtkWidget *image;
@@ -64,7 +66,7 @@ static void on_save_clicked(GtkWidget *widget, gpointer data) {
     g_object_unref(src);
     g_object_unref(dest);
     
-    gtk_label_set_text(GTK_LABEL(app->status_label), "v Saved...");
+    gtk_label_set_text(GTK_LABEL(app->status_label), _("v Saved..."));
     printf("Saved in: %s\n", dest_path);
 }
 
@@ -87,7 +89,7 @@ static void on_copy_clicked(GtkWidget *widget, gpointer data) {
     char command[256];
     snprintf(command, sizeof(command), "wl-copy < '%s' 2>/dev/null", app->screenshot_path);
     system(command);
-    gtk_label_set_text(GTK_LABEL(app->status_label), "Copyed...");
+    gtk_label_set_text(GTK_LABEL(app->status_label), _("Copied..."));
 }
 
 static void on_retake_clicked(GtkWidget *widget, gpointer data) {
@@ -96,11 +98,13 @@ static void on_retake_clicked(GtkWidget *widget, gpointer data) {
     if (app->screenshot_path) {
         take_screenshot(app->screenshot_path);
         update_preview(app);
-        gtk_label_set_text(GTK_LABEL(app->status_label), "New ScreenShot...");
+        gtk_label_set_text(GTK_LABEL(app->status_label), _("New ScreenShot..."));
     }
 }
 
 int main(int argc, char **argv) {
+    nede_i18n_init();           /* language from ~/.config/nede/nede.conf */
+    gtk_disable_setlocale();    /* nede_i18n_init() already called setlocale() */
     gtk_init(&argc, &argv);
     
     AppData app = {0};
@@ -129,19 +133,19 @@ int main(int argc, char **argv) {
     GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
     gtk_box_pack_start(GTK_BOX(vbox), hbox, FALSE, FALSE, 0);
     
-    GtkWidget *retake_btn = gtk_button_new_with_label("O Shot Again");
+    GtkWidget *retake_btn = gtk_button_new_with_label(_("O Shot Again"));
     g_signal_connect(retake_btn, "clicked", G_CALLBACK(on_retake_clicked), &app);
     gtk_box_pack_start(GTK_BOX(hbox), retake_btn, TRUE, TRUE, 0);
     
-    GtkWidget *save_btn = gtk_button_new_with_label("/ Save");
+    GtkWidget *save_btn = gtk_button_new_with_label(_("/ Save"));
     g_signal_connect(save_btn, "clicked", G_CALLBACK(on_save_clicked), &app);
     gtk_box_pack_start(GTK_BOX(hbox), save_btn, TRUE, TRUE, 0);
     
-    GtkWidget *copy_btn = gtk_button_new_with_label("> Copy");
+    GtkWidget *copy_btn = gtk_button_new_with_label(_("> Copy"));
     g_signal_connect(copy_btn, "clicked", G_CALLBACK(on_copy_clicked), &app);
     gtk_box_pack_start(GTK_BOX(hbox), copy_btn, TRUE, TRUE, 0);
     
-    GtkWidget *close_btn = gtk_button_new_with_label("X Close");
+    GtkWidget *close_btn = gtk_button_new_with_label(_("X Close"));
     g_signal_connect(close_btn, "clicked", G_CALLBACK(on_close_clicked), &app);
     gtk_box_pack_start(GTK_BOX(hbox), close_btn, TRUE, TRUE, 0);
     
@@ -149,7 +153,7 @@ int main(int argc, char **argv) {
     gtk_image_set_pixel_size(GTK_IMAGE(app.image), 380);
     gtk_box_pack_start(GTK_BOX(vbox), app.image, TRUE, TRUE, 0);
     
-    app.status_label = gtk_label_new("ScreenShot saved.²");
+    app.status_label = gtk_label_new(_("ScreenShot saved."));
     gtk_box_pack_start(GTK_BOX(vbox), app.status_label, FALSE, FALSE, 0);
     
     GtkCssProvider *provider = gtk_css_provider_new();

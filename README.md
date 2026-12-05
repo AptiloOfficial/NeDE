@@ -29,6 +29,20 @@ Example, NeDE in old Intel Celeron:
 * **Storage:** ~2 GB of free space
 
 
+---
+FAQ:
+
+**Is this project stable?**
+No, NeDE has not been officially released yet (current version is 0.2.0a) and may contain bugs. 
+However, NeDE can be usable if you are familiar with Linux and the terminal (bash).
+
+**What's about X11 support?**
+NeDE is Wayland enviroment, NeDE desktop environment does not support the X11 protocol. This is because X11 is considered obsolete, and the NeDE architecture is built from the ground up around its own modern compositor—NeCompositor.
+However, the project is open-source; if you require X11 support, you are free to fork the repository and modify the source code to adapt it accordingly.
+
+**How can I get in touch with you?**
+You can contact me in Telegram: t.me/Aptilo
+
 ## NeDE Settings, NeDE OSD and languages
 
 Run `nedesettings` (or find "NeDE Settings" in the launcher). Config files:

@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=NeDE Terminal
+Name[ru]=Терминал NeDE
+Name[uk]=Термінал NeDE
+Name[de]=NeDE-Terminal
+Name[zh_CN]=NeDE 终端
+Comment=Terminal emulator for NeDE
+Comment[ru]=Эмулятор терминала NeDE
+Comment[uk]=Емулятор терміналу NeDE
+Comment[de]=Terminalemulator für NeDE
+Comment[zh_CN]=NeDE 终端模拟器
+Exec=nedeterminal
+Icon=utilities-terminal
+Terminal=false
+Categories=System;TerminalEmulator;GTK;
+Keywords=terminal;console;shell;command;
+StartupNotify=false

@@ -1,738 +1,1391 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: NeDE 0.2.0\n"
+"Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 17:19+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+#: ../nedesettings/settings.c:52
 msgid "Active title bar"
 msgstr ""
 
+#: ../nedesettings/settings.c:53
 msgid "Inactive title bar"
 msgstr ""
 
+#: ../nedesettings/settings.c:54
 msgid "Active title text"
 msgstr ""
 
+#: ../nedesettings/settings.c:55
 msgid "Inactive title text"
 msgstr ""
 
+#: ../nedesettings/settings.c:56
 msgid "Active window border"
 msgstr ""
 
+#: ../nedesettings/settings.c:57
 msgid "Inactive window border"
 msgstr ""
 
+#: ../nedesettings/settings.c:61
 msgid "Background"
 msgstr ""
 
+#: ../nedesettings/settings.c:62
 msgid "Border"
 msgstr ""
 
+#: ../nedesettings/settings.c:63
 msgid "Text"
 msgstr ""
 
+#: ../nedesettings/settings.c:69
 msgid "No switching shortcut"
 msgstr ""
 
+#: ../nedesettings/settings.c:70
 msgid "Alt + Shift"
 msgstr ""
 
+#: ../nedesettings/settings.c:71
 msgid "Ctrl + Shift"
 msgstr ""
 
+#: ../nedesettings/settings.c:72
 msgid "Super + Space"
 msgstr ""
 
+#: ../nedesettings/settings.c:73
 msgid "Alt + Space"
 msgstr ""
 
+#: ../nedesettings/settings.c:74
 msgid "Caps Lock"
 msgstr ""
 
+#: ../nedesettings/settings.c:77
 msgid "Small"
 msgstr ""
 
+#: ../nedesettings/settings.c:77
 msgid "Medium"
 msgstr ""
 
+#: ../nedesettings/settings.c:77
 msgid "Large"
 msgstr ""
 
+#: ../nedesettings/settings.c:311
 msgid "Media keys are set up."
 msgstr ""
 
+#: ../nedesettings/settings.c:312
 msgid "rc.xml already binds some media keys. Edit it manually to use nedeosd."
 msgstr ""
 
-msgid "Media keys are not set up: the volume, brightness and microphone keys will not show the OSD."
+#: ../nedesettings/settings.c:313
+msgid ""
+"Media keys are not set up: the volume, brightness and microphone keys will "
+"not show the OSD."
 msgstr ""
 
+#: ../nedesettings/settings.c:322
 msgid "Media keys configured."
 msgstr ""
 
+#: ../nedesettings/settings.c:324
 msgid "Could not update rc.xml."
 msgstr ""
 
+#: ../nedesettings/settings.c:382
 msgid "Border width (px)"
 msgstr ""
 
+#: ../nedesettings/settings.c:385 ../nedesettings/settings.c:610
 msgid "Windows"
 msgstr ""
 
+#: ../nedesettings/settings.c:388
 msgid "Applied immediately by reloading the compositor."
 msgstr ""
 
-msgid "Appearance"
+#: ../nedesettings/settings.c:436
+msgid "Choose a wallpaper"
 msgstr ""
 
+#: ../nedesettings/settings.c:438
+msgid "Images"
+msgstr ""
+
+#: ../nedesettings/settings.c:444
+msgid "Use system default"
+msgstr ""
+
+#: ../nedesettings/settings.c:457 ../nedesettings/settings.c:463
+msgid "Background color"
+msgstr ""
+
+#: ../nedesettings/settings.c:461
+msgid "Image"
+msgstr ""
+
+#: ../nedesettings/settings.c:462 ../common/nede-common.h:472
+msgid "Fit"
+msgstr ""
+
+#: ../nedesettings/settings.c:466 ../nedesettings/settings.c:611
+msgid "Wallpaper"
+msgstr ""
+
+#: ../nedesettings/settings.c:470
+msgid "The color shows around the image and when \"Solid color\" is chosen."
+msgstr ""
+
+#: ../nedesettings/settings.c:481
+msgid "Bottom"
+msgstr ""
+
+#: ../nedesettings/settings.c:482
+msgid "Top"
+msgstr ""
+
+#: ../nedesettings/settings.c:483
+msgid "Panel position"
+msgstr ""
+
+#: ../nedesettings/settings.c:485
+msgid "Panel height (px)"
+msgstr ""
+
+#: ../nedesettings/settings.c:488
+msgid "24-hour clock"
+msgstr ""
+
+#: ../nedesettings/settings.c:490
+msgid "Show seconds"
+msgstr ""
+
+#: ../nedesettings/settings.c:492
+msgid "Show date"
+msgstr ""
+
+#: ../nedesettings/settings.c:495 ../nedesettings/netpages.h:757
+#: ../nedesettings/netpages.h:766 ../panel/panel.c:525
+msgid "Volume"
+msgstr ""
+
+#: ../nedesettings/settings.c:497 ../panel/panel.c:786
+msgid "Battery"
+msgstr ""
+
+#: ../nedesettings/settings.c:499
+msgid "Network"
+msgstr ""
+
+#: ../nedesettings/settings.c:502
+msgid "Position and size"
+msgstr ""
+
+#: ../nedesettings/settings.c:504
+msgid "Clock"
+msgstr ""
+
+#: ../nedesettings/settings.c:506
+msgid "Indicators"
+msgstr ""
+
+#: ../nedesettings/settings.c:509
+msgid "The panel restarts when you press Apply."
+msgstr ""
+
+#: ../nedesettings/settings.c:519
+msgid "Show icons from the Desktop folder"
+msgstr ""
+
+#: ../nedesettings/settings.c:521
+msgid "Show the Bin"
+msgstr ""
+
+#: ../nedesettings/settings.c:523
+msgid "Show icon names"
+msgstr ""
+
+#: ../nedesettings/settings.c:526
+msgid "Icon size (px)"
+msgstr ""
+
+#: ../nedesettings/settings.c:528
+msgid "Icons per row"
+msgstr ""
+
+#: ../nedesettings/settings.c:530 ../nedesettings/settings.c:531
+msgid "Icon name color"
+msgstr ""
+
+#: ../nedesettings/settings.c:534
+msgid "Desktop icons"
+msgstr ""
+
+#: ../nedesettings/settings.c:536
+msgid "Size and layout"
+msgstr ""
+
+#: ../nedesettings/settings.c:539
+msgid "The desktop restarts when you press Apply."
+msgstr ""
+
+#: ../nedesettings/settings.c:551
+msgid "Could not start nedeterminal."
+msgstr ""
+
+#: ../nedesettings/settings.c:561
+msgid "Terminal font"
+msgstr ""
+
+#: ../nedesettings/settings.c:562
+msgid "Font"
+msgstr ""
+
+#: ../nedesettings/settings.c:567
+msgid "Color scheme"
+msgstr ""
+
+#: ../nedesettings/settings.c:570
+msgid "Background opacity (%)"
+msgstr ""
+
+#: ../nedesettings/settings.c:573
+msgid "Block"
+msgstr ""
+
+#: ../nedesettings/settings.c:574
+msgid "Bar"
+msgstr ""
+
+#: ../nedesettings/settings.c:575
+msgid "Underline"
+msgstr ""
+
+#: ../nedesettings/settings.c:576
+msgid "Cursor shape"
+msgstr ""
+
+#: ../nedesettings/settings.c:579
+msgid "Blinking cursor"
+msgstr ""
+
+#: ../nedesettings/settings.c:582
+msgid "Scrollback (lines)"
+msgstr ""
+
+#: ../nedesettings/settings.c:587
+msgid "Shell"
+msgstr ""
+
+#: ../nedesettings/settings.c:590
+msgid "Ask before closing a window with several tabs"
+msgstr ""
+
+#: ../nedesettings/settings.c:592
+msgid "Open terminal"
+msgstr ""
+
+#: ../nedesettings/settings.c:597
+msgid "Look"
+msgstr ""
+
+#: ../nedesettings/settings.c:599
+msgid "Behavior"
+msgstr ""
+
+#: ../nedesettings/settings.c:603
+msgid ""
+"Open terminals follow these settings right after you press Apply. The shell "
+"is used for new tabs."
+msgstr ""
+
+#: ../nedesettings/settings.c:609 ../nedesettings/settings.c:2056
+msgid "Appearance and personalization"
+msgstr ""
+
+#: ../nedesettings/settings.c:612
+msgid "Panel"
+msgstr ""
+
+#: ../nedesettings/settings.c:613
+msgid "Desktop"
+msgstr ""
+
+#: ../nedesettings/settings.c:614 ../terminal/terminal.c:139
+#: ../terminal/terminal.c:218 ../terminal/terminal.c:481
+msgid "Terminal"
+msgstr ""
+
+#: ../nedesettings/settings.c:624
 msgid "Keyboard layouts"
 msgstr ""
 
+#: ../nedesettings/settings.c:630
 msgid "Switch layout with"
 msgstr ""
 
-msgid "Layouts are XKB codes separated by commas, for example: us,ru,de. Changes take effect after you log in again."
+#: ../nedesettings/settings.c:635
+msgid ""
+"Layouts are XKB codes separated by commas, for example: us,ru,de. Changes "
+"take effect after you log in again."
 msgstr ""
 
+#: ../nedesettings/settings.c:637 ../nedesettings/settings.c:2060
 msgid "Keyboard"
 msgstr ""
 
+#: ../nedesettings/settings.c:647
 msgid "Show on-screen display"
 msgstr ""
 
+#: ../nedesettings/settings.c:652
 msgid "Position"
 msgstr ""
 
+#: ../nedesettings/settings.c:659
 msgid "Size"
 msgstr ""
 
+#: ../nedesettings/settings.c:662
 msgid "Show percentage"
 msgstr ""
 
+#: ../nedesettings/settings.c:665
 msgid "Display time (ms)"
 msgstr ""
 
+#: ../nedesettings/settings.c:668
 msgid "Volume step (%)"
 msgstr ""
 
+#: ../nedesettings/settings.c:671
 msgid "Brightness step (%)"
 msgstr ""
 
+#: ../nedesettings/settings.c:674
 msgid "Maximum volume (%)"
 msgstr ""
 
+#: ../nedesettings/settings.c:676
 msgid "Preview"
 msgstr ""
 
+#: ../nedesettings/settings.c:681
 msgid "Set up media keys"
 msgstr ""
 
+#: ../nedesettings/settings.c:690
 msgid "Volume and brightness popup"
 msgstr ""
 
+#: ../nedesettings/settings.c:693
 msgid "Media keys"
 msgstr ""
 
+#: ../nedesettings/settings.c:696
 msgid "Window switcher (Alt+Tab)"
 msgstr ""
 
+#: ../nedesettings/settings.c:698 ../nedesettings/settings.c:2061
 msgid "On-screen display"
 msgstr ""
 
+#: ../nedesettings/settings.c:704
 msgid "System default"
 msgstr ""
 
+#: ../nedesettings/settings.c:707
 msgid "Interface language"
 msgstr ""
 
-msgid "Applies to all NeDE programs. Settings restarts itself when the language changes; the panel and desktop use the new language after you log in again."
+#: ../nedesettings/settings.c:712
+msgid ""
+"Applies to all NeDE programs. Settings restarts itself when the language "
+"changes; the panel and desktop use the new language after you log in again."
 msgstr ""
 
+#: ../nedesettings/settings.c:715 ../nedesettings/settings.c:2062
 msgid "Language"
 msgstr ""
 
-msgid "Efficient Desktop Environment"
-msgstr ""
-
-#, c-format
-msgid "Compositor config: %s\nNeDE config: %s"
-msgstr ""
-
+#: ../nedesettings/settings.c:877 ../nedesettings/settings.c:2063
 msgid "About"
 msgstr ""
 
+#: ../nedesettings/settings.c:909
+msgid "NeDE version"
+msgstr ""
+
+#: ../nedesettings/settings.c:910
+msgid "Kernel"
+msgstr ""
+
+#: ../nedesettings/settings.c:911
+msgid "Architecture"
+msgstr ""
+
+#: ../nedesettings/settings.c:912
+msgid "Device name"
+msgstr ""
+
+#: ../nedesettings/settings.c:931
+#, c-format
+msgid ""
+"Compositor config: %s\n"
+"NeDE config: %s"
+msgstr ""
+
+#: ../nedesettings/settings.c:961
+msgid "Login settings for ReltenDM will appear here in a future version."
+msgstr ""
+
+#: ../nedesettings/settings.c:963 ../nedesettings/settings.c:2058
+msgid "Login (ReltenDM)"
+msgstr ""
+
+#: ../nedesettings/settings.c:1012
 msgid "curl was not found. Install curl to check for updates."
 msgstr ""
 
+#: ../nedesettings/settings.c:1015
 #, c-format
 msgid "Could not reach GitHub (curl error %d)."
 msgstr ""
 
+#: ../nedesettings/settings.c:1027
 msgid "Unexpected answer from GitHub."
 msgstr ""
 
+#: ../nedesettings/settings.c:1047
 #, c-format
 msgid "Version %s is available."
 msgstr ""
 
+#: ../nedesettings/settings.c:1049
 msgid "The download is verified with its published SHA-256 checksum."
 msgstr ""
 
-msgid "This release publishes no checksum; the download is protected by HTTPS only."
+#: ../nedesettings/settings.c:1050
+msgid ""
+"This release publishes no checksum; the download is protected by HTTPS only."
 msgstr ""
 
+#: ../nedesettings/settings.c:1052
 #, c-format
 msgid "You are up to date (version %s)."
 msgstr ""
 
+#: ../nedesettings/settings.c:1085 ../nedesettings/settings.c:1488
 msgid "Checking for updates…"
 msgstr ""
 
+#: ../nedesettings/settings.c:1137 ../nedesettings/settings.c:1143
+#: ../nedesettings/settings.c:1210
 msgid "Download failed."
 msgstr ""
 
+#: ../nedesettings/settings.c:1149
 msgid "Checksum mismatch: the downloaded file was removed."
 msgstr ""
 
+#: ../nedesettings/settings.c:1156
 msgid "Could not unpack the archive."
 msgstr ""
 
+#: ../nedesettings/settings.c:1162
 msgid "install.sh was not found in the archive."
 msgstr ""
 
+#: ../nedesettings/settings.c:1189
 msgid "Press Enter to close this window"
 msgstr ""
 
+#: ../nedesettings/settings.c:1215
 msgid "The installer is running in a terminal window."
 msgstr ""
 
+#: ../nedesettings/settings.c:1216
 msgid "Log out and in again when it has finished."
 msgstr ""
 
+#: ../nedesettings/settings.c:1220 ../nedesettings/settings.c:1515
 #, c-format
-msgid "No terminal emulator found. Run this in a terminal:\n%s"
+msgid ""
+"No terminal emulator found. Run this in a terminal:\n"
+"%s"
 msgstr ""
 
+#: ../nedesettings/settings.c:1237
 #, c-format
 msgid "Install NeDE %s?"
 msgstr ""
 
-msgid "The release is downloaded, then its installer runs in a terminal window and asks for your password (sudo)."
+#: ../nedesettings/settings.c:1239
+msgid ""
+"The release is downloaded, then its installer runs in a terminal window and "
+"asks for your password (sudo)."
 msgstr ""
 
+#: ../nedesettings/settings.c:1241 ../nedesettings/settings.c:1505
+#: ../nedesettings/netpages.h:239 ../panel/panel.c:1192
+#: ../terminal/terminal.c:429 ../nedeuac/nedeuac.c:249
 msgid "Cancel"
 msgstr ""
 
+#: ../nedesettings/settings.c:1242
 msgid "Install"
 msgstr ""
 
+#: ../nedesettings/settings.c:1256
 #, c-format
 msgid "Downloading %s…"
 msgstr ""
 
+#: ../nedesettings/settings.c:1278
 msgid "Installed version"
 msgstr ""
 
+#: ../nedesettings/settings.c:1282
 msgid "Check for updates when Settings starts"
 msgstr ""
 
+#: ../nedesettings/settings.c:1284 ../nedesettings/settings.c:1528
 msgid "Check for updates"
 msgstr ""
 
+#: ../nedesettings/settings.c:1309
 msgid "Download and install"
 msgstr ""
 
+#: ../nedesettings/settings.c:1320
 msgid "Release notes"
 msgstr ""
 
-msgid "Updates"
+#: ../nedesettings/settings.c:1368
+msgid "No supported package manager was found."
 msgstr ""
 
+#: ../nedesettings/settings.c:1372 ../nedesettings/settings.c:1389
+#: ../nedesettings/settings.c:1408 ../nedesettings/settings.c:1422
+#: ../nedesettings/settings.c:1439
+msgid "Could not read the list of updates."
+msgstr ""
+
+#: ../nedesettings/settings.c:1474
+msgid "The system is up to date."
+msgstr ""
+
+#: ../nedesettings/settings.c:1475
+#, c-format
+msgid "%d updates are available."
+msgstr ""
+
+#: ../nedesettings/settings.c:1500
+msgid "Update the system?"
+msgstr ""
+
+#: ../nedesettings/settings.c:1501
+#, c-format
+msgid ""
+"The command below runs in a terminal window and asks for your password "
+"(sudo):\n"
+"\n"
+"%s"
+msgstr ""
+
+#: ../nedesettings/settings.c:1506
+msgid "Update"
+msgstr ""
+
+#: ../nedesettings/settings.c:1513
+msgid "The update is running in a terminal window."
+msgstr ""
+
+#: ../nedesettings/settings.c:1524
+msgid "not found"
+msgstr ""
+
+#: ../nedesettings/settings.c:1526
+msgid "Package manager"
+msgstr ""
+
+#: ../nedesettings/settings.c:1551
+msgid "Update system"
+msgstr ""
+
+#: ../nedesettings/settings.c:1561
+msgid "Available updates"
+msgstr ""
+
+#: ../nedesettings/settings.c:1565
+msgid ""
+"The list comes from the package lists your system already has. They are "
+"refreshed when you update."
+msgstr ""
+
+#: ../nedesettings/settings.c:1571 ../nedesettings/settings.c:2065
+msgid "NeDE and System"
+msgstr ""
+
+#: ../nedesettings/settings.c:1573 ../nedesettings/settings.c:2059
+#: ../launcher/nedelauncher:525
+msgid "System"
+msgstr ""
+
+#: ../nedesettings/settings.c:1768
 msgid "Custom (unchanged)"
 msgstr ""
 
+#: ../nedesettings/settings.c:1849
 msgid "Invalid layout list. Use letters, commas and brackets only."
 msgstr ""
 
+#: ../nedesettings/settings.c:1952
 msgid "Could not write some configuration files."
 msgstr ""
 
+#: ../nedesettings/settings.c:1958
 msgid "Settings applied."
 msgstr ""
 
+#: ../nedesettings/settings.c:1985
 msgid "Could not start nedeosd."
 msgstr ""
 
+#: ../nedesettings/settings.c:2041
 msgid "Defaults restored. Press Apply to save."
 msgstr ""
 
-msgid "NeDE Settings"
+#: ../nedesettings/settings.c:2051
+msgid "Connections"
 msgstr ""
 
-msgid "Sound"
-msgstr ""
-
+#: ../nedesettings/settings.c:2052 ../nedesettings/netpages.h:329
+#: ../nedesettings/netpages.h:347
 msgid "Wi-Fi"
 msgstr ""
 
+#: ../nedesettings/settings.c:2053 ../nedesettings/netpages.h:506
+#: ../nedesettings/netpages.h:524
 msgid "Bluetooth"
 msgstr ""
 
+#: ../nedesettings/settings.c:2054 ../nedesettings/netpages.h:798
+msgid "Sound and audio"
+msgstr ""
+
+#: ../nedesettings/settings.c:2055
+msgid "Appearance"
+msgstr ""
+
+#: ../nedesettings/settings.c:2057
+msgid "Security"
+msgstr ""
+
+#: ../nedesettings/settings.c:2064
+msgid "Software update"
+msgstr ""
+
+#: ../nedesettings/settings.c:2135
+msgid "NeDE Settings"
+msgstr ""
+
+#: ../nedesettings/settings.c:2165
 msgid "Restore defaults"
 msgstr ""
 
+#: ../nedesettings/settings.c:2166
 msgid "Apply"
 msgstr ""
 
+#: ../nedeosd/osd.c:239 ../nedesettings/netpages.h:609
 msgid "Audio unavailable (is pactl installed?)"
 msgstr ""
 
+#: ../nedeosd/osd.c:262 ../panel/panel.c:272
 msgid "Muted"
 msgstr ""
 
+#: ../nedeosd/osd.c:267
 msgid "Microphone unavailable"
 msgstr ""
 
+#: ../nedeosd/osd.c:274
 msgid "Microphone muted"
 msgstr ""
 
+#: ../nedeosd/osd.c:274
 msgid "Microphone on"
 msgstr ""
 
+#: ../nedeosd/osd.c:287
 msgid "Brightness unavailable (is brightnessctl installed?)"
 msgstr ""
 
+#: ../nedeosd/osd.c:292
 msgid "Cannot change brightness"
 msgstr ""
 
+#: ../common/nede-common.h:241
 msgid "Bottom center"
 msgstr ""
 
+#: ../common/nede-common.h:242
 msgid "Top center"
 msgstr ""
 
+#: ../common/nede-common.h:243 ../common/nede-common.h:474
 msgid "Center"
 msgstr ""
 
+#: ../common/nede-common.h:244
 msgid "Bottom left"
 msgstr ""
 
+#: ../common/nede-common.h:245
 msgid "Bottom right"
 msgstr ""
 
+#: ../common/nede-common.h:246
 msgid "Top left"
 msgstr ""
 
+#: ../common/nede-common.h:247
 msgid "Top right"
 msgstr ""
 
-msgid "Saver"
+#: ../common/nede-common.h:471
+msgid "Fill"
 msgstr ""
 
-msgid "Balanced"
+#: ../common/nede-common.h:473
+msgid "Stretch"
 msgstr ""
 
-msgid "Performance"
+#: ../common/nede-common.h:475
+msgid "Tile"
 msgstr ""
 
-msgid "Volume unavailable (pactl)"
+#: ../common/nede-common.h:476
+msgid "Solid color"
 msgstr ""
 
-#, c-format
-msgid "Volume: %d%%"
+#: ../nedesettings/netpages.h:88 ../panel/panel.c:991
+msgid "No networks found"
 msgstr ""
 
-msgid "Unmute"
-msgstr ""
-
-msgid "Mute"
-msgstr ""
-
-msgid "No output devices"
-msgstr ""
-
-msgid "Volume"
-msgstr ""
-
-msgid "Output device"
-msgstr ""
-
-msgid "Unknown"
-msgstr ""
-
-msgid "Charging"
-msgstr ""
-
-msgid "Discharging"
-msgstr ""
-
-msgid "Full"
-msgstr ""
-
-msgid "Not charging"
-msgstr ""
-
-msgid "AC power (no battery)"
-msgstr ""
-
-#, c-format
-msgid "Battery: %d%% (%s)"
-msgstr ""
-
-#, c-format
-msgid "Charge level: %d%%"
-msgstr ""
-
-msgid "Battery low"
-msgstr ""
-
-msgid "No battery detected"
-msgstr ""
-
-msgid "Status"
-msgstr ""
-
-#, c-format
-msgid "%d h %02d min"
-msgstr ""
-
-msgid "Until full"
-msgstr ""
-
-msgid "Time left"
-msgstr ""
-
-msgid "Power source"
-msgstr ""
-
-msgid "AC adapter"
-msgstr ""
-
-msgid "Battery"
-msgstr ""
-
-msgid "Health"
-msgstr ""
-
-msgid "Cycles"
-msgstr ""
-
-msgid "Power profile"
-msgstr ""
-
-msgid "Not connected"
-msgstr ""
-
-#, c-format
-msgid "Wi-Fi: %s"
-msgstr ""
-
-msgid "Ethernet"
-msgstr ""
-
-msgid "Connecting…"
-msgstr ""
-
+#: ../nedesettings/netpages.h:103 ../panel/panel.c:912
 msgid "open"
 msgstr ""
 
-msgid "Wi-Fi is off"
+#: ../nedesettings/netpages.h:109 ../nedesettings/netpages.h:437
+msgid "Disconnect"
 msgstr ""
 
+#: ../nedesettings/netpages.h:109 ../nedesettings/netpages.h:239
+#: ../nedesettings/netpages.h:439 ../panel/panel.c:1191
+msgid "Connect"
+msgstr ""
+
+#: ../nedesettings/netpages.h:113
+msgid "Forget"
+msgstr ""
+
+#: ../nedesettings/netpages.h:132
+msgid "NetworkManager (nmcli) was not found."
+msgstr ""
+
+#: ../nedesettings/netpages.h:139 ../nedesettings/netpages.h:158
+#: ../panel/panel.c:949
 msgid "Could not list networks"
 msgstr ""
 
+#: ../nedesettings/netpages.h:153 ../panel/panel.c:948 ../panel/panel.c:1119
+#: ../panel/panel.c:1138
+msgid "Wi-Fi is off"
+msgstr ""
+
+#: ../nedesettings/netpages.h:166 ../panel/panel.c:988
 #, c-format
 msgid "Networks found: %u"
 msgstr ""
 
-msgid "No networks found"
-msgstr ""
-
+#: ../nedesettings/netpages.h:180 ../nedesettings/netpages.h:487
+#: ../panel/panel.c:998
 msgid "Scanning…"
 msgstr ""
 
+#: ../nedesettings/netpages.h:180 ../nedesettings/netpages.h:310
+#: ../nedesettings/netpages.h:317 ../nedesettings/netpages.h:487
+#: ../nedesettings/netpages.h:494 ../panel/panel.c:998 ../panel/panel.c:1163
 msgid "Loading…"
 msgstr ""
 
+#: ../nedesettings/netpages.h:200 ../panel/panel.c:1029
 #, c-format
 msgid "Connected to %s"
 msgstr ""
 
-msgid "Wrong password? Try again for"
-msgstr ""
-
-msgid "Password for"
-msgstr ""
-
+#: ../nedesettings/netpages.h:200 ../nedesettings/netpages.h:379
+#: ../panel/panel.c:1038 ../panel/panel.c:1041
 msgid "Connection failed"
 msgstr ""
 
-msgid "Password required"
-msgstr ""
-
-msgid "Unsupported network name"
-msgstr ""
-
-#, c-format
-msgid "Connecting to %s…"
-msgstr ""
-
-msgid "Disconnecting…"
-msgstr ""
-
-msgid "Rescan"
-msgstr ""
-
-msgid "Connect"
-msgstr ""
-
-msgid "Applications"
-msgstr ""
-
-msgid "Clear trash?"
-msgstr ""
-
-msgid "Think twice, you won't be able to recover data."
-msgstr ""
-
-#, c-format
-msgid "Clear bin? (%d objects)"
-msgstr ""
-
-msgid "Create folder"
-msgstr ""
-
-msgid "Refresh"
-msgstr ""
-
-msgid "Clear bin?"
-msgstr ""
-
-msgid "Open Bin"
-msgstr ""
-
-msgid "Bin"
-msgstr ""
-
-msgid "Authenticating..."
-msgstr ""
-
-msgid "Authentication Required"
-msgstr ""
-
-msgid "Authentication is required"
-msgstr ""
-
-msgid "Password"
-msgstr ""
-
-msgid "Authenticate"
-msgstr ""
-
-msgid "Authentication failed. Try again."
-msgstr ""
-
-msgid "Authentication could not be started."
-msgstr ""
-
-msgid "v Saved..."
-msgstr ""
-
-msgid "Copied..."
-msgstr ""
-
-msgid "New ScreenShot..."
-msgstr ""
-
-msgid "O Shot Again"
-msgstr ""
-
-msgid "/ Save"
-msgstr ""
-
-msgid "> Copy"
-msgstr ""
-
-msgid "X Close"
-msgstr ""
-
-msgid "ScreenShot saved."
-msgstr ""
-
-msgid "Shutdown"
-msgstr ""
-
-msgid "Reboot"
-msgstr ""
-
-msgid "Suspend"
-msgstr ""
-
-msgid "Hibernate"
-msgstr ""
-
-msgid "Logout"
-msgstr ""
-
-msgid "Search applications..."
-msgstr ""
-
-msgid "All"
-msgstr ""
-
-msgid "Dev"
-msgstr ""
-
-msgid "Graphics"
-msgstr ""
-
-msgid "Internet"
-msgstr ""
-
-msgid "Multimedia"
-msgstr ""
-
-msgid "Office"
-msgstr ""
-
-msgid "System"
-msgstr ""
-
-msgid "Utility"
-msgstr ""
-
-msgid "No applications found"
-msgstr ""
-
-msgid "Disconnect"
-msgstr ""
-
-msgid "Forget"
-msgstr ""
-
-msgid "NetworkManager (nmcli) was not found."
-msgstr ""
-
+#: ../nedesettings/netpages.h:207 ../nedesettings/netpages.h:380
 msgid "Disconnected."
 msgstr ""
 
+#: ../nedesettings/netpages.h:207 ../nedesettings/netpages.h:208
+#: ../nedesettings/netpages.h:209 ../nedesettings/netpages.h:380
+#: ../nedesettings/netpages.h:381 ../nedesettings/netpages.h:382
+#: ../nedesettings/netpages.h:548
 msgid "Operation failed."
 msgstr ""
 
+#: ../nedesettings/netpages.h:208
 msgid "Network forgotten."
 msgstr ""
 
+#: ../nedesettings/netpages.h:237
 msgid "Wi-Fi password"
 msgstr ""
 
+#: ../nedesettings/netpages.h:245
 #, c-format
 msgid "Enter the password for %s"
 msgstr ""
 
+#: ../nedesettings/netpages.h:256
 msgid "Show password"
 msgstr ""
 
+#: ../nedesettings/netpages.h:273 ../panel/panel.c:1053
+msgid "Unsupported network name"
+msgstr ""
+
+#: ../nedesettings/netpages.h:276 ../panel/panel.c:1056
+#, c-format
+msgid "Connecting to %s…"
+msgstr ""
+
+#: ../nedesettings/netpages.h:302 ../nedesettings/netpages.h:405
+#: ../panel/panel.c:1081
+msgid "Disconnecting…"
+msgstr ""
+
+#: ../nedesettings/netpages.h:331 ../panel/panel.c:1153
+msgid "Rescan"
+msgstr ""
+
+#: ../nedesettings/netpages.h:375
 msgid "Paired, but the device did not connect."
 msgstr ""
 
+#: ../nedesettings/netpages.h:376
 msgid "Paired and connected."
 msgstr ""
 
-msgid "Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
+#: ../nedesettings/netpages.h:377
+msgid ""
+"Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
 msgstr ""
 
+#: ../nedesettings/netpages.h:379
 msgid "Connected."
 msgstr ""
 
+#: ../nedesettings/netpages.h:381
 msgid "Device removed."
 msgstr ""
 
+#: ../nedesettings/netpages.h:403
 msgid "Pairing…"
 msgstr ""
 
+#: ../nedesettings/netpages.h:404 ../panel/panel.c:861
+msgid "Connecting…"
+msgstr ""
+
+#: ../nedesettings/netpages.h:405
 msgid "Removing…"
 msgstr ""
 
+#: ../nedesettings/netpages.h:419
 msgid "No devices found. Put the device in pairing mode and scan."
 msgstr ""
 
+#: ../nedesettings/netpages.h:433
 msgid "Connected"
 msgstr ""
 
+#: ../nedesettings/netpages.h:433
 msgid "Paired"
 msgstr ""
 
+#: ../nedesettings/netpages.h:433
 msgid "Not paired"
 msgstr ""
 
+#: ../nedesettings/netpages.h:441
 msgid "Pair"
 msgstr ""
 
+#: ../nedesettings/netpages.h:443
 msgid "Remove"
 msgstr ""
 
+#: ../nedesettings/netpages.h:460
 msgid "Bluetooth tools (bluetoothctl) were not found. Install BlueZ."
 msgstr ""
 
+#: ../nedesettings/netpages.h:466
 msgid "No Bluetooth adapter found."
 msgstr ""
 
+#: ../nedesettings/netpages.h:476
 msgid "Bluetooth is off"
 msgstr ""
 
+#: ../nedesettings/netpages.h:508
 msgid "Scan for devices"
 msgstr ""
 
+#: ../nedesettings/netpages.h:601
 msgid "No Bluetooth audio devices are connected."
 msgstr ""
 
-msgid "Applying restarts the audio session manager (WirePlumber); sound pauses for a moment."
+#: ../nedesettings/netpages.h:652
+msgid ""
+"Applying restarts the audio session manager (WirePlumber); sound pauses for "
+"a moment."
 msgstr ""
 
+#: ../nedesettings/netpages.h:653
 msgid "These options need WirePlumber 0.5 or newer."
 msgstr ""
 
+#: ../nedesettings/netpages.h:654
 msgid "WirePlumber was not found: these options are not available."
 msgstr ""
 
+#: ../nedesettings/netpages.h:721
 msgid "Audio services restarted."
 msgstr ""
 
+#: ../nedesettings/netpages.h:721
 msgid "Could not restart WirePlumber."
 msgstr ""
 
+#: ../nedesettings/netpages.h:731
 msgid "Could not write the WirePlumber configuration."
 msgstr ""
 
+#: ../nedesettings/netpages.h:754 ../nedesettings/netpages.h:763
+#: ../panel/panel.c:290 ../panel/panel.c:541
+msgid "Mute"
+msgstr ""
+
+#: ../nedesettings/netpages.h:756 ../panel/panel.c:546
+msgid "Output device"
+msgstr ""
+
+#: ../nedesettings/netpages.h:765
 msgid "Input device"
 msgstr ""
 
+#: ../nedesettings/netpages.h:773
 msgid "Use high-quality SBC (SBC-XQ)"
 msgstr ""
 
+#: ../nedesettings/netpages.h:774
 msgid "Don't switch to the headset profile automatically"
 msgstr ""
 
+#: ../nedesettings/netpages.h:775
 msgid "Apply and restart audio"
 msgstr ""
 
+#: ../nedesettings/netpages.h:783
 msgid "Output"
 msgstr ""
 
+#: ../nedesettings/netpages.h:785
 msgid "Input"
 msgstr ""
 
+#: ../nedesettings/netpages.h:787
 msgid "Bluetooth audio (A2DP)"
 msgstr ""
 
-msgid "A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) enables the microphone but sounds worse. Choose the profile, and with it the codec, for each device."
+#: ../nedesettings/netpages.h:789
+msgid ""
+"A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) "
+"enables the microphone but sounds worse. Choose the profile, and with it the "
+"codec, for each device."
 msgstr ""
 
+#: ../nedesettings/netpages.h:793
 msgid "Bluetooth audio options"
 msgstr ""
 
+#: ../panel/panel.c:86
+msgid "Saver"
+msgstr ""
+
+#: ../panel/panel.c:86
+msgid "Balanced"
+msgstr ""
+
+#: ../panel/panel.c:86
+msgid "Performance"
+msgstr ""
+
+#: ../panel/panel.c:269
+msgid "Volume unavailable (pactl)"
+msgstr ""
+
+#: ../panel/panel.c:275
+#, c-format
+msgid "Volume: %d%%"
+msgstr ""
+
+#: ../panel/panel.c:290 ../panel/panel.c:541
+msgid "Unmute"
+msgstr ""
+
+#: ../panel/panel.c:458
+msgid "No output devices"
+msgstr ""
+
+#: ../panel/panel.c:670
+msgid "Unknown"
+msgstr ""
+
+#: ../panel/panel.c:671
+msgid "Charging"
+msgstr ""
+
+#: ../panel/panel.c:672
+msgid "Discharging"
+msgstr ""
+
+#: ../panel/panel.c:673
+msgid "Full"
+msgstr ""
+
+#: ../panel/panel.c:674
+msgid "Not charging"
+msgstr ""
+
+#: ../panel/panel.c:681
+msgid "AC power (no battery)"
+msgstr ""
+
+#: ../panel/panel.c:705
+#, c-format
+msgid "Battery: %d%% (%s)"
+msgstr ""
+
+#: ../panel/panel.c:715
+#, c-format
+msgid "Charge level: %d%%"
+msgstr ""
+
+#: ../panel/panel.c:716
+msgid "Battery low"
+msgstr ""
+
+#: ../panel/panel.c:766
+msgid "No battery detected"
+msgstr ""
+
+#: ../panel/panel.c:780
+msgid "Status"
+msgstr ""
+
+#: ../panel/panel.c:783
+#, c-format
+msgid "%d h %02d min"
+msgstr ""
+
+#: ../panel/panel.c:784
+msgid "Until full"
+msgstr ""
+
+#: ../panel/panel.c:784
+msgid "Time left"
+msgstr ""
+
+#: ../panel/panel.c:786
+msgid "Power source"
+msgstr ""
+
+#: ../panel/panel.c:786
+msgid "AC adapter"
+msgstr ""
+
+#: ../panel/panel.c:789
+msgid "Health"
+msgstr ""
+
+#: ../panel/panel.c:793
+msgid "Cycles"
+msgstr ""
+
+#: ../panel/panel.c:802
+msgid "Power profile"
+msgstr ""
+
+#: ../panel/panel.c:829
+msgid "Not connected"
+msgstr ""
+
+#: ../panel/panel.c:855
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr ""
+
+#: ../panel/panel.c:858
+msgid "Ethernet"
+msgstr ""
+
+#: ../panel/panel.c:1036
+msgid "Wrong password? Try again for"
+msgstr ""
+
+#: ../panel/panel.c:1037
+msgid "Password for"
+msgstr ""
+
+#: ../panel/panel.c:1038
+msgid "Password required"
+msgstr ""
+
+#: ../panel/panel.c:1518
+msgid "Applications"
+msgstr ""
+
+#: ../desktop/desktop.c:143
+msgid "Clear trash?"
+msgstr ""
+
+#: ../desktop/desktop.c:145
+msgid "Think twice, you won't be able to recover data."
+msgstr ""
+
+#: ../desktop/desktop.c:166
+#, c-format
+msgid "Clear bin? (%d objects)"
+msgstr ""
+
+#: ../desktop/desktop.c:430
+msgid "Create folder"
+msgstr ""
+
+#: ../desktop/desktop.c:431
+msgid "Refresh"
+msgstr ""
+
+#: ../desktop/desktop.c:439
+msgid "Clear bin?"
+msgstr ""
+
+#: ../desktop/desktop.c:440
+msgid "Open Bin"
+msgstr ""
+
+#: ../desktop/desktop.c:458 ../desktop/desktop.c:467
+msgid "Bin"
+msgstr ""
+
+#: ../terminal/terminal.c:337
+msgid "Copy"
+msgstr ""
+
+#: ../terminal/terminal.c:338
+msgid "Paste"
+msgstr ""
+
+#: ../terminal/terminal.c:340
+msgid "New tab"
+msgstr ""
+
+#: ../terminal/terminal.c:341
+msgid "New window"
+msgstr ""
+
+#: ../terminal/terminal.c:342
+msgid "Close tab"
+msgstr ""
+
+#: ../terminal/terminal.c:344
+msgid "Terminal settings…"
+msgstr ""
+
+#: ../terminal/terminal.c:425
+msgid "Close this window?"
+msgstr ""
+
+#: ../terminal/terminal.c:426
+#, c-format
+msgid "%d tabs are open in this window."
+msgstr ""
+
+#: ../terminal/terminal.c:430
+msgid "Close"
+msgstr ""
+
+#: ../common/nede-term.h:19
+msgid "NeDE Dark"
+msgstr ""
+
+#: ../common/nede-term.h:22
+msgid "NeDE Light"
+msgstr ""
+
+#: ../common/nede-term.h:25
+msgid "Solarized Dark"
+msgstr ""
+
+#: ../common/nede-term.h:28
+msgid "Gruvbox Dark"
+msgstr ""
+
+#: ../common/nede-term.h:31
+msgid "Classic (black on white)"
+msgstr ""
+
+#: ../nedeuac/nedeuac.c:144
+msgid "Authenticating..."
+msgstr ""
+
+#: ../nedeuac/nedeuac.c:202
+msgid "Authentication Required"
+msgstr ""
+
+#: ../nedeuac/nedeuac.c:206
+msgid "Authentication is required"
+msgstr ""
+
+#: ../nedeuac/nedeuac.c:238
+msgid "Password"
+msgstr ""
+
+#: ../nedeuac/nedeuac.c:253
+msgid "Authenticate"
+msgstr ""
+
+#: ../nedeuac/nedeuac.c:312
+msgid "Authentication failed. Try again."
+msgstr ""
+
+#: ../nedeuac/nedeuac.c:317
+msgid "Authentication could not be started."
+msgstr ""
+
+#: ../nedeshot/nedeshot.c:69
+msgid "v Saved..."
+msgstr ""
+
+#: ../nedeshot/nedeshot.c:92
+msgid "Copied..."
+msgstr ""
+
+#: ../nedeshot/nedeshot.c:101
+msgid "New ScreenShot..."
+msgstr ""
+
+#: ../nedeshot/nedeshot.c:136
+msgid "O Shot Again"
+msgstr ""
+
+#: ../nedeshot/nedeshot.c:140
+msgid "/ Save"
+msgstr ""
+
+#: ../nedeshot/nedeshot.c:144
+msgid "> Copy"
+msgstr ""
+
+#: ../nedeshot/nedeshot.c:148
+msgid "X Close"
+msgstr ""
+
+#: ../nedeshot/nedeshot.c:156
+msgid "ScreenShot saved."
+msgstr ""
+
+#: ../launcher/nedelauncher:424
+msgid "Shutdown"
+msgstr ""
+
+#: ../launcher/nedelauncher:425
+msgid "Reboot"
+msgstr ""
+
+#: ../launcher/nedelauncher:426
+msgid "Suspend"
+msgstr ""
+
+#: ../launcher/nedelauncher:427
+msgid "Hibernate"
+msgstr ""
+
+#: ../launcher/nedelauncher:428
+msgid "Logout"
+msgstr ""
+
+#: ../launcher/nedelauncher:480
+msgid "Search applications..."
+msgstr ""
+
+#: ../launcher/nedelauncher:523
+msgid "All"
+msgstr ""
+
+#: ../launcher/nedelauncher:523
+msgid "Dev"
+msgstr ""
+
+#: ../launcher/nedelauncher:523
+msgid "Graphics"
+msgstr ""
+
+#: ../launcher/nedelauncher:524
+msgid "Internet"
+msgstr ""
+
+#: ../launcher/nedelauncher:524
+msgid "Multimedia"
+msgstr ""
+
+#: ../launcher/nedelauncher:524
+msgid "Office"
+msgstr ""
+
+#: ../launcher/nedelauncher:525
+msgid "Utility"
+msgstr ""
+
+#: ../launcher/nedelauncher:623
+msgid "No applications found"
+msgstr ""

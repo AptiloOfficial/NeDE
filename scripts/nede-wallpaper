@@ -1,0 +1,56 @@
+#!/bin/sh
+# nede-wallpaper — sets the NeDE wallpaper with swaybg.
+#
+# Reads [Desktop] wallpaper / wallpaper_mode / wallpaper_color from
+# ~/.config/nede/nede.conf (written by NeDE Settings), replaces the running
+# swaybg and starts a new one. Without a configured wallpaper the system
+# default image is used, as before 0.3.0.
+#
+# Usage: nede-wallpaper            apply the configuration
+#        nede-wallpaper --print    show the swaybg command, don't run it
+
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}/nede/nede.conf"
+DEFAULT_IMG="/usr/share/images/desktop-base/default"
+
+get() {   # get KEY DEFAULT — value of KEY in the [Desktop] section
+    v=""
+    [ -r "$CONF" ] && v=$(awk -F= -v key="$1" '
+        /^\[/ { sec = ($0 == "[Desktop]"); next }
+        sec && $1 == key { sub(/^[^=]*=/, ""); print; exit }' "$CONF")
+    [ -n "$v" ] && printf '%s\n' "$v" || printf '%s\n' "$2"
+}
+
+PRINT=0
+[ "${1:-}" = "--print" ] && PRINT=1
+
+img=$(get wallpaper "")
+mode=$(get wallpaper_mode fill)
+color=$(get wallpaper_color "#113344")
+
+case "$mode" in fill|fit|stretch|center|tile|solid_color) ;; *) mode=fill ;; esac
+case "$color" in
+    \#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]|\#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]) ;;
+    *) color="#113344" ;;
+esac
+
+[ -z "$img" ] && img="$DEFAULT_IMG"
+[ -r "$img" ] || mode=solid_color
+
+if [ "$mode" = "solid_color" ]; then
+    set -- swaybg -c "$color"
+else
+    set -- swaybg -c "$color" -i "$img" -m "$mode"
+fi
+
+if [ "$PRINT" = 1 ]; then
+    printf '%s\n' "$*"
+    exit 0
+fi
+command -v swaybg >/dev/null 2>&1 || { echo "nede-wallpaper: swaybg not found" >&2; exit 1; }
+
+old=$(pgrep -x swaybg 2>/dev/null)
+"$@" >/dev/null 2>&1 &
+# give the new one a moment to draw before the old one goes away (no flash)
+sleep 0.4
+[ -n "$old" ] && kill $old 2>/dev/null
+exit 0

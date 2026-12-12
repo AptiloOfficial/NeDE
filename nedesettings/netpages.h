@@ -795,7 +795,7 @@ static GtkWidget *page_sound(void) {
     gtk_box_pack_start(GTK_BOX(box), SN.wp_apply, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), SN.wp_note, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), SN.status, FALSE, FALSE, 0);
-    return make_page(_("Sound"), box);
+    return make_page(_("Sound and audio"), box);
 }
 
 /* ================================================================== */

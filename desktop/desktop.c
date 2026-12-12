@@ -27,9 +27,13 @@
 #include <malloc.h>
 #endif
 
-#define ICON_SIZE        64
-#define TRASH_ICON_SIZE  48
-#define MAX_COLS         4
+/* [Desktop] section of ~/.config/nede/nede.conf (NeDE Settings -> Appearance -> Desktop) */
+static NedeDesktopConfig cfg;
+#define ICON_SIZE        (cfg.icon_size)
+#define TRASH_ICON_SIZE  (cfg.icon_size * 3 / 4)
+#define MAX_COLS         (cfg.columns)
+#define CELL_W           (cfg.icon_size + 26)
+#define CELL_H           (cfg.icon_size + (cfg.show_labels ? 36 : 14))
 #define UNUSED           G_GNUC_UNUSED
 
 typedef struct {
@@ -43,6 +47,8 @@ typedef struct {
 
 typedef struct {
     char *name, *exec, *icon;
+    char *path;          /* plain file/folder: opened with the default application */
+    GIcon *gicon;        /* its icon (from the content type) */
 } Entry;
 
 static Desktop app;
@@ -175,6 +181,8 @@ static void entry_free(gpointer p) {
     g_free(e->name);
     g_free(e->exec);
     g_free(e->icon);
+    g_free(e->path);
+    if (e->gicon) g_object_unref(e->gicon);
     g_free(e);
 }
 
@@ -202,6 +210,7 @@ static gint entry_cmp(gconstpointer a, gconstpointer b) {
  * (the old code kept the whole list, including the unused mtime, until exit). */
 static GPtrArray *load_entries(void) {
     GPtrArray *arr = g_ptr_array_new_with_free_func(entry_free);
+    if (!cfg.show_icons) return arr;
 
     GDir *dir = g_dir_open(app.desktop_dir, 0, NULL);
     if (!dir) {
@@ -212,28 +221,45 @@ static GPtrArray *load_entries(void) {
 
     const char *fn;
     while ((fn = g_dir_read_name(dir))) {
-        if (!g_str_has_suffix(fn, ".desktop")) continue;
-
+        if (fn[0] == '.') continue;                       /* hidden files */
         char *path = g_build_filename(app.desktop_dir, fn, NULL);
-        GKeyFile *kf = g_key_file_new();
-        if (g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL)) {
-            char *name = g_key_file_get_locale_string(kf, "Desktop Entry", "Name", NULL, NULL);
-            char *exec = g_key_file_get_string(kf, "Desktop Entry", "Exec", NULL);
-            char *type = g_key_file_get_string(kf, "Desktop Entry", "Type", NULL);
-            gboolean hidden = g_key_file_get_boolean(kf, "Desktop Entry", "Hidden", NULL);
 
-            if (name && exec && !hidden && g_strcmp0(type, "Application") == 0) {
-                Entry *e = g_new0(Entry, 1);
-                e->name = name;  name = NULL;                 /* ownership moves to the entry */
-                e->exec = clean_exec(exec);
-                e->icon = g_key_file_get_string(kf, "Desktop Entry", "Icon", NULL);
-                g_ptr_array_add(arr, e);
+        if (g_str_has_suffix(fn, ".desktop")) {           /* launcher */
+            GKeyFile *kf = g_key_file_new();
+            if (g_key_file_load_from_file(kf, path, G_KEY_FILE_NONE, NULL)) {
+                char *name = g_key_file_get_locale_string(kf, "Desktop Entry", "Name", NULL, NULL);
+                char *exec = g_key_file_get_string(kf, "Desktop Entry", "Exec", NULL);
+                char *type = g_key_file_get_string(kf, "Desktop Entry", "Type", NULL);
+                gboolean hidden = g_key_file_get_boolean(kf, "Desktop Entry", "Hidden", NULL) ||
+                                  g_key_file_get_boolean(kf, "Desktop Entry", "NoDisplay", NULL);
+
+                if (name && exec && !hidden && g_strcmp0(type, "Application") == 0) {
+                    Entry *e = g_new0(Entry, 1);
+                    e->name = name;  name = NULL;             /* ownership moves to the entry */
+                    e->exec = clean_exec(exec);
+                    e->icon = g_key_file_get_string(kf, "Desktop Entry", "Icon", NULL);
+                    g_ptr_array_add(arr, e);
+                }
+                g_free(name);
+                g_free(exec);
+                g_free(type);
             }
-            g_free(name);
-            g_free(exec);
-            g_free(type);
+            g_key_file_free(kf);
+        } else {                                          /* any other file or folder */
+            GFile *f = g_file_new_for_path(path);
+            GFileInfo *info = g_file_query_info(f, "standard::display-name,standard::icon",
+                                                G_FILE_QUERY_INFO_NONE, NULL, NULL);
+            if (info) {
+                Entry *e = g_new0(Entry, 1);
+                e->name = g_strdup(g_file_info_get_display_name(info));
+                e->path = g_strdup(path);
+                GIcon *gi = g_file_info_get_icon(info);
+                if (gi) e->gicon = g_object_ref(gi);
+                g_ptr_array_add(arr, e);
+                g_object_unref(info);
+            }
+            g_object_unref(f);
         }
-        g_key_file_free(kf);
         g_free(path);
     }
     g_dir_close(dir);
@@ -249,8 +275,14 @@ static GPtrArray *load_entries(void) {
 /* [RAM] File icons are decoded straight at the size they are shown at
  * (64x64 -> 16 KB). gtk_image_new_from_file() kept the full-size pixbuf and
  * ignored gtk_image_set_pixel_size(), so a 512x512 icon cost 1 MB. */
-static GtkWidget *make_icon(const char *icon_name) {
+static GtkWidget *make_icon(const char *icon_name, GIcon *gicon) {
     GtkWidget *img = NULL;
+
+    if (gicon) {                                          /* files and folders */
+        img = gtk_image_new_from_gicon(gicon, GTK_ICON_SIZE_DIALOG);
+        gtk_image_set_pixel_size(GTK_IMAGE(img), ICON_SIZE);
+        return img;
+    }
 
     if (icon_name && g_path_is_absolute(icon_name)) {
         int scale = ui_scale();
@@ -275,19 +307,30 @@ static GtkWidget *make_icon(const char *icon_name) {
 
 static void on_app_clicked(GtkWidget *btn, gpointer d UNUSED) {
     const char *exec = g_object_get_data(G_OBJECT(btn), "exec");
-    if (exec) launch(exec);
+    const char *path = g_object_get_data(G_OBJECT(btn), "path");
+    if (exec) {
+        launch(exec);
+    } else if (path) {
+        char *uri = g_filename_to_uri(path, NULL, NULL);
+        GError *e = NULL;
+        if (uri && !g_app_info_launch_default_for_uri(uri, NULL, &e)) {
+            g_printerr("nedesktop: cannot open '%s': %s\n", path, e->message);
+            g_error_free(e);
+        }
+        g_free(uri);
+    }
 }
 
 static GtkWidget *make_app_button(const Entry *e) {
     GtkWidget *btn = gtk_button_new();
     gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
-    gtk_widget_set_size_request(btn, 90, 100);
+    gtk_widget_set_size_request(btn, CELL_W, CELL_H);
     gtk_widget_set_tooltip_text(btn, e->name);
 
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 6);
     gtk_container_add(GTK_CONTAINER(btn), vbox);
 
-    GtkWidget *icon = make_icon(e->icon);
+    GtkWidget *icon = make_icon(e->icon, e->gicon);
     gtk_widget_set_halign(icon, GTK_ALIGN_CENTER);
     gtk_box_pack_start(GTK_BOX(vbox), icon, FALSE, FALSE, 0);
 
@@ -301,9 +344,11 @@ static GtkWidget *make_app_button(const Entry *e) {
     gtk_label_set_max_width_chars(GTK_LABEL(label), 12);
     gtk_label_set_lines(GTK_LABEL(label), 2);
     gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+    if (!cfg.show_labels) gtk_widget_set_no_show_all(label, TRUE);
 
     /* owned by the button: freed when it is destroyed (the old g_strdup() leaked on every refresh) */
-    g_object_set_data_full(G_OBJECT(btn), "exec", g_strdup(e->exec), g_free);
+    if (e->exec) g_object_set_data_full(G_OBJECT(btn), "exec", g_strdup(e->exec), g_free);
+    if (e->path) g_object_set_data_full(G_OBJECT(btn), "path", g_strdup(e->path), g_free);
     g_signal_connect(btn, "clicked", G_CALLBACK(on_app_clicked), NULL);
     return btn;
 }
@@ -340,7 +385,7 @@ static void rebuild_grid(void) {
     }
     g_ptr_array_free(entries, TRUE);
 
-    if (!app.fullscreen_mode) {                    /* compact: trash is the last cell */
+    if (!app.fullscreen_mode && cfg.show_trash) {  /* compact: trash is the last cell */
         gtk_grid_attach(GTK_GRID(app.grid), app.trash_btn, col, row, 1, 1);
         gtk_widget_show_all(app.trash_btn);
         if (had_trash) g_object_unref(app.trash_btn);
@@ -364,17 +409,9 @@ static void schedule_refresh(void) {
 /*  FILE MONITORS (inotify, in-process; replaces manual F5)               */
 /* ====================================================================== */
 
-static gboolean is_desktop_file(GFile *f) {
-    if (!f) return FALSE;
-    char *b = g_file_get_basename(f);
-    gboolean r = b && g_str_has_suffix(b, ".desktop");
-    g_free(b);
-    return r;
-}
-
-static void on_desktop_changed(GFileMonitor *m UNUSED, GFile *f, GFile *other,
+static void on_desktop_changed(GFileMonitor *m UNUSED, GFile *f UNUSED, GFile *other UNUSED,
                                GFileMonitorEvent ev UNUSED, gpointer d UNUSED) {
-    if (is_desktop_file(f) || is_desktop_file(other)) schedule_refresh();
+    schedule_refresh();                       /* launchers, files and folders alike */
 }
 
 static void on_trash_changed(GFileMonitor *m UNUSED, GFile *f UNUSED, GFile *other UNUSED,
@@ -448,7 +485,7 @@ static void build_menus(void) {
 static GtkWidget *create_trash_button(void) {
     GtkWidget *btn = gtk_button_new();
     gtk_button_set_relief(GTK_BUTTON(btn), GTK_RELIEF_NONE);
-    gtk_widget_set_size_request(btn, 80, 90);
+    gtk_widget_set_size_request(btn, CELL_W - 10, CELL_H - 10);
     gtk_widget_set_tooltip_text(btn, _("Bin"));
 
     GtkWidget *vbox = gtk_box_new(GTK_ORIENTATION_VERTICAL, 5);
@@ -461,6 +498,7 @@ static GtkWidget *create_trash_button(void) {
     GtkWidget *label = gtk_label_new(_("Bin"));
     gtk_widget_set_halign(label, GTK_ALIGN_CENTER);
     gtk_box_pack_start(GTK_BOX(vbox), label, FALSE, FALSE, 0);
+    if (!cfg.show_labels) gtk_widget_set_no_show_all(label, TRUE);
 
     g_signal_connect(btn, "clicked", G_CALLBACK(open_trash), NULL);
     g_signal_connect(btn, "button-press-event", G_CALLBACK(on_trash_press), NULL);
@@ -471,11 +509,11 @@ static GtkWidget *create_trash_button(void) {
 /*  CSS                                                                   */
 /* ====================================================================== */
 
-static const char *CSS =
+static const char *CSS_FMT =
     "window { background-color: transparent; }"
     "button {"
     "   background-color: rgba(255, 255, 255, 0.0);"
-    "   color: #cdd6f4;"
+    "   color: %1$s;"
     "   border: none;"
     "   border-radius: 10px;"
     "   padding: 8px;"
@@ -487,7 +525,7 @@ static const char *CSS =
     "}"
     "button:active { background-color: rgba(255, 255, 255, 0.05); }"
     "label {"
-    "   color: #cdd6f4;"
+    "   color: %1$s;"
     "   font-size: 11px;"
     "   text-shadow: 0 1px 4px rgba(0,0,0,0.9);"
     "   font-weight: 400;"
@@ -495,7 +533,9 @@ static const char *CSS =
 
 static void apply_css(void) {
     GtkCssProvider *provider = gtk_css_provider_new();
-    gtk_css_provider_load_from_data(provider, CSS, -1, NULL);
+    char *css = g_strdup_printf(CSS_FMT, cfg.label_color);   /* validated "#rrggbb" */
+    gtk_css_provider_load_from_data(provider, css, -1, NULL);
+    g_free(css);
     gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
                                               GTK_STYLE_PROVIDER(provider),
                                               GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
@@ -524,12 +564,19 @@ int main(int argc, char **argv) {
     gtk_disable_setlocale();    /* nede_i18n_init() already called setlocale() */
     gtk_init(&argc, &argv);
 
+    GKeyFile *kf = nede_config_load();
+    nede_desktop_config_load(kf, &cfg);
+    g_key_file_free(kf);
+
     const char *fs = g_getenv("NEDESKTOP_FULLSCREEN");
     app.fullscreen_mode = fs && *fs && strcmp(fs, "0") != 0;
     for (int i = 1; i < argc; i++)
         if (!strcmp(argv[i], "--fullscreen")) app.fullscreen_mode = TRUE;
 
-    app.desktop_dir = g_build_filename(g_get_home_dir(), "Desktop", NULL);
+    /* XDG user dir (~/.config/user-dirs.dirs): "~/Рабочий стол" on a Russian system */
+    const char *xdg = g_get_user_special_dir(G_USER_DIRECTORY_DESKTOP);
+    app.desktop_dir = (xdg && *xdg && strcmp(xdg, g_get_home_dir()) != 0)
+                          ? g_strdup(xdg) : g_build_filename(g_get_home_dir(), "Desktop", NULL);
     char *trash_root = g_build_filename(g_get_user_data_dir(), "Trash", NULL);
     app.trash_files = g_build_filename(trash_root, "files", NULL);
 
@@ -575,7 +622,7 @@ int main(int argc, char **argv) {
         gtk_widget_set_valign(app.trash_btn, GTK_ALIGN_END);
         gtk_widget_set_margin_end(app.trash_btn, 30);
         gtk_widget_set_margin_bottom(app.trash_btn, 30);
-        gtk_overlay_add_overlay(GTK_OVERLAY(overlay), app.trash_btn);
+        if (cfg.show_trash) gtk_overlay_add_overlay(GTK_OVERLAY(overlay), app.trash_btn);
     } else {
         gtk_container_add(GTK_CONTAINER(event_box), app.grid);
     }
@@ -600,5 +647,6 @@ int main(int argc, char **argv) {
     if (app.trash_mon) g_object_unref(app.trash_mon);
     g_free(app.desktop_dir);
     g_free(app.trash_files);
+    nede_desktop_config_clear(&cfg);
     return 0;
 }

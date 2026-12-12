@@ -1,26 +1,40 @@
 /*
  * nedesettings — NeDE Settings.
  *
- * Pages: Appearance, Keyboard, Sound (+Bluetooth audio/A2DP), Wi-Fi, Bluetooth, OSD, Language,
- * Updates, About.
+ * Sidebar groups and pages:
+ *   Connections     Wi-Fi, Bluetooth, Sound and audio
+ *   Appearance      Appearance and personalization (tabs: Windows, Wallpaper,
+ *                   Panel, Desktop, Terminal)
+ *   Security        Login (ReltenDM) — placeholder, comes later
+ *   System          Keyboard, On-screen display, Language, About
+ *   Software update NeDE and System (tabs: NeDE, System)
  *
  * What is written where:
- *   ~/.config/nede/nede.conf                 [General] language, [OSD] ...
+ *   ~/.config/nede/nede.conf                 [General] language, [OSD], [Panel],
+ *                                            [Desktop] (+ wallpaper), [Terminal]
  *   ~/.config/<compositor>/themerc-override  window colours, Alt+Tab (osd.*)
  *   ~/.config/<compositor>/environment       XKB_DEFAULT_LAYOUT / _OPTIONS
  * where <compositor> is necompositor if ~/.config/necompositor exists,
  * otherwise labwc. Only the keys managed here are touched; everything else
  * the user wrote in those files is preserved.
  *
- * Usage: nedesettings [--page=appearance|keyboard|osd|language|updates|sound|wifi|bluetooth|about]
+ * Applying: the panel and the desktop are restarted when their settings change,
+ * the wallpaper is re-applied with nede-wallpaper, open terminals follow
+ * nede.conf by themselves.
+ *
+ * Usage: nedesettings [--page=wifi|bluetooth|sound|appearance|security|keyboard|osd|
+ *                             language|about|updates] [--tab=windows|wallpaper|panel|
+ *                             desktop|terminal|nede|system]
  */
 
 #include <gtk/gtk.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/wait.h>
+#include <sys/utsname.h>
 
 #include "../common/nede-common.h"
+#include "../common/nede-term.h"
 #include "../common/nede-update.h"
 
 /* ---------------------------------------------------------------- */
@@ -74,9 +88,28 @@ typedef struct {
     gboolean rel_valid, upd_busy, loading, auto_check;
     GtkWidget *lang_combo;
     char *initial_lang;
+    /* sidebar + inner tabs */
+    GtkWidget *nav, *app_stack, *upd_stack;
+    gboolean nav_sync;
+    /* wallpaper */
+    GtkWidget *wp_chooser, *wp_mode, *wp_color, *wp_preview;
+    /* panel */
+    GtkWidget *pn_pos, *pn_height, *pn_24h, *pn_sec, *pn_date, *pn_vol, *pn_bat, *pn_net;
+    /* desktop */
+    GtkWidget *dk_icons, *dk_trash, *dk_labels, *dk_size, *dk_cols, *dk_color;
+    /* terminal */
+    GtkWidget *tm_font, *tm_scheme, *tm_scroll, *tm_cursor, *tm_blink, *tm_opacity,
+              *tm_shell, *tm_confirm;
+    /* system updates */
+    GtkWidget *sys_status, *sys_info, *sys_notes, *sys_check, *sys_install, *sys_spin;
+    gboolean sys_busy;
 } App;
 
 static App A;
+
+static gboolean apply_all_hook(void);
+static int run_cmd(const char *const *argv, char **out);
+static gboolean have_program(const char *name);
 
 /* ---------------------------------------------------------------- */
 /*  paths                                                            */
@@ -297,7 +330,49 @@ static void on_media_keys(GtkButton *b, gpointer d) {
 /*  pages                                                            */
 /* ---------------------------------------------------------------- */
 
-static GtkWidget *page_appearance(void) {
+/* A tab of a page that has inner tabs: padded, scrollable. */
+static GtkWidget *tab_wrap(GtkWidget *content) {
+    gtk_widget_set_margin_top(content, 14);
+    gtk_widget_set_margin_bottom(content, 6);
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_container_add(GTK_CONTAINER(sw), content);
+    return sw;
+}
+
+/* Page = title + tab switcher + stack of tabs. *stack_out receives the inner stack. */
+static GtkWidget *tabbed_page(const char *title, GtkWidget **stack_out) {
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_container_set_border_width(GTK_CONTAINER(box), 22);
+
+    GtkWidget *h = gtk_label_new(NULL);
+    char *m = g_markup_printf_escaped("<span size='x-large' weight='bold'>%s</span>", title);
+    gtk_label_set_markup(GTK_LABEL(h), m);
+    g_free(m);
+    gtk_widget_set_halign(h, GTK_ALIGN_START);
+
+    GtkWidget *stack = gtk_stack_new();
+    GtkWidget *sw = gtk_stack_switcher_new();
+    gtk_stack_switcher_set_stack(GTK_STACK_SWITCHER(sw), GTK_STACK(stack));
+    gtk_widget_set_halign(sw, GTK_ALIGN_START);
+
+    gtk_box_pack_start(GTK_BOX(box), h, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), sw, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), stack, TRUE, TRUE, 0);
+    *stack_out = stack;
+    return box;
+}
+
+static gboolean mono_filter(const PangoFontFamily *fam, const PangoFontFace *face, gpointer d) {
+    (void)face; (void)d;
+    return pango_font_family_is_monospace((PangoFontFamily *)fam);
+}
+
+#define DEFAULT_WALLPAPER "/usr/share/images/desktop-base/default"
+
+/* ---- Windows ---- */
+
+static GtkWidget *tab_windows(void) {
     GtkWidget *grid = new_grid();
     int r = 0;
     for (int i = 0; i < N_ELEMS(theme_colors); i++)
@@ -311,7 +386,233 @@ static GtkWidget *page_appearance(void) {
     gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box),
         note_label(_("Applied immediately by reloading the compositor.")), FALSE, FALSE, 0);
-    return make_page(_("Appearance"), box);
+    return tab_wrap(box);
+}
+
+/* ---- Wallpaper ---- */
+
+static void wp_update_preview(void) {
+    const int W = 256, H = 144;
+    char *path = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(A.wp_chooser));
+    const char *mode = gtk_combo_box_get_active_id(GTK_COMBO_BOX(A.wp_mode));
+    GdkPixbuf *pb = NULL;
+
+    if (g_strcmp0(mode, "solid_color") != 0) {
+        const char *src = path ? path : (g_file_test(DEFAULT_WALLPAPER, G_FILE_TEST_IS_REGULAR)
+                                         ? DEFAULT_WALLPAPER : NULL);
+        if (src) pb = gdk_pixbuf_new_from_file_at_scale(src, W, H, TRUE, NULL);
+    }
+    if (!pb) {
+        GdkRGBA c;
+        gtk_color_chooser_get_rgba(GTK_COLOR_CHOOSER(A.wp_color), &c);
+        pb = gdk_pixbuf_new(GDK_COLORSPACE_RGB, FALSE, 8, W, H);
+        if (pb)
+            gdk_pixbuf_fill(pb, ((guint32)(c.red * 255 + 0.5) << 24) | ((guint32)(c.green * 255 + 0.5) << 16) |
+                                ((guint32)(c.blue * 255 + 0.5) << 8) | 0xff);
+    }
+    if (pb) {
+        gtk_image_set_from_pixbuf(GTK_IMAGE(A.wp_preview), pb);
+        g_object_unref(pb);
+    }
+    g_free(path);
+}
+
+static void on_wp_changed(GtkWidget *w, gpointer d) { (void)w; (void)d; wp_update_preview(); }
+
+static void on_wp_default(GtkButton *b, gpointer d) {
+    (void)b; (void)d;
+    gtk_file_chooser_unselect_all(GTK_FILE_CHOOSER(A.wp_chooser));
+    wp_update_preview();
+}
+
+static GtkWidget *tab_wallpaper(void) {
+    A.wp_preview = gtk_image_new();
+    gtk_widget_set_halign(A.wp_preview, GTK_ALIGN_START);
+    GtkWidget *frame = gtk_frame_new(NULL);
+    gtk_frame_set_shadow_type(GTK_FRAME(frame), GTK_SHADOW_IN);
+    gtk_widget_set_halign(frame, GTK_ALIGN_START);
+    gtk_container_add(GTK_CONTAINER(frame), A.wp_preview);
+
+    A.wp_chooser = gtk_file_chooser_button_new(_("Choose a wallpaper"), GTK_FILE_CHOOSER_ACTION_OPEN);
+    GtkFileFilter *ff = gtk_file_filter_new();
+    gtk_file_filter_set_name(ff, _("Images"));
+    gtk_file_filter_add_pixbuf_formats(ff);
+    gtk_file_chooser_add_filter(GTK_FILE_CHOOSER(A.wp_chooser), ff);
+    gtk_file_chooser_button_set_width_chars(GTK_FILE_CHOOSER_BUTTON(A.wp_chooser), 26);
+    g_signal_connect(A.wp_chooser, "selection-changed", G_CALLBACK(on_wp_changed), NULL);
+
+    GtkWidget *def = gtk_button_new_with_label(_("Use system default"));
+    g_signal_connect(def, "clicked", G_CALLBACK(on_wp_default), NULL);
+    GtkWidget *crow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
+    gtk_box_pack_start(GTK_BOX(crow), A.wp_chooser, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(crow), def, FALSE, FALSE, 0);
+    gtk_widget_set_halign(crow, GTK_ALIGN_END);
+
+    A.wp_mode = gtk_combo_box_text_new();
+    for (const NedeWallMode *m = NEDE_WALL_MODES; m->id; m++)
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(A.wp_mode), m->id, _(m->label));
+    g_signal_connect(A.wp_mode, "changed", G_CALLBACK(on_wp_changed), NULL);
+
+    A.wp_color = gtk_color_button_new();
+    gtk_color_button_set_title(GTK_COLOR_BUTTON(A.wp_color), _("Background color"));
+    g_signal_connect(A.wp_color, "color-set", G_CALLBACK(on_wp_changed), NULL);
+
+    GtkWidget *grid = new_grid();
+    add_row(grid, 0, _("Image"), crow);
+    add_row(grid, 1, _("Fit"), A.wp_mode);
+    add_row(grid, 2, _("Background color"), A.wp_color);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
+    gtk_box_pack_start(GTK_BOX(box), section_label(_("Wallpaper")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), frame, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box),
+        note_label(_("The color shows around the image and when \"Solid color\" is chosen.")),
+        FALSE, FALSE, 0);
+    return tab_wrap(box);
+}
+
+/* ---- Panel ---- */
+
+static GtkWidget *tab_panel(void) {
+    GtkWidget *g1 = new_grid(), *g2 = new_grid(), *g3 = new_grid();
+
+    A.pn_pos = gtk_combo_box_text_new();
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(A.pn_pos), "bottom", _("Bottom"));
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(A.pn_pos), "top", _("Top"));
+    add_row(g1, 0, _("Panel position"), A.pn_pos);
+    A.pn_height = gtk_spin_button_new_with_range(24, 64, 2);
+    add_row(g1, 1, _("Panel height (px)"), A.pn_height);
+
+    A.pn_24h = gtk_switch_new();
+    add_row(g2, 0, _("24-hour clock"), A.pn_24h);
+    A.pn_sec = gtk_switch_new();
+    add_row(g2, 1, _("Show seconds"), A.pn_sec);
+    A.pn_date = gtk_switch_new();
+    add_row(g2, 2, _("Show date"), A.pn_date);
+
+    A.pn_vol = gtk_switch_new();
+    add_row(g3, 0, _("Volume"), A.pn_vol);
+    A.pn_bat = gtk_switch_new();
+    add_row(g3, 1, _("Battery"), A.pn_bat);
+    A.pn_net = gtk_switch_new();
+    add_row(g3, 2, _("Network"), A.pn_net);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
+    gtk_box_pack_start(GTK_BOX(box), section_label(_("Position and size")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), g1, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), section_label(_("Clock")), FALSE, FALSE, 6);
+    gtk_box_pack_start(GTK_BOX(box), g2, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), section_label(_("Indicators")), FALSE, FALSE, 6);
+    gtk_box_pack_start(GTK_BOX(box), g3, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box),
+        note_label(_("The panel restarts when you press Apply.")), FALSE, FALSE, 0);
+    return tab_wrap(box);
+}
+
+/* ---- Desktop ---- */
+
+static GtkWidget *tab_desktop(void) {
+    GtkWidget *g1 = new_grid(), *g2 = new_grid();
+
+    A.dk_icons = gtk_switch_new();
+    add_row(g1, 0, _("Show icons from the Desktop folder"), A.dk_icons);
+    A.dk_trash = gtk_switch_new();
+    add_row(g1, 1, _("Show the Bin"), A.dk_trash);
+    A.dk_labels = gtk_switch_new();
+    add_row(g1, 2, _("Show icon names"), A.dk_labels);
+
+    A.dk_size = gtk_spin_button_new_with_range(32, 128, 8);
+    add_row(g2, 0, _("Icon size (px)"), A.dk_size);
+    A.dk_cols = gtk_spin_button_new_with_range(1, 8, 1);
+    add_row(g2, 1, _("Icons per row"), A.dk_cols);
+    A.dk_color = gtk_color_button_new();
+    gtk_color_button_set_title(GTK_COLOR_BUTTON(A.dk_color), _("Icon name color"));
+    add_row(g2, 2, _("Icon name color"), A.dk_color);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
+    gtk_box_pack_start(GTK_BOX(box), section_label(_("Desktop icons")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), g1, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), section_label(_("Size and layout")), FALSE, FALSE, 6);
+    gtk_box_pack_start(GTK_BOX(box), g2, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box),
+        note_label(_("The desktop restarts when you press Apply.")), FALSE, FALSE, 0);
+    return tab_wrap(box);
+}
+
+/* ---- Terminal ---- */
+
+static void on_term_open(GtkButton *b, gpointer d) {
+    (void)b; (void)d;
+    if (!apply_all_hook()) return;
+    char *argv[] = { (char *)"nedeterminal", NULL };
+    GError *e = NULL;
+    if (!g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, &e)) {
+        set_status(_("Could not start nedeterminal."));
+        g_clear_error(&e);
+    }
+}
+
+static GtkWidget *tab_terminal(void) {
+    GtkWidget *g1 = new_grid(), *g2 = new_grid();
+
+    A.tm_font = gtk_font_button_new();
+    gtk_font_chooser_set_filter_func(GTK_FONT_CHOOSER(A.tm_font), mono_filter, NULL, NULL);
+    gtk_font_button_set_title(GTK_FONT_BUTTON(A.tm_font), _("Terminal font"));
+    add_row(g1, 0, _("Font"), A.tm_font);
+
+    A.tm_scheme = gtk_combo_box_text_new();
+    for (const NedeTermScheme *sc = NEDE_TERM_SCHEMES; sc->id; sc++)
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(A.tm_scheme), sc->id, _(sc->label));
+    add_row(g1, 1, _("Color scheme"), A.tm_scheme);
+
+    A.tm_opacity = gtk_spin_button_new_with_range(30, 100, 5);
+    add_row(g1, 2, _("Background opacity (%)"), A.tm_opacity);
+
+    A.tm_cursor = gtk_combo_box_text_new();
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(A.tm_cursor), "block", _("Block"));
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(A.tm_cursor), "ibeam", _("Bar"));
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(A.tm_cursor), "underline", _("Underline"));
+    add_row(g1, 3, _("Cursor shape"), A.tm_cursor);
+
+    A.tm_blink = gtk_switch_new();
+    add_row(g1, 4, _("Blinking cursor"), A.tm_blink);
+
+    A.tm_scroll = gtk_spin_button_new_with_range(0, 100000, 1000);
+    add_row(g2, 0, _("Scrollback (lines)"), A.tm_scroll);
+
+    A.tm_shell = gtk_entry_new();
+    gtk_entry_set_placeholder_text(GTK_ENTRY(A.tm_shell), "$SHELL");
+    gtk_entry_set_width_chars(GTK_ENTRY(A.tm_shell), 18);
+    add_row(g2, 1, _("Shell"), A.tm_shell);
+
+    A.tm_confirm = gtk_switch_new();
+    add_row(g2, 2, _("Ask before closing a window with several tabs"), A.tm_confirm);
+
+    GtkWidget *open = gtk_button_new_with_label(_("Open terminal"));
+    gtk_widget_set_halign(open, GTK_ALIGN_START);
+    g_signal_connect(open, "clicked", G_CALLBACK(on_term_open), NULL);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
+    gtk_box_pack_start(GTK_BOX(box), section_label(_("Look")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), g1, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), section_label(_("Behavior")), FALSE, FALSE, 6);
+    gtk_box_pack_start(GTK_BOX(box), g2, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), open, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box),
+        note_label(_("Open terminals follow these settings right after you press Apply. "
+                     "The shell is used for new tabs.")), FALSE, FALSE, 0);
+    return tab_wrap(box);
+}
+
+static GtkWidget *page_appearance(void) {
+    GtkWidget *page = tabbed_page(_("Appearance and personalization"), &A.app_stack);
+    gtk_stack_add_titled(GTK_STACK(A.app_stack), tab_windows(),   "windows",   _("Windows"));
+    gtk_stack_add_titled(GTK_STACK(A.app_stack), tab_wallpaper(), "wallpaper", _("Wallpaper"));
+    gtk_stack_add_titled(GTK_STACK(A.app_stack), tab_panel(),     "panel",     _("Panel"));
+    gtk_stack_add_titled(GTK_STACK(A.app_stack), tab_desktop(),   "desktop",   _("Desktop"));
+    gtk_stack_add_titled(GTK_STACK(A.app_stack), tab_terminal(),  "terminal",  _("Terminal"));
+    return page;
 }
 
 static GtkWidget *page_keyboard(void) {
@@ -414,22 +715,252 @@ static GtkWidget *page_language(void) {
     return make_page(_("Language"), box);
 }
 
+/* ---------------------------------------------------------------- */
+/*  About: system name + logo                                        */
+/* ---------------------------------------------------------------- */
+
+/* Value of KEY from /etc/os-release (or /usr/lib/os-release), unquoted. */
+static char *os_release_get(const char *key) {
+    static const char *files[] = { "/etc/os-release", "/usr/lib/os-release", NULL };
+    gsize kl = strlen(key);
+    for (int f = 0; files[f]; f++) {
+        char *c = NULL;
+        if (!g_file_get_contents(files[f], &c, NULL, NULL)) continue;
+        char **lines = g_strsplit(c, "\n", -1);
+        char *val = NULL;
+        for (int i = 0; lines[i] && !val; i++) {
+            if (strncmp(lines[i], key, kl) != 0 || lines[i][kl] != '=') continue;
+            char *v = g_strstrip(g_strdup(lines[i] + kl + 1));
+            gsize n = strlen(v);
+            if (n >= 2 && (v[0] == '"' || v[0] == '\'') && v[n - 1] == v[0]) {
+                v[n - 1] = '\0';
+                char *u = g_strcompress(v + 1);       /* \" \$ \\ \` */
+                g_free(v);
+                v = u;
+            }
+            val = v;
+        }
+        g_strfreev(lines);
+        g_free(c);
+        if (val) return val;
+    }
+    return NULL;
+}
+
+static char *system_name(void) {
+    char *n = os_release_get("PRETTY_NAME");
+    if (n && *n) return n;
+    g_free(n);
+    n = os_release_get("NAME");
+    char *v = os_release_get("VERSION");
+    if (n && *n) {
+        char *r = (v && *v) ? g_strdup_printf("%s %s", n, v) : g_strdup(n);
+        g_free(n); g_free(v);
+        return r;
+    }
+    g_free(n); g_free(v);
+    struct utsname u;
+    return uname(&u) == 0 ? g_strdup(u.sysname) : g_strdup("Linux");
+}
+
+/* How well a /usr/share/pixmaps file looks like the logo of this OS.
+ * Returns < 0 if it is not a logo candidate at all. */
+static int logo_score(const char *file, const char *id, char **like, const char *logo_key) {
+    char *lower = g_ascii_strdown(file, -1);
+    const char *exts[] = { ".svg", ".svgz", ".png", ".xpm", ".jpg", ".jpeg", NULL };
+    const char *ext = NULL;
+    for (int i = 0; exts[i]; i++)
+        if (g_str_has_suffix(lower, exts[i])) { ext = exts[i]; break; }
+    int score = -1;
+
+    if (ext && !strstr(lower, "symbolic")) {
+        char *stem = g_strndup(lower, strlen(lower) - strlen(ext));
+        gboolean by_id   = id && *id && g_str_has_prefix(stem, id);
+        gboolean by_key  = logo_key && *logo_key && g_strcmp0(stem, logo_key) == 0;
+        gboolean by_like = FALSE;
+        for (int i = 0; like && like[i]; i++)
+            if (*like[i] && g_str_has_prefix(stem, like[i])) by_like = TRUE;
+        gboolean generic = strstr(stem, "logo") || strstr(stem, "distributor");
+
+        if (by_key || generic || (by_id && strcmp(stem, id) == 0)) {
+            score = 1;
+            if (by_key)  score += 60;
+            if (by_id)   score += 100;
+            else if (by_like) score += 40;
+            if (!strcmp(ext, ".svg") || !strcmp(ext, ".svgz")) score += 10;
+            else if (!strcmp(ext, ".png")) score += 5;
+            /* variants meant for dark/light backgrounds, wordmarks, tiny sizes */
+            const char *bad[] = { "text", "dark", "white", "mono", "banner", "splash", "small", "watermark", NULL };
+            for (int i = 0; bad[i]; i++) if (strstr(stem, bad[i])) score -= 30;
+        }
+        g_free(stem);
+    }
+    g_free(lower);
+    return score;
+}
+
+/* Path of the OS logo in /usr/share/pixmaps, or NULL. */
+static char *find_pixmaps_logo(void) {
+    const char *dirpath = "/usr/share/pixmaps";
+    GDir *dir = g_dir_open(dirpath, 0, NULL);
+    if (!dir) return NULL;
+
+    char *id = os_release_get("ID");
+    char *like_s = os_release_get("ID_LIKE");
+    char *logo_key = os_release_get("LOGO");
+    if (id) { char *l = g_ascii_strdown(id, -1); g_free(id); id = l; }
+    char **like = g_strsplit(like_s ? like_s : "", " ", -1);
+    for (int i = 0; like[i]; i++) { char *l = g_ascii_strdown(like[i], -1); g_free(like[i]); like[i] = l; }
+    if (logo_key) { char *l = g_ascii_strdown(logo_key, -1); g_free(logo_key); logo_key = l; }
+
+    char *best = NULL;
+    int best_score = 0;
+    const char *name;
+    while ((name = g_dir_read_name(dir))) {
+        int sc = logo_score(name, id, like, logo_key);
+        if (sc < 0) continue;
+        char *path = g_build_filename(dirpath, name, NULL);
+        if (!g_file_test(path, G_FILE_TEST_IS_REGULAR)) { g_free(path); continue; }
+        int w = 0;
+        if (gdk_pixbuf_get_file_info(path, &w, NULL) == NULL) { g_free(path); continue; }  /* not an image we can load */
+        sc += CLAMP(w / 64, 0, 8);                                   /* prefer bigger bitmaps */
+        if (sc > best_score || (sc == best_score && best && strcmp(path, best) < 0)) {
+            g_free(best);
+            best = path;
+            best_score = sc;
+        } else {
+            g_free(path);
+        }
+    }
+    g_dir_close(dir);
+    g_free(id); g_free(like_s); g_free(logo_key);
+    g_strfreev(like);
+    return best;
+}
+
+static void about_set_logo(GtkWidget *image) {
+    const int SZ = 128;
+    int scale = gtk_widget_get_scale_factor(image);
+    GdkPixbuf *pb = NULL;
+
+    char *path = find_pixmaps_logo();                    /* 1. /usr/share/pixmaps */
+    if (path) {
+        pb = gdk_pixbuf_new_from_file_at_scale(path, SZ * scale, SZ * scale, TRUE, NULL);
+        g_free(path);
+    }
+    if (!pb) {                                           /* 2. icon theme: LOGO= from os-release, then generic */
+        GtkIconTheme *th = gtk_icon_theme_get_default();
+        char *key = os_release_get("LOGO");
+        const char *names[] = { key, "distributor-logo", "start-here", NULL };
+        for (int i = 0; names[i] && !pb; i++) {
+            if (!names[i] || !*names[i] || !gtk_icon_theme_has_icon(th, names[i])) continue;
+            pb = gtk_icon_theme_load_icon_for_scale(th, names[i], SZ, scale, GTK_ICON_LOOKUP_FORCE_SIZE, NULL);
+        }
+        g_free(key);
+    }
+    if (pb) {
+        cairo_surface_t *surf = gdk_cairo_surface_create_from_pixbuf(pb, scale, NULL);
+        gtk_image_set_from_surface(GTK_IMAGE(image), surf);
+        cairo_surface_destroy(surf);
+        g_object_unref(pb);
+    } else {
+        gtk_widget_set_no_show_all(image, TRUE);
+        gtk_widget_hide(image);
+    }
+}
+
 static GtkWidget *page_about(void) {
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 8);
-    char *t = g_strdup_printf("NeDE %s", NEDE_VERSION);
-    gtk_box_pack_start(GTK_BOX(box), section_label(t), FALSE, FALSE, 0);
-    g_free(t);
-    gtk_box_pack_start(GTK_BOX(box), note_label(_("Efficient Desktop Environment")), FALSE, FALSE, 0);
+    gtk_container_set_border_width(GTK_CONTAINER(box), 22);
 
+    GtkWidget *h = gtk_label_new(NULL);
+    char *m = g_markup_printf_escaped("<span size='x-large' weight='bold'>%s</span>", _("About"));
+    gtk_label_set_markup(GTK_LABEL(h), m);
+    g_free(m);
+    gtk_widget_set_halign(h, GTK_ALIGN_START);
+    gtk_box_pack_start(GTK_BOX(box), h, FALSE, FALSE, 0);
+
+    /* logo + system name */
+    GtkWidget *logo = gtk_image_new();
+    gtk_widget_set_halign(logo, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(box), logo, FALSE, FALSE, 12);
+    about_set_logo(logo);
+
+    char *sys = system_name();
+    GtkWidget *name = gtk_label_new(NULL);
+    char *nm = g_markup_printf_escaped("<span size='xx-large' weight='bold'>%s</span>", sys);
+    gtk_label_set_markup(GTK_LABEL(name), nm);
+    gtk_label_set_selectable(GTK_LABEL(name), TRUE);
+    gtk_label_set_line_wrap(GTK_LABEL(name), TRUE);
+    gtk_label_set_justify(GTK_LABEL(name), GTK_JUSTIFY_CENTER);
+    gtk_widget_set_halign(name, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(box), name, FALSE, FALSE, 0);
+    g_free(nm);
+    g_free(sys);
+
+    /* details */
+    struct utsname u;
+    gboolean have_u = uname(&u) == 0;
+    GtkWidget *grid = new_grid();
+    gtk_widget_set_halign(grid, GTK_ALIGN_CENTER);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 24);
+    int r = 0;
+    struct { const char *k; char *v; } rows[] = {
+        { _("NeDE version"), g_strdup(NEDE_VERSION) },
+        { _("Kernel"),       have_u ? g_strdup_printf("%s %s", u.sysname, u.release) : g_strdup("-") },
+        { _("Architecture"), have_u ? g_strdup(u.machine) : g_strdup("-") },
+        { _("Device name"),  g_strdup(g_get_host_name()) },
+    };
+    for (int i = 0; i < N_ELEMS(rows); i++) {
+        GtkWidget *k = gtk_label_new(rows[i].k);
+        gtk_style_context_add_class(gtk_widget_get_style_context(k), "dim-label");
+        gtk_widget_set_halign(k, GTK_ALIGN_END);
+        GtkWidget *v = gtk_label_new(rows[i].v);
+        gtk_label_set_selectable(GTK_LABEL(v), TRUE);
+        gtk_widget_set_halign(v, GTK_ALIGN_START);
+        gtk_grid_attach(GTK_GRID(grid), k, 0, r, 1, 1);
+        gtk_grid_attach(GTK_GRID(grid), v, 1, r, 1, 1);
+        r++;
+        g_free(rows[i].v);
+    }
+    gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 10);
+
+    /* config paths (kept from earlier versions) */
     char *cdir = compositor_dir();
     char *cfg = nede_config_file();
     char *info = g_strdup_printf(_("Compositor config: %s\nNeDE config: %s"), cdir, cfg);
-    GtkWidget *l = gtk_label_new(info);
-    gtk_label_set_selectable(GTK_LABEL(l), TRUE);
-    gtk_label_set_xalign(GTK_LABEL(l), 0.0f);
-    gtk_box_pack_start(GTK_BOX(box), l, FALSE, FALSE, 10);
+    GtkWidget *paths = note_label(info);
+    gtk_label_set_selectable(GTK_LABEL(paths), TRUE);
+    gtk_label_set_justify(GTK_LABEL(paths), GTK_JUSTIFY_CENTER);
+    gtk_widget_set_halign(paths, GTK_ALIGN_CENTER);
+    gtk_box_pack_start(GTK_BOX(box), paths, FALSE, FALSE, 0);
     g_free(info); g_free(cdir); g_free(cfg);
-    return make_page(_("About"), box);
+
+    /* big wordmark at the bottom */
+    GtkWidget *mark = gtk_label_new(NULL);
+    gtk_label_set_markup(GTK_LABEL(mark), "<span size='40960' weight='bold'>NeDE ■●▲★</span>");
+    gtk_widget_set_halign(mark, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(mark, GTK_ALIGN_END);
+    gtk_widget_set_vexpand(mark, TRUE);
+    gtk_widget_set_margin_bottom(mark, 10);
+    gtk_box_pack_end(GTK_BOX(box), mark, TRUE, TRUE, 0);
+
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_container_add(GTK_CONTAINER(sw), box);
+    return sw;
+}
+
+/* ---------------------------------------------------------------- */
+/*  Security (placeholder)                                           */
+/* ---------------------------------------------------------------- */
+
+static GtkWidget *page_security(void) {
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 10);
+    gtk_box_pack_start(GTK_BOX(box),
+        note_label(_("Login settings for ReltenDM will appear here in a future version.")),
+        FALSE, FALSE, 0);
+    return make_page(_("Login (ReltenDM)"), box);
 }
 
 /* ---------------------------------------------------------------- */
@@ -447,7 +978,10 @@ static int run_cmd(const char *const *argv, char **out) {
     GError *e = NULL;
     GSpawnFlags fl = G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL;
     if (!out) fl |= G_SPAWN_STDOUT_TO_DEV_NULL;
-    if (!g_spawn_sync(NULL, (char **)argv, NULL, fl, NULL, NULL, out, NULL, &status, &e)) {
+    char **env = g_environ_setenv(g_get_environ(), "LC_ALL", "C", TRUE);   /* parseable output */
+    gboolean ok = g_spawn_sync(NULL, (char **)argv, env, fl, NULL, NULL, out, NULL, &status, &e);
+    g_strfreev(env);
+    if (!ok) {
         g_clear_error(&e);
         return -1;                                  /* could not start (not installed?) */
     }
@@ -633,15 +1167,15 @@ static void install_thread(GTask *task, gpointer src, gpointer data, GCancellabl
     g_free(ua); g_free(unpack); g_free(file); g_free(base);
 }
 
-/* Runs <dir>/install.sh in a terminal emulator so the user sees what it
- * does and can enter the sudo password. */
-static gboolean launch_in_terminal(const char *dir) {
+/* Runs a fixed shell snippet in a terminal emulator so the user sees what
+ * it does and can enter the sudo password. Inside the snippet $1 is `arg`
+ * and $2 is the "press Enter" prompt. Our own nedeterminal comes first. */
+static gboolean run_in_terminal(const char *script, const char *arg) {
     static const struct { const char *bin; const char *flag; } TERMS[] = {
-        { "foot", NULL }, { "kitty", NULL }, { "alacritty", "-e" }, { "xfce4-terminal", "-x" },
-        { "gnome-terminal", "--" }, { "konsole", "-e" }, { "nedeterminal", "-e" },
+        { "nedeterminal", "-e" }, { "foot", NULL }, { "kitty", NULL }, { "alacritty", "-e" },
+        { "xfce4-terminal", "-x" }, { "gnome-terminal", "--" }, { "konsole", "-e" },
         { "xterm", "-e" }, { "x-terminal-emulator", "-e" },
     };
-    const char *script = "cd \"$1\" || exit 1; bash ./install.sh; st=$?; echo; read -r -p \"$2\" _; exit $st";
     for (int i = 0; i < N_ELEMS(TERMS); i++) {
         if (!have_program(TERMS[i].bin)) continue;
         GPtrArray *a = g_ptr_array_new();
@@ -651,7 +1185,7 @@ static gboolean launch_in_terminal(const char *dir) {
         g_ptr_array_add(a, (gpointer)"-c");
         g_ptr_array_add(a, (gpointer)script);
         g_ptr_array_add(a, (gpointer)"nede-update");
-        g_ptr_array_add(a, (gpointer)dir);
+        g_ptr_array_add(a, (gpointer)arg);
         g_ptr_array_add(a, (gpointer)_("Press Enter to close this window"));
         g_ptr_array_add(a, NULL);
         gboolean ok = g_spawn_async(NULL, (char **)a->pdata, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, NULL);
@@ -659,6 +1193,11 @@ static gboolean launch_in_terminal(const char *dir) {
         if (ok) return TRUE;
     }
     return FALSE;
+}
+
+/* Runs <dir>/install.sh of a downloaded release. */
+static gboolean launch_in_terminal(const char *dir) {
+    return run_in_terminal("cd \"$1\" || exit 1; bash ./install.sh; st=$?; echo; read -r -p \"$2\" _; exit $st", dir);
 }
 
 static void install_done(GObject *src, GAsyncResult *res, gpointer user) {
@@ -732,7 +1271,7 @@ static void on_upd_auto(GObject *sw, GParamSpec *p, gpointer d) {
     g_key_file_free(kf);
 }
 
-static GtkWidget *page_updates(void) {
+static GtkWidget *tab_updates_nede(void) {
     GtkWidget *grid = new_grid();
     GtkWidget *ver = gtk_label_new(NEDE_VERSION);
     gtk_label_set_selectable(GTK_LABEL(ver), TRUE);
@@ -781,7 +1320,258 @@ static GtkWidget *page_updates(void) {
     gtk_box_pack_start(GTK_BOX(box), section_label(_("Release notes")), FALSE, FALSE, 4);
     gtk_box_pack_start(GTK_BOX(box), sw, TRUE, TRUE, 0);
     gtk_box_pack_start(GTK_BOX(box), A.upd_install, FALSE, FALSE, 0);
-    return make_page(_("Updates"), box);
+    return tab_wrap(box);
+}
+
+/* ---- operating system packages ---- */
+
+typedef struct { const char *bin, *name, *install; } PmDef;
+
+/* `install` is a fixed command line, run in a terminal where sudo asks for the password */
+static const PmDef PMS[] = {
+    { "apt-get", "APT",    "sudo apt update && sudo apt upgrade" },
+    { "dnf",     "DNF",    "sudo dnf upgrade" },
+    { "pacman",  "pacman", "sudo pacman -Syu" },
+    { "zypper",  "zypper", "sudo zypper refresh && sudo zypper update" },
+    { "apk",     "apk",    "sudo apk update && sudo apk upgrade" },
+};
+
+static const PmDef *find_pm(void) {
+    for (int i = 0; i < N_ELEMS(PMS); i++)
+        if (have_program(PMS[i].bin)) return &PMS[i];
+    return NULL;
+}
+
+typedef struct { int count; char *text; char *err; } SysResult;
+
+static void sys_result_free(gpointer p) {
+    SysResult *r = p;
+    g_free(r->text); g_free(r->err); g_free(r);
+}
+
+static void sys_add(GString *t, const char *name, const char *ver) {
+    if (t->len > 64 * 1024) return;                    /* keep the list view light */
+    g_string_append_printf(t, "%s  %s\n", name, ver && *ver ? ver : "");
+}
+
+/* Lists pending updates without root, from the package lists the system
+ * already has (they are refreshed when the update itself is run). */
+static void sys_check_thread(GTask *task, gpointer src, gpointer data, GCancellable *c) {
+    (void)src; (void)data; (void)c;
+    const PmDef *pm = find_pm();
+    SysResult *res = g_new0(SysResult, 1);
+    GString *txt = g_string_new(NULL);
+    char *out = NULL;
+    int rc = 0;
+
+    if (!pm) {
+        res->err = g_strdup(_("No supported package manager was found."));
+    } else if (!strcmp(pm->bin, "apt-get")) {
+        const char *argv[] = { "apt", "list", "--upgradable", NULL };
+        rc = run_cmd(argv, &out);
+        if (rc != 0 || !out) res->err = g_strdup(_("Could not read the list of updates."));
+        else {
+            char **ln = g_strsplit(out, "\n", -1);
+            for (int i = 0; ln[i]; i++) {
+                char *slash = strchr(ln[i], '/');
+                if (!slash) continue;                      /* "Listing..." header */
+                char **tok = g_strsplit(slash, " ", 3);
+                *slash = '\0';
+                sys_add(txt, ln[i], tok[0] && tok[1] ? tok[1] : "");
+                res->count++;
+                g_strfreev(tok);
+            }
+            g_strfreev(ln);
+        }
+    } else if (!strcmp(pm->bin, "dnf")) {
+        const char *argv[] = { "dnf", "-q", "check-update", NULL };
+        rc = run_cmd(argv, &out);
+        if (rc != 0 && rc != 100) res->err = g_strdup(_("Could not read the list of updates."));
+        else if (rc == 100 && out) {
+            char **ln = g_strsplit(out, "\n", -1);
+            for (int i = 0; ln[i]; i++) {
+                if (g_str_has_prefix(ln[i], "Obsoleting")) break;
+                char **tok = g_strsplit_set(ln[i], " \t", -1);
+                char *f[3] = { NULL, NULL, NULL };
+                int n = 0;
+                for (int j = 0; tok[j] && n < 3; j++) if (*tok[j]) f[n++] = tok[j];
+                if (n >= 3 && strchr(f[0], '.')) { sys_add(txt, f[0], f[1]); res->count++; }
+                g_strfreev(tok);
+            }
+            g_strfreev(ln);
+        }
+    } else if (!strcmp(pm->bin, "pacman")) {
+        gboolean cu = have_program("checkupdates");     /* pacman-contrib: fresh copy of the sync db */
+        const char *a1[] = { "checkupdates", NULL }, *a2[] = { "pacman", "-Qu", NULL };
+        rc = run_cmd(cu ? a1 : a2, &out);
+        gboolean has = (rc == 0);
+        if (!has && rc != (cu ? 2 : 1)) res->err = g_strdup(_("Could not read the list of updates."));
+        else if (has && out) {
+            char **ln = g_strsplit(out, "\n", -1);
+            for (int i = 0; ln[i]; i++) {                /* "name old -> new" */
+                char **tok = g_strsplit(ln[i], " ", -1);
+                guint n = g_strv_length(tok);
+                if (n >= 4) { sys_add(txt, tok[0], tok[n - 1]); res->count++; }
+                g_strfreev(tok);
+            }
+            g_strfreev(ln);
+        }
+    } else if (!strcmp(pm->bin, "zypper")) {
+        const char *argv[] = { "zypper", "-q", "--non-interactive", "list-updates", NULL };
+        rc = run_cmd(argv, &out);
+        if (rc != 0 || !out) res->err = g_strdup(_("Could not read the list of updates."));
+        else {
+            char **ln = g_strsplit(out, "\n", -1);
+            for (int i = 0; ln[i]; i++) {
+                if (!g_str_has_prefix(ln[i], "v |")) continue;
+                char **col = g_strsplit(ln[i], "|", -1);
+                if (g_strv_length(col) >= 5) {
+                    sys_add(txt, g_strstrip(col[2]), g_strstrip(col[4]));
+                    res->count++;
+                }
+                g_strfreev(col);
+            }
+            g_strfreev(ln);
+        }
+    } else {                                              /* apk */
+        const char *argv[] = { "apk", "list", "-u", NULL };
+        rc = run_cmd(argv, &out);
+        if (rc != 0 || !out) res->err = g_strdup(_("Could not read the list of updates."));
+        else {
+            char **ln = g_strsplit(out, "\n", -1);
+            for (int i = 0; ln[i]; i++) {
+                if (!strstr(ln[i], "upgradable")) continue;
+                char *sp = strchr(ln[i], ' ');
+                if (sp) *sp = '\0';
+                sys_add(txt, ln[i], "");
+                res->count++;
+            }
+            g_strfreev(ln);
+        }
+    }
+    g_free(out);
+    res->text = g_string_free(txt, FALSE);
+    g_task_return_pointer(task, res, sys_result_free);
+}
+
+static void sys_set_busy(gboolean busy) {
+    A.sys_busy = busy;
+    gtk_widget_set_sensitive(A.sys_check, !busy);
+    gtk_widget_set_sensitive(A.sys_install, !busy && find_pm() != NULL);
+    if (busy) gtk_spinner_start(GTK_SPINNER(A.sys_spin));
+    else      gtk_spinner_stop(GTK_SPINNER(A.sys_spin));
+    gtk_widget_set_visible(A.sys_spin, busy);
+}
+
+static void sys_check_done(GObject *src, GAsyncResult *res, gpointer user) {
+    (void)src; (void)user;
+    SysResult *r = g_task_propagate_pointer(G_TASK(res), NULL);
+    GtkTextBuffer *buf = gtk_text_view_get_buffer(GTK_TEXT_VIEW(A.sys_notes));
+    if (r && r->err) {
+        gtk_label_set_text(GTK_LABEL(A.sys_status), r->err);
+        gtk_text_buffer_set_text(buf, "", -1);
+    } else if (r) {
+        char *m = r->count == 0 ? g_strdup(_("The system is up to date."))
+                                : g_strdup_printf(_("%d updates are available."), r->count);
+        gtk_label_set_text(GTK_LABEL(A.sys_status), m);
+        g_free(m);
+        gtk_text_buffer_set_text(buf, r->text ? r->text : "", -1);
+    }
+    sys_result_free(r);
+    sys_set_busy(FALSE);
+}
+
+static void on_sys_check(GtkButton *b, gpointer d) {
+    (void)b; (void)d;
+    if (A.sys_busy) return;
+    sys_set_busy(TRUE);
+    gtk_label_set_text(GTK_LABEL(A.sys_status), _("Checking for updates…"));
+    GTask *t = g_task_new(NULL, NULL, sys_check_done, NULL);
+    g_task_run_in_thread(t, sys_check_thread);
+    g_object_unref(t);
+}
+
+static void on_sys_install(GtkButton *b, gpointer d) {
+    (void)b; (void)d;
+    const PmDef *pm = find_pm();
+    if (!pm) return;
+
+    GtkWidget *dlg = gtk_message_dialog_new(GTK_WINDOW(A.win), GTK_DIALOG_MODAL, GTK_MESSAGE_QUESTION,
+                                            GTK_BUTTONS_NONE, _("Update the system?"));
+    char *m = g_strdup_printf(_("The command below runs in a terminal window and asks for your "
+                                "password (sudo):\n\n%s"), pm->install);
+    gtk_message_dialog_format_secondary_text(GTK_MESSAGE_DIALOG(dlg), "%s", m);
+    g_free(m);
+    gtk_dialog_add_button(GTK_DIALOG(dlg), _("Cancel"), GTK_RESPONSE_CANCEL);
+    gtk_dialog_add_button(GTK_DIALOG(dlg), _("Update"), GTK_RESPONSE_OK);
+    gtk_dialog_set_default_response(GTK_DIALOG(dlg), GTK_RESPONSE_CANCEL);
+    gboolean go = gtk_dialog_run(GTK_DIALOG(dlg)) == GTK_RESPONSE_OK;
+    gtk_widget_destroy(dlg);
+    if (!go) return;
+
+    if (run_in_terminal("eval \"$1\"; st=$?; echo; read -r -p \"$2\" _; exit $st", pm->install)) {
+        gtk_label_set_text(GTK_LABEL(A.sys_status), _("The update is running in a terminal window."));
+    } else {
+        char *msg = g_strdup_printf(_("No terminal emulator found. Run this in a terminal:\n%s"), pm->install);
+        gtk_label_set_text(GTK_LABEL(A.sys_status), msg);
+        g_free(msg);
+    }
+}
+
+static GtkWidget *tab_updates_system(void) {
+    const PmDef *pm = find_pm();
+    GtkWidget *grid = new_grid();
+    GtkWidget *pml = gtk_label_new(pm ? pm->name : _("not found"));
+    gtk_label_set_selectable(GTK_LABEL(pml), TRUE);
+    add_row(grid, 0, _("Package manager"), pml);
+
+    A.sys_check = gtk_button_new_with_label(_("Check for updates"));
+    g_signal_connect(A.sys_check, "clicked", G_CALLBACK(on_sys_check), NULL);
+    A.sys_spin = gtk_spinner_new();
+    gtk_widget_set_no_show_all(A.sys_spin, TRUE);
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+    gtk_box_pack_start(GTK_BOX(row), A.sys_check, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(row), A.sys_spin, FALSE, FALSE, 0);
+
+    A.sys_status = gtk_label_new("");
+    gtk_label_set_line_wrap(GTK_LABEL(A.sys_status), TRUE);
+    gtk_label_set_selectable(GTK_LABEL(A.sys_status), TRUE);
+    gtk_label_set_xalign(GTK_LABEL(A.sys_status), 0.0f);
+
+    A.sys_notes = gtk_text_view_new();
+    gtk_text_view_set_editable(GTK_TEXT_VIEW(A.sys_notes), FALSE);
+    gtk_text_view_set_cursor_visible(GTK_TEXT_VIEW(A.sys_notes), FALSE);
+    gtk_text_view_set_monospace(GTK_TEXT_VIEW(A.sys_notes), TRUE);
+    gtk_text_view_set_left_margin(GTK_TEXT_VIEW(A.sys_notes), 8);
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_shadow_type(GTK_SCROLLED_WINDOW(sw), GTK_SHADOW_IN);
+    gtk_widget_set_size_request(sw, -1, 170);
+    gtk_container_add(GTK_CONTAINER(sw), A.sys_notes);
+
+    A.sys_install = gtk_button_new_with_label(_("Update system"));
+    gtk_style_context_add_class(gtk_widget_get_style_context(A.sys_install), "suggested-action");
+    gtk_widget_set_sensitive(A.sys_install, pm != NULL);
+    gtk_widget_set_halign(A.sys_install, GTK_ALIGN_START);
+    g_signal_connect(A.sys_install, "clicked", G_CALLBACK(on_sys_install), NULL);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), row, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), A.sys_status, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), section_label(_("Available updates")), FALSE, FALSE, 4);
+    gtk_box_pack_start(GTK_BOX(box), sw, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(box), A.sys_install, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box),
+        note_label(_("The list comes from the package lists your system already has. "
+                     "They are refreshed when you update.")), FALSE, FALSE, 0);
+    return tab_wrap(box);
+}
+
+static GtkWidget *page_updates(void) {
+    GtkWidget *page = tabbed_page(_("NeDE and System"), &A.upd_stack);
+    gtk_stack_add_titled(GTK_STACK(A.upd_stack), tab_updates_nede(),   "nede",   "NeDE");
+    gtk_stack_add_titled(GTK_STACK(A.upd_stack), tab_updates_system(), "system", _("System"));
+    return page;
 }
 
 #include "netpages.h"
@@ -796,6 +1586,153 @@ static void load_colors(NedeLineFile *lf, ColorOpt *opts, int n) {
         color_set(opts[i].btn, v ? v : opts[i].def);
         g_free(v);
     }
+}
+
+/* ---- panel / desktop / terminal / wallpaper: struct <-> widgets ---- */
+
+static void panel_to_ui(const NedePanelConfig *c) {
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.pn_pos), c->position);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.pn_height), c->height);
+    gtk_switch_set_active(GTK_SWITCH(A.pn_24h), c->clock_24h);
+    gtk_switch_set_active(GTK_SWITCH(A.pn_sec), c->clock_seconds);
+    gtk_switch_set_active(GTK_SWITCH(A.pn_date), c->clock_date);
+    gtk_switch_set_active(GTK_SWITCH(A.pn_vol), c->show_volume);
+    gtk_switch_set_active(GTK_SWITCH(A.pn_bat), c->show_battery);
+    gtk_switch_set_active(GTK_SWITCH(A.pn_net), c->show_network);
+}
+
+static void panel_from_ui(NedePanelConfig *c) {
+    const char *pos = gtk_combo_box_get_active_id(GTK_COMBO_BOX(A.pn_pos));
+    c->position = g_strdup(pos ? pos : "bottom");
+    c->height = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(A.pn_height));
+    c->clock_24h = gtk_switch_get_active(GTK_SWITCH(A.pn_24h));
+    c->clock_seconds = gtk_switch_get_active(GTK_SWITCH(A.pn_sec));
+    c->clock_date = gtk_switch_get_active(GTK_SWITCH(A.pn_date));
+    c->show_volume = gtk_switch_get_active(GTK_SWITCH(A.pn_vol));
+    c->show_battery = gtk_switch_get_active(GTK_SWITCH(A.pn_bat));
+    c->show_network = gtk_switch_get_active(GTK_SWITCH(A.pn_net));
+}
+
+static gboolean panel_differs(const NedePanelConfig *a, const NedePanelConfig *b) {
+    return g_strcmp0(a->position, b->position) || a->height != b->height ||
+           a->clock_24h != b->clock_24h || a->clock_seconds != b->clock_seconds ||
+           a->clock_date != b->clock_date || a->show_volume != b->show_volume ||
+           a->show_battery != b->show_battery || a->show_network != b->show_network;
+}
+
+static void desktop_to_ui(const NedeDesktopConfig *c) {
+    gtk_switch_set_active(GTK_SWITCH(A.dk_icons), c->show_icons);
+    gtk_switch_set_active(GTK_SWITCH(A.dk_trash), c->show_trash);
+    gtk_switch_set_active(GTK_SWITCH(A.dk_labels), c->show_labels);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.dk_size), c->icon_size);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.dk_cols), c->columns);
+    color_set(A.dk_color, c->label_color);
+}
+
+static void wallpaper_to_ui(const NedeDesktopConfig *c) {
+    if (c->wallpaper && *c->wallpaper && g_file_test(c->wallpaper, G_FILE_TEST_IS_REGULAR))
+        gtk_file_chooser_set_filename(GTK_FILE_CHOOSER(A.wp_chooser), c->wallpaper);
+    else
+        gtk_file_chooser_unselect_all(GTK_FILE_CHOOSER(A.wp_chooser));
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.wp_mode), c->wallpaper_mode);
+    color_set(A.wp_color, c->wallpaper_color);
+    wp_update_preview();
+}
+
+static void desktop_from_ui(NedeDesktopConfig *c) {
+    c->show_icons = gtk_switch_get_active(GTK_SWITCH(A.dk_icons));
+    c->show_trash = gtk_switch_get_active(GTK_SWITCH(A.dk_trash));
+    c->show_labels = gtk_switch_get_active(GTK_SWITCH(A.dk_labels));
+    c->icon_size = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(A.dk_size));
+    c->columns = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(A.dk_cols));
+    c->label_color = color_get(A.dk_color);
+
+    char *wp = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(A.wp_chooser));
+    c->wallpaper = wp ? wp : g_strdup("");
+    const char *mode = gtk_combo_box_get_active_id(GTK_COMBO_BOX(A.wp_mode));
+    c->wallpaper_mode = g_strdup(mode ? mode : "fill");
+    c->wallpaper_color = color_get(A.wp_color);
+}
+
+static gboolean desktop_layout_differs(const NedeDesktopConfig *a, const NedeDesktopConfig *b) {
+    return a->show_icons != b->show_icons || a->show_trash != b->show_trash ||
+           a->show_labels != b->show_labels || a->icon_size != b->icon_size ||
+           a->columns != b->columns || g_ascii_strcasecmp(a->label_color, b->label_color);
+}
+
+static gboolean wallpaper_differs(const NedeDesktopConfig *a, const NedeDesktopConfig *b) {
+    return g_strcmp0(a->wallpaper, b->wallpaper) || g_strcmp0(a->wallpaper_mode, b->wallpaper_mode) ||
+           g_ascii_strcasecmp(a->wallpaper_color, b->wallpaper_color);
+}
+
+static void terminal_to_ui(const NedeTermConfig *c) {
+    gtk_font_chooser_set_font(GTK_FONT_CHOOSER(A.tm_font), c->font);
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.tm_scheme), c->scheme);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.tm_opacity), c->opacity);
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.tm_cursor), c->cursor_shape);
+    gtk_switch_set_active(GTK_SWITCH(A.tm_blink), c->cursor_blink);
+    gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.tm_scroll), c->scrollback);
+    gtk_entry_set_text(GTK_ENTRY(A.tm_shell), c->shell);
+    gtk_switch_set_active(GTK_SWITCH(A.tm_confirm), c->confirm_close);
+}
+
+static void terminal_from_ui(NedeTermConfig *c) {
+    char *f = gtk_font_chooser_get_font(GTK_FONT_CHOOSER(A.tm_font));
+    c->font = f ? f : g_strdup("Monospace 11");
+    const char *sc = gtk_combo_box_get_active_id(GTK_COMBO_BOX(A.tm_scheme));
+    c->scheme = g_strdup(sc ? sc : "nede-dark");
+    c->opacity = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(A.tm_opacity));
+    const char *cs = gtk_combo_box_get_active_id(GTK_COMBO_BOX(A.tm_cursor));
+    c->cursor_shape = g_strdup(cs ? cs : "block");
+    c->cursor_blink = gtk_switch_get_active(GTK_SWITCH(A.tm_blink));
+    c->scrollback = gtk_spin_button_get_value_as_int(GTK_SPIN_BUTTON(A.tm_scroll));
+    c->shell = g_strstrip(g_strdup(gtk_entry_get_text(GTK_ENTRY(A.tm_shell))));
+    c->confirm_close = gtk_switch_get_active(GTK_SWITCH(A.tm_confirm));
+}
+
+static void ui_load_extra(GKeyFile *kf) {
+    NedePanelConfig pc = {0};
+    nede_panel_config_load(kf, &pc);
+    panel_to_ui(&pc);
+    nede_panel_config_clear(&pc);
+
+    NedeDesktopConfig dc = {0};
+    nede_desktop_config_load(kf, &dc);
+    desktop_to_ui(&dc);
+    wallpaper_to_ui(&dc);
+    nede_desktop_config_clear(&dc);
+
+    NedeTermConfig tc = {0};
+    nede_term_config_load(kf, &tc);
+    terminal_to_ui(&tc);
+    nede_term_config_clear(&tc);
+}
+
+/* ---- restarting what changed ---- */
+
+static gboolean proc_running(const char *name) {
+    const char *argv[] = { "pgrep", "-x", name, NULL };
+    return run_cmd(argv, NULL) == 0;
+}
+
+/* Only if it is running: Settings must not start a panel inside another desktop. */
+static void restart_program(const char *name) {
+    if (!proc_running(name)) return;
+    const char *kill_cmd[] = { "pkill", "-x", name, NULL };
+    run_cmd(kill_cmd, NULL);
+    for (int i = 0; i < 20 && proc_running(name); i++) g_usleep(50 * 1000);
+    char *argv[] = { (char *)name, NULL };
+    g_spawn_async(NULL, argv, NULL,
+                  G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL,
+                  NULL, NULL, NULL, NULL);
+}
+
+static void apply_wallpaper_now(void) {
+    if (!have_program("nede-wallpaper")) return;
+    char *argv[] = { (char *)"nede-wallpaper", NULL };
+    g_spawn_async(NULL, argv, NULL,
+                  G_SPAWN_SEARCH_PATH | G_SPAWN_STDOUT_TO_DEV_NULL | G_SPAWN_STDERR_TO_DEV_NULL,
+                  NULL, NULL, NULL, NULL);
 }
 
 static void load_all(void) {
@@ -848,6 +1785,8 @@ static void load_all(void) {
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.osd_bstep), oc.brightness_step);
     gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.osd_maxvol), oc.max_volume);
     nede_osd_config_clear(&oc);
+
+    ui_load_extra(kf);
 
     A.loading = TRUE;
     A.auto_check = nede_cfg_bool(kf, "Updates", "auto_check", FALSE);
@@ -931,8 +1870,29 @@ static gboolean apply_keyboard(void) {
     return ok;
 }
 
-static gboolean apply_nede_conf(char **new_lang) {
+typedef struct { gboolean panel, desktop, wallpaper; } Changed;
+
+static gboolean apply_nede_conf(char **new_lang, Changed *ch) {
     GKeyFile *kf = nede_config_load();
+
+    /* what is stored now vs. what the widgets say -> restart only what changed */
+    NedePanelConfig op = {0}, np = {0};
+    NedeDesktopConfig od = {0}, nd = {0};
+    NedeTermConfig nt = {0};
+    nede_panel_config_load(kf, &op);
+    nede_desktop_config_load(kf, &od);
+    panel_from_ui(&np);
+    desktop_from_ui(&nd);
+    terminal_from_ui(&nt);
+    ch->panel = panel_differs(&op, &np);
+    ch->desktop = desktop_layout_differs(&od, &nd);
+    ch->wallpaper = wallpaper_differs(&od, &nd);
+    nede_panel_config_store(kf, &np);
+    nede_desktop_config_store(kf, &nd);
+    nede_term_config_store(kf, &nt);
+    nede_panel_config_clear(&op); nede_panel_config_clear(&np);
+    nede_desktop_config_clear(&od); nede_desktop_config_clear(&nd);
+    nede_term_config_clear(&nt);
 
     NedeOsdConfig oc;
     nede_osd_config_defaults(&oc);
@@ -962,8 +1922,13 @@ static void restart_self(void) {
     char *exe = g_file_read_link("/proc/self/exe", NULL);
     const char *page = gtk_stack_get_visible_child_name(GTK_STACK(A.stack));
     char *arg = g_strdup_printf("--page=%s", page ? page : "language");
-    char *argv[] = { exe ? exe : (char *)"nedesettings", arg, NULL };
+    const char *tab = !g_strcmp0(page, "appearance") ? gtk_stack_get_visible_child_name(GTK_STACK(A.app_stack))
+                    : !g_strcmp0(page, "updates")    ? gtk_stack_get_visible_child_name(GTK_STACK(A.upd_stack))
+                    : NULL;
+    char *targ = tab ? g_strdup_printf("--tab=%s", tab) : NULL;
+    char *argv[] = { exe ? exe : (char *)"nedesettings", arg, targ, NULL };
     g_spawn_async(NULL, argv, NULL, G_SPAWN_SEARCH_PATH, NULL, NULL, NULL, NULL);
+    g_free(targ);
     g_free(arg);
     g_free(exe);
     gtk_main_quit();
@@ -971,10 +1936,17 @@ static void restart_self(void) {
 
 static gboolean apply_all(gboolean allow_restart) {
     char *lang = NULL;
-    gboolean ok = apply_nede_conf(&lang);
+    Changed ch = {0};
+    gboolean ok = apply_nede_conf(&lang, &ch);
     ok = apply_theme() && ok;
     if (!apply_keyboard()) { g_free(lang); return FALSE; }   /* status already set */
     reconfigure_compositor();
+
+    if (ok) {                                  /* the programs read nede.conf at start */
+        if (ch.wallpaper) apply_wallpaper_now();
+        if (ch.panel)     restart_program("nedepanel");
+        if (ch.desktop)   restart_program("nedesktop");
+    }
 
     if (!ok) {
         set_status(_("Could not write some configuration files."));
@@ -988,6 +1960,8 @@ static gboolean apply_all(gboolean allow_restart) {
     g_free(lang);
     return ok;
 }
+
+static gboolean apply_all_hook(void) { return apply_all(FALSE); }
 
 /* ---------------------------------------------------------------- */
 /*  callbacks                                                        */
@@ -1017,8 +1991,31 @@ static void on_reset(GtkButton *b, gpointer d) {
     (void)b; (void)d;
     const char *page = gtk_stack_get_visible_child_name(GTK_STACK(A.stack));
     if (g_strcmp0(page, "appearance") == 0) {
-        for (int i = 0; i < N_ELEMS(theme_colors); i++) color_set(theme_colors[i].btn, theme_colors[i].def);
-        gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.border_spin), 1);
+        const char *tab = gtk_stack_get_visible_child_name(GTK_STACK(A.app_stack));
+        if (!g_strcmp0(tab, "windows")) {
+            for (int i = 0; i < N_ELEMS(theme_colors); i++) color_set(theme_colors[i].btn, theme_colors[i].def);
+            gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.border_spin), 1);
+        } else if (!g_strcmp0(tab, "wallpaper")) {
+            NedeDesktopConfig dc;
+            nede_desktop_config_defaults(&dc);
+            wallpaper_to_ui(&dc);
+            nede_desktop_config_clear(&dc);
+        } else if (!g_strcmp0(tab, "panel")) {
+            NedePanelConfig pc;
+            nede_panel_config_defaults(&pc);
+            panel_to_ui(&pc);
+            nede_panel_config_clear(&pc);
+        } else if (!g_strcmp0(tab, "desktop")) {
+            NedeDesktopConfig dc;
+            nede_desktop_config_defaults(&dc);
+            desktop_to_ui(&dc);
+            nede_desktop_config_clear(&dc);
+        } else if (!g_strcmp0(tab, "terminal")) {
+            NedeTermConfig tc;
+            nede_term_config_defaults(&tc);
+            terminal_to_ui(&tc);
+            nede_term_config_clear(&tc);
+        }
     } else if (g_strcmp0(page, "keyboard") == 0) {
         gtk_entry_set_text(GTK_ENTRY(A.layout_entry), "");
         gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.toggle_combo), "none");
@@ -1048,28 +2045,114 @@ static void on_reset(GtkButton *b, gpointer d) {
 /*  main                                                             */
 /* ---------------------------------------------------------------- */
 
+/* ---- sidebar with group headings ---- */
+
+static const struct { const char *id; const char *label; } NAV[] = {
+    { NULL,         N_("Connections")                   },
+    { "wifi",       N_("Wi-Fi")                         },
+    { "bluetooth",  N_("Bluetooth")                     },
+    { "sound",      N_("Sound and audio")               },
+    { NULL,         N_("Appearance")                    },
+    { "appearance", N_("Appearance and personalization") },
+    { NULL,         N_("Security")                      },
+    { "security",   N_("Login (ReltenDM)")              },
+    { NULL,         N_("System")                        },
+    { "keyboard",   N_("Keyboard")                      },
+    { "osd",        N_("On-screen display")             },
+    { "language",   N_("Language")                      },
+    { "about",      N_("About")                         },
+    { NULL,         N_("Software update")               },
+    { "updates",    N_("NeDE and System")               },
+};
+
+static void on_nav_selected(GtkListBox *box, GtkListBoxRow *row, gpointer d) {
+    (void)box; (void)d;
+    if (!row || A.nav_sync) return;
+    const char *id = g_object_get_data(G_OBJECT(row), "page-id");
+    if (id) gtk_stack_set_visible_child_name(GTK_STACK(A.stack), id);
+}
+
+/* stack changed (--page=, restart, links) -> move the selection */
+static void nav_follow_stack(GObject *o, GParamSpec *p, gpointer d) {
+    (void)o; (void)p; (void)d;
+    const char *cur = gtk_stack_get_visible_child_name(GTK_STACK(A.stack));
+    if (!cur || !A.nav) return;
+    GList *rows = gtk_container_get_children(GTK_CONTAINER(A.nav));
+    for (GList *l = rows; l; l = l->next) {
+        const char *id = g_object_get_data(G_OBJECT(l->data), "page-id");
+        if (id && !strcmp(id, cur)) {
+            A.nav_sync = TRUE;
+            gtk_list_box_select_row(GTK_LIST_BOX(A.nav), GTK_LIST_BOX_ROW(l->data));
+            A.nav_sync = FALSE;
+            break;
+        }
+    }
+    g_list_free(rows);
+}
+
+static GtkWidget *build_nav(void) {
+    GtkWidget *list = gtk_list_box_new();
+    gtk_list_box_set_selection_mode(GTK_LIST_BOX(list), GTK_SELECTION_SINGLE);
+    A.nav = list;
+
+    for (int i = 0; i < N_ELEMS(NAV); i++) {
+        GtkWidget *row = gtk_list_box_row_new();
+        GtkWidget *l = gtk_label_new(NULL);
+        gtk_widget_set_halign(l, GTK_ALIGN_START);
+        if (!NAV[i].id) {                                  /* group heading */
+            char *m = g_markup_printf_escaped("<small><b>%s</b></small>", _(NAV[i].label));
+            gtk_label_set_markup(GTK_LABEL(l), m);
+            g_free(m);
+            gtk_style_context_add_class(gtk_widget_get_style_context(l), "dim-label");
+            gtk_widget_set_margin_start(l, 12);
+            gtk_widget_set_margin_top(l, i == 0 ? 10 : 16);
+            gtk_widget_set_margin_bottom(l, 4);
+            gtk_list_box_row_set_selectable(GTK_LIST_BOX_ROW(row), FALSE);
+            gtk_list_box_row_set_activatable(GTK_LIST_BOX_ROW(row), FALSE);
+        } else {
+            gtk_label_set_text(GTK_LABEL(l), _(NAV[i].label));
+            gtk_label_set_ellipsize(GTK_LABEL(l), PANGO_ELLIPSIZE_END);
+            gtk_widget_set_margin_start(l, 20);
+            gtk_widget_set_margin_end(l, 10);
+            gtk_widget_set_margin_top(l, 7);
+            gtk_widget_set_margin_bottom(l, 7);
+            g_object_set_data(G_OBJECT(row), "page-id", (gpointer)NAV[i].id);
+        }
+        gtk_container_add(GTK_CONTAINER(row), l);
+        gtk_container_add(GTK_CONTAINER(list), row);
+    }
+    g_signal_connect(list, "row-selected", G_CALLBACK(on_nav_selected), NULL);
+
+    GtkWidget *sw = gtk_scrolled_window_new(NULL, NULL);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(sw), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
+    gtk_widget_set_size_request(sw, 260, -1);
+    gtk_container_add(GTK_CONTAINER(sw), list);
+    return sw;
+}
+
 static void build_ui(void) {
     A.win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(A.win), _("NeDE Settings"));
     gtk_window_set_icon_name(GTK_WINDOW(A.win), "preferences-system");
-    gtk_window_set_default_size(GTK_WINDOW(A.win), 780, 540);
+    gtk_window_set_default_size(GTK_WINDOW(A.win), 900, 620);
     g_signal_connect(A.win, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
     A.stack = gtk_stack_new();
-    gtk_stack_add_titled(GTK_STACK(A.stack), page_appearance(), "appearance", _("Appearance"));
-    gtk_stack_add_titled(GTK_STACK(A.stack), page_keyboard(),   "keyboard",   _("Keyboard"));
-    gtk_stack_add_titled(GTK_STACK(A.stack), page_sound(),      "sound",      _("Sound"));
-    gtk_stack_add_titled(GTK_STACK(A.stack), page_wifi(),       "wifi",       _("Wi-Fi"));
-    gtk_stack_add_titled(GTK_STACK(A.stack), page_bluetooth(),  "bluetooth",  _("Bluetooth"));
-    gtk_stack_add_titled(GTK_STACK(A.stack), page_osd(),        "osd",        _("On-screen display"));
-    gtk_stack_add_titled(GTK_STACK(A.stack), page_language(),   "language",   _("Language"));
-    gtk_stack_add_titled(GTK_STACK(A.stack), page_updates(),    "updates",    _("Updates"));
-    gtk_stack_add_titled(GTK_STACK(A.stack), page_about(),      "about",      _("About"));
+    gtk_stack_add_named(GTK_STACK(A.stack), page_wifi(),       "wifi");
+    gtk_stack_add_named(GTK_STACK(A.stack), page_bluetooth(),  "bluetooth");
+    gtk_stack_add_named(GTK_STACK(A.stack), page_sound(),      "sound");
+    gtk_stack_add_named(GTK_STACK(A.stack), page_appearance(), "appearance");
+    gtk_stack_add_named(GTK_STACK(A.stack), page_security(),   "security");
+    gtk_stack_add_named(GTK_STACK(A.stack), page_keyboard(),   "keyboard");
+    gtk_stack_add_named(GTK_STACK(A.stack), page_osd(),        "osd");
+    gtk_stack_add_named(GTK_STACK(A.stack), page_language(),   "language");
+    gtk_stack_add_named(GTK_STACK(A.stack), page_about(),      "about");
+    gtk_stack_add_named(GTK_STACK(A.stack), page_updates(),    "updates");
 
     g_signal_connect(A.stack, "notify::visible-child-name", G_CALLBACK(on_stack_page), NULL);
+    g_signal_connect(A.stack, "notify::visible-child-name", G_CALLBACK(nav_follow_stack), NULL);
 
-    GtkWidget *sidebar = gtk_stack_sidebar_new();
-    gtk_stack_sidebar_set_stack(GTK_STACK_SIDEBAR(sidebar), GTK_STACK(A.stack));
+    GtkWidget *sidebar = build_nav();
 
     GtkWidget *hbox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0);
     gtk_box_pack_start(GTK_BOX(hbox), sidebar, FALSE, FALSE, 0);
@@ -1102,15 +2185,31 @@ int main(int argc, char **argv) {
     gtk_disable_setlocale();
     gtk_init(&argc, &argv);
 
-    const char *page = NULL;
-    for (int i = 1; i < argc; i++)
+    const char *page = NULL, *tab = NULL;
+    for (int i = 1; i < argc; i++) {
         if (g_str_has_prefix(argv[i], "--page=")) page = argv[i] + 7;
+        else if (g_str_has_prefix(argv[i], "--tab=")) tab = argv[i] + 6;
+    }
 
     build_ui();
     load_all();
     refresh_media_ui();
     gtk_widget_show_all(A.win);
-    if (page) gtk_stack_set_visible_child_name(GTK_STACK(A.stack), page);
+    if (!page) page = "wifi";
+    /* --tab=terminal alone also selects the page the tab belongs to */
+    if (tab) {
+        if (gtk_stack_get_child_by_name(GTK_STACK(A.app_stack), tab))      page = "appearance";
+        else if (gtk_stack_get_child_by_name(GTK_STACK(A.upd_stack), tab)) page = "updates";
+    }
+    if (gtk_stack_get_child_by_name(GTK_STACK(A.stack), page))
+        gtk_stack_set_visible_child_name(GTK_STACK(A.stack), page);
+    if (tab) {
+        if (gtk_stack_get_child_by_name(GTK_STACK(A.app_stack), tab))
+            gtk_stack_set_visible_child_name(GTK_STACK(A.app_stack), tab);
+        else if (gtk_stack_get_child_by_name(GTK_STACK(A.upd_stack), tab))
+            gtk_stack_set_visible_child_name(GTK_STACK(A.upd_stack), tab);
+    }
+    nav_follow_stack(NULL, NULL, NULL);
     on_stack_page(NULL, NULL, NULL);          /* Apply bar for the first page; refresh network pages */
     if (A.auto_check) start_check(TRUE);
 

@@ -1,738 +1,1396 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: NeDE 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 17:19+0000\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: ../nedesettings/settings.c:52
 msgid "Active title bar"
 msgstr "活动窗口标题栏"
 
+#: ../nedesettings/settings.c:53
 msgid "Inactive title bar"
 msgstr "非活动窗口标题栏"
 
+#: ../nedesettings/settings.c:54
 msgid "Active title text"
 msgstr "活动窗口标题文字"
 
+#: ../nedesettings/settings.c:55
 msgid "Inactive title text"
 msgstr "非活动窗口标题文字"
 
+#: ../nedesettings/settings.c:56
 msgid "Active window border"
 msgstr "活动窗口边框"
 
+#: ../nedesettings/settings.c:57
 msgid "Inactive window border"
 msgstr "非活动窗口边框"
 
+#: ../nedesettings/settings.c:61
 msgid "Background"
 msgstr "背景"
 
+#: ../nedesettings/settings.c:62
 msgid "Border"
 msgstr "边框"
 
+#: ../nedesettings/settings.c:63
 msgid "Text"
 msgstr "文字"
 
+#: ../nedesettings/settings.c:69
 msgid "No switching shortcut"
 msgstr "无切换快捷键"
 
+#: ../nedesettings/settings.c:70
 msgid "Alt + Shift"
 msgstr "Alt + Shift"
 
+#: ../nedesettings/settings.c:71
 msgid "Ctrl + Shift"
 msgstr "Ctrl + Shift"
 
+#: ../nedesettings/settings.c:72
 msgid "Super + Space"
 msgstr "Super + 空格"
 
+#: ../nedesettings/settings.c:73
 msgid "Alt + Space"
 msgstr "Alt + 空格"
 
+#: ../nedesettings/settings.c:74
 msgid "Caps Lock"
 msgstr "大写锁定"
 
+#: ../nedesettings/settings.c:77
 msgid "Small"
 msgstr "小"
 
+#: ../nedesettings/settings.c:77
 msgid "Medium"
 msgstr "中"
 
+#: ../nedesettings/settings.c:77
 msgid "Large"
 msgstr "大"
 
+#: ../nedesettings/settings.c:311
 msgid "Media keys are set up."
 msgstr "多媒体按键已设置。"
 
+#: ../nedesettings/settings.c:312
 msgid "rc.xml already binds some media keys. Edit it manually to use nedeosd."
 msgstr "rc.xml 中已绑定部分多媒体按键。若要使用 nedeosd，请手动编辑该文件。"
 
-msgid "Media keys are not set up: the volume, brightness and microphone keys will not show the OSD."
+#: ../nedesettings/settings.c:313
+msgid ""
+"Media keys are not set up: the volume, brightness and microphone keys will "
+"not show the OSD."
 msgstr "未设置多媒体按键：音量、亮度和麦克风按键不会显示 OSD。"
 
+#: ../nedesettings/settings.c:322
 msgid "Media keys configured."
 msgstr "多媒体按键已配置。"
 
+#: ../nedesettings/settings.c:324
 msgid "Could not update rc.xml."
 msgstr "无法更新 rc.xml。"
 
+#: ../nedesettings/settings.c:382
 msgid "Border width (px)"
 msgstr "边框宽度（像素）"
 
+#: ../nedesettings/settings.c:385 ../nedesettings/settings.c:610
 msgid "Windows"
 msgstr "窗口"
 
+#: ../nedesettings/settings.c:388
 msgid "Applied immediately by reloading the compositor."
 msgstr "通过重新加载合成器立即生效。"
 
-msgid "Appearance"
+#: ../nedesettings/settings.c:436
+msgid "Choose a wallpaper"
+msgstr "选择壁纸"
+
+#: ../nedesettings/settings.c:438
+msgid "Images"
+msgstr "图片"
+
+#: ../nedesettings/settings.c:444
+msgid "Use system default"
+msgstr "使用系统默认"
+
+#: ../nedesettings/settings.c:457 ../nedesettings/settings.c:463
+msgid "Background color"
+msgstr "背景颜色"
+
+#: ../nedesettings/settings.c:461
+msgid "Image"
+msgstr "图片"
+
+#: ../nedesettings/settings.c:462 ../common/nede-common.h:472
+msgid "Fit"
+msgstr "适应方式"
+
+#: ../nedesettings/settings.c:466 ../nedesettings/settings.c:611
+msgid "Wallpaper"
+msgstr "壁纸"
+
+#: ../nedesettings/settings.c:470
+msgid "The color shows around the image and when \"Solid color\" is chosen."
+msgstr "该颜色显示在图片周围，并在选择“纯色”时使用。"
+
+#: ../nedesettings/settings.c:481
+msgid "Bottom"
+msgstr "底部"
+
+#: ../nedesettings/settings.c:482
+msgid "Top"
+msgstr "顶部"
+
+#: ../nedesettings/settings.c:483
+msgid "Panel position"
+msgstr "面板位置"
+
+#: ../nedesettings/settings.c:485
+msgid "Panel height (px)"
+msgstr "面板高度（像素）"
+
+#: ../nedesettings/settings.c:488
+msgid "24-hour clock"
+msgstr "24 小时制"
+
+#: ../nedesettings/settings.c:490
+msgid "Show seconds"
+msgstr "显示秒"
+
+#: ../nedesettings/settings.c:492
+msgid "Show date"
+msgstr "显示日期"
+
+#: ../nedesettings/settings.c:495 ../nedesettings/netpages.h:757
+#: ../nedesettings/netpages.h:766 ../panel/panel.c:525
+msgid "Volume"
+msgstr "音量"
+
+#: ../nedesettings/settings.c:497 ../panel/panel.c:786
+msgid "Battery"
+msgstr "电池"
+
+#: ../nedesettings/settings.c:499
+msgid "Network"
+msgstr "网络"
+
+#: ../nedesettings/settings.c:502
+msgid "Position and size"
+msgstr "位置和大小"
+
+#: ../nedesettings/settings.c:504
+msgid "Clock"
+msgstr "时钟"
+
+#: ../nedesettings/settings.c:506
+msgid "Indicators"
+msgstr "指示器"
+
+#: ../nedesettings/settings.c:509
+msgid "The panel restarts when you press Apply."
+msgstr "点击“应用”后面板将重新启动。"
+
+#: ../nedesettings/settings.c:519
+msgid "Show icons from the Desktop folder"
+msgstr "显示“桌面”文件夹中的图标"
+
+#: ../nedesettings/settings.c:521
+msgid "Show the Bin"
+msgstr "显示回收站"
+
+#: ../nedesettings/settings.c:523
+msgid "Show icon names"
+msgstr "显示图标名称"
+
+#: ../nedesettings/settings.c:526
+msgid "Icon size (px)"
+msgstr "图标大小（像素）"
+
+#: ../nedesettings/settings.c:528
+msgid "Icons per row"
+msgstr "每行图标数"
+
+#: ../nedesettings/settings.c:530 ../nedesettings/settings.c:531
+msgid "Icon name color"
+msgstr "图标名称颜色"
+
+#: ../nedesettings/settings.c:534
+msgid "Desktop icons"
+msgstr "桌面图标"
+
+#: ../nedesettings/settings.c:536
+msgid "Size and layout"
+msgstr "大小和布局"
+
+#: ../nedesettings/settings.c:539
+msgid "The desktop restarts when you press Apply."
+msgstr "点击“应用”后桌面将重新启动。"
+
+#: ../nedesettings/settings.c:551
+msgid "Could not start nedeterminal."
+msgstr "无法启动 nedeterminal。"
+
+#: ../nedesettings/settings.c:561
+msgid "Terminal font"
+msgstr "终端字体"
+
+#: ../nedesettings/settings.c:562
+msgid "Font"
+msgstr "字体"
+
+#: ../nedesettings/settings.c:567
+msgid "Color scheme"
+msgstr "配色方案"
+
+#: ../nedesettings/settings.c:570
+msgid "Background opacity (%)"
+msgstr "背景不透明度（%）"
+
+#: ../nedesettings/settings.c:573
+msgid "Block"
+msgstr "方块"
+
+#: ../nedesettings/settings.c:574
+msgid "Bar"
+msgstr "竖线"
+
+#: ../nedesettings/settings.c:575
+msgid "Underline"
+msgstr "下划线"
+
+#: ../nedesettings/settings.c:576
+msgid "Cursor shape"
+msgstr "光标形状"
+
+#: ../nedesettings/settings.c:579
+msgid "Blinking cursor"
+msgstr "光标闪烁"
+
+#: ../nedesettings/settings.c:582
+msgid "Scrollback (lines)"
+msgstr "回滚行数"
+
+#: ../nedesettings/settings.c:587
+msgid "Shell"
+msgstr "Shell"
+
+#: ../nedesettings/settings.c:590
+msgid "Ask before closing a window with several tabs"
+msgstr "关闭含多个标签页的窗口前询问"
+
+#: ../nedesettings/settings.c:592
+msgid "Open terminal"
+msgstr "打开终端"
+
+#: ../nedesettings/settings.c:597
+msgid "Look"
 msgstr "外观"
 
+#: ../nedesettings/settings.c:599
+msgid "Behavior"
+msgstr "行为"
+
+#: ../nedesettings/settings.c:603
+msgid ""
+"Open terminals follow these settings right after you press Apply. The shell "
+"is used for new tabs."
+msgstr "点击“应用”后，已打开的终端立即采用这些设置。Shell 用于新标签页。"
+
+#: ../nedesettings/settings.c:609 ../nedesettings/settings.c:2056
+msgid "Appearance and personalization"
+msgstr "外观和个性化"
+
+#: ../nedesettings/settings.c:612
+msgid "Panel"
+msgstr "面板"
+
+#: ../nedesettings/settings.c:613
+msgid "Desktop"
+msgstr "桌面"
+
+#: ../nedesettings/settings.c:614 ../terminal/terminal.c:139
+#: ../terminal/terminal.c:218 ../terminal/terminal.c:481
+msgid "Terminal"
+msgstr "终端"
+
+#: ../nedesettings/settings.c:624
 msgid "Keyboard layouts"
 msgstr "键盘布局"
 
+#: ../nedesettings/settings.c:630
 msgid "Switch layout with"
 msgstr "切换布局方式"
 
-msgid "Layouts are XKB codes separated by commas, for example: us,ru,de. Changes take effect after you log in again."
+#: ../nedesettings/settings.c:635
+msgid ""
+"Layouts are XKB codes separated by commas, for example: us,ru,de. Changes "
+"take effect after you log in again."
 msgstr "布局为以逗号分隔的 XKB 代码，例如：us,ru,de。更改将在重新登录后生效。"
 
+#: ../nedesettings/settings.c:637 ../nedesettings/settings.c:2060
 msgid "Keyboard"
 msgstr "键盘"
 
+#: ../nedesettings/settings.c:647
 msgid "Show on-screen display"
 msgstr "显示屏幕提示（OSD）"
 
+#: ../nedesettings/settings.c:652
 msgid "Position"
 msgstr "位置"
 
+#: ../nedesettings/settings.c:659
 msgid "Size"
 msgstr "大小"
 
+#: ../nedesettings/settings.c:662
 msgid "Show percentage"
 msgstr "显示百分比"
 
+#: ../nedesettings/settings.c:665
 msgid "Display time (ms)"
 msgstr "显示时长（毫秒）"
 
+#: ../nedesettings/settings.c:668
 msgid "Volume step (%)"
 msgstr "音量步进（%）"
 
+#: ../nedesettings/settings.c:671
 msgid "Brightness step (%)"
 msgstr "亮度步进（%）"
 
+#: ../nedesettings/settings.c:674
 msgid "Maximum volume (%)"
 msgstr "最大音量（%）"
 
+#: ../nedesettings/settings.c:676
 msgid "Preview"
 msgstr "预览"
 
+#: ../nedesettings/settings.c:681
 msgid "Set up media keys"
 msgstr "设置多媒体按键"
 
+#: ../nedesettings/settings.c:690
 msgid "Volume and brightness popup"
 msgstr "音量与亮度弹窗"
 
+#: ../nedesettings/settings.c:693
 msgid "Media keys"
 msgstr "多媒体按键"
 
+#: ../nedesettings/settings.c:696
 msgid "Window switcher (Alt+Tab)"
 msgstr "窗口切换器（Alt+Tab）"
 
+#: ../nedesettings/settings.c:698 ../nedesettings/settings.c:2061
 msgid "On-screen display"
 msgstr "屏幕提示（OSD）"
 
+#: ../nedesettings/settings.c:704
 msgid "System default"
 msgstr "跟随系统"
 
+#: ../nedesettings/settings.c:707
 msgid "Interface language"
 msgstr "界面语言"
 
-msgid "Applies to all NeDE programs. Settings restarts itself when the language changes; the panel and desktop use the new language after you log in again."
+#: ../nedesettings/settings.c:712
+msgid ""
+"Applies to all NeDE programs. Settings restarts itself when the language "
+"changes; the panel and desktop use the new language after you log in again."
 msgstr "适用于所有 NeDE 程序。更改语言时，设置程序会自动重启；面板和桌面将在重新登录后使用新语言。"
 
+#: ../nedesettings/settings.c:715 ../nedesettings/settings.c:2062
 msgid "Language"
 msgstr "语言"
 
-msgid "Efficient Desktop Environment"
-msgstr "高效桌面环境"
-
-#, c-format
-msgid "Compositor config: %s\nNeDE config: %s"
-msgstr "合成器配置：%s\nNeDE 配置：%s"
-
+#: ../nedesettings/settings.c:877 ../nedesettings/settings.c:2063
 msgid "About"
 msgstr "关于"
 
+#: ../nedesettings/settings.c:909
+msgid "NeDE version"
+msgstr "NeDE 版本"
+
+#: ../nedesettings/settings.c:910
+msgid "Kernel"
+msgstr "内核"
+
+#: ../nedesettings/settings.c:911
+msgid "Architecture"
+msgstr "架构"
+
+#: ../nedesettings/settings.c:912
+msgid "Device name"
+msgstr "设备名称"
+
+#: ../nedesettings/settings.c:931
+#, c-format
+msgid ""
+"Compositor config: %s\n"
+"NeDE config: %s"
+msgstr ""
+"合成器配置：%s\n"
+"NeDE 配置：%s"
+
+#: ../nedesettings/settings.c:961
+msgid "Login settings for ReltenDM will appear here in a future version."
+msgstr "ReltenDM 的登录设置将在以后的版本中提供。"
+
+#: ../nedesettings/settings.c:963 ../nedesettings/settings.c:2058
+msgid "Login (ReltenDM)"
+msgstr "登录（ReltenDM）"
+
+#: ../nedesettings/settings.c:1012
 msgid "curl was not found. Install curl to check for updates."
 msgstr "未找到 curl。请安装 curl 以检查更新。"
 
+#: ../nedesettings/settings.c:1015
 #, c-format
 msgid "Could not reach GitHub (curl error %d)."
 msgstr "无法连接 GitHub（curl 错误 %d）。"
 
+#: ../nedesettings/settings.c:1027
 msgid "Unexpected answer from GitHub."
 msgstr "GitHub 返回了意外的响应。"
 
+#: ../nedesettings/settings.c:1047
 #, c-format
 msgid "Version %s is available."
 msgstr "有可用的新版本 %s。"
 
+#: ../nedesettings/settings.c:1049
 msgid "The download is verified with its published SHA-256 checksum."
 msgstr "下载内容将使用已发布的 SHA-256 校验和进行验证。"
 
-msgid "This release publishes no checksum; the download is protected by HTTPS only."
+#: ../nedesettings/settings.c:1050
+msgid ""
+"This release publishes no checksum; the download is protected by HTTPS only."
 msgstr "此版本未发布校验和；下载仅受 HTTPS 保护。"
 
+#: ../nedesettings/settings.c:1052
 #, c-format
 msgid "You are up to date (version %s)."
 msgstr "已是最新版本（%s）。"
 
+#: ../nedesettings/settings.c:1085 ../nedesettings/settings.c:1488
 msgid "Checking for updates…"
 msgstr "正在检查更新…"
 
+#: ../nedesettings/settings.c:1137 ../nedesettings/settings.c:1143
+#: ../nedesettings/settings.c:1210
 msgid "Download failed."
 msgstr "下载失败。"
 
+#: ../nedesettings/settings.c:1149
 msgid "Checksum mismatch: the downloaded file was removed."
 msgstr "校验和不匹配：已删除下载的文件。"
 
+#: ../nedesettings/settings.c:1156
 msgid "Could not unpack the archive."
 msgstr "无法解压归档文件。"
 
+#: ../nedesettings/settings.c:1162
 msgid "install.sh was not found in the archive."
 msgstr "在归档文件中未找到 install.sh。"
 
+#: ../nedesettings/settings.c:1189
 msgid "Press Enter to close this window"
 msgstr "按回车键关闭此窗口"
 
+#: ../nedesettings/settings.c:1215
 msgid "The installer is running in a terminal window."
 msgstr "安装程序正在终端窗口中运行。"
 
+#: ../nedesettings/settings.c:1216
 msgid "Log out and in again when it has finished."
 msgstr "完成后请注销并重新登录。"
 
+#: ../nedesettings/settings.c:1220 ../nedesettings/settings.c:1515
 #, c-format
-msgid "No terminal emulator found. Run this in a terminal:\n%s"
-msgstr "未找到终端模拟器。请在终端中运行：\n%s"
+msgid ""
+"No terminal emulator found. Run this in a terminal:\n"
+"%s"
+msgstr ""
+"未找到终端模拟器。请在终端中运行：\n"
+"%s"
 
+#: ../nedesettings/settings.c:1237
 #, c-format
 msgid "Install NeDE %s?"
 msgstr "安装 NeDE %s？"
 
-msgid "The release is downloaded, then its installer runs in a terminal window and asks for your password (sudo)."
+#: ../nedesettings/settings.c:1239
+msgid ""
+"The release is downloaded, then its installer runs in a terminal window and "
+"asks for your password (sudo)."
 msgstr "将下载该版本，然后在终端窗口中运行其安装程序，并要求输入密码（sudo）。"
 
+#: ../nedesettings/settings.c:1241 ../nedesettings/settings.c:1505
+#: ../nedesettings/netpages.h:239 ../panel/panel.c:1192
+#: ../terminal/terminal.c:429 ../nedeuac/nedeuac.c:249
 msgid "Cancel"
 msgstr "取消"
 
+#: ../nedesettings/settings.c:1242
 msgid "Install"
 msgstr "安装"
 
+#: ../nedesettings/settings.c:1256
 #, c-format
 msgid "Downloading %s…"
 msgstr "正在下载 %s…"
 
+#: ../nedesettings/settings.c:1278
 msgid "Installed version"
 msgstr "已安装版本"
 
+#: ../nedesettings/settings.c:1282
 msgid "Check for updates when Settings starts"
 msgstr "启动设置时检查更新"
 
+#: ../nedesettings/settings.c:1284 ../nedesettings/settings.c:1528
 msgid "Check for updates"
 msgstr "检查更新"
 
+#: ../nedesettings/settings.c:1309
 msgid "Download and install"
 msgstr "下载并安装"
 
+#: ../nedesettings/settings.c:1320
 msgid "Release notes"
 msgstr "发行说明"
 
-msgid "Updates"
+#: ../nedesettings/settings.c:1368
+msgid "No supported package manager was found."
+msgstr "未找到受支持的包管理器。"
+
+#: ../nedesettings/settings.c:1372 ../nedesettings/settings.c:1389
+#: ../nedesettings/settings.c:1408 ../nedesettings/settings.c:1422
+#: ../nedesettings/settings.c:1439
+msgid "Could not read the list of updates."
+msgstr "无法读取更新列表。"
+
+#: ../nedesettings/settings.c:1474
+msgid "The system is up to date."
+msgstr "系统已是最新。"
+
+#: ../nedesettings/settings.c:1475
+#, c-format
+msgid "%d updates are available."
+msgstr "有 %d 个可用更新。"
+
+#: ../nedesettings/settings.c:1500
+msgid "Update the system?"
+msgstr "更新系统？"
+
+#: ../nedesettings/settings.c:1501
+#, c-format
+msgid ""
+"The command below runs in a terminal window and asks for your password (sudo):\n"
+"\n"
+"%s"
+msgstr ""
+"以下命令将在终端窗口中运行，并要求输入密码（sudo）：\n"
+"\n"
+"%s"
+
+#: ../nedesettings/settings.c:1506
+msgid "Update"
 msgstr "更新"
 
+#: ../nedesettings/settings.c:1513
+msgid "The update is running in a terminal window."
+msgstr "更新正在终端窗口中运行。"
+
+#: ../nedesettings/settings.c:1524
+msgid "not found"
+msgstr "未找到"
+
+#: ../nedesettings/settings.c:1526
+msgid "Package manager"
+msgstr "包管理器"
+
+#: ../nedesettings/settings.c:1551
+msgid "Update system"
+msgstr "更新系统"
+
+#: ../nedesettings/settings.c:1561
+msgid "Available updates"
+msgstr "可用更新"
+
+#: ../nedesettings/settings.c:1565
+msgid ""
+"The list comes from the package lists your system already has. They are "
+"refreshed when you update."
+msgstr "该列表来自系统已有的软件包列表，更新时会刷新。"
+
+#: ../nedesettings/settings.c:1571 ../nedesettings/settings.c:2065
+msgid "NeDE and System"
+msgstr "NeDE 与系统"
+
+#: ../nedesettings/settings.c:1573 ../nedesettings/settings.c:2059
+#: ../launcher/nedelauncher:525
+msgid "System"
+msgstr "系统"
+
+#: ../nedesettings/settings.c:1768
 msgid "Custom (unchanged)"
 msgstr "自定义（保持不变）"
 
+#: ../nedesettings/settings.c:1849
 msgid "Invalid layout list. Use letters, commas and brackets only."
 msgstr "布局列表无效。只能使用字母、数字、逗号和括号。"
 
+#: ../nedesettings/settings.c:1952
 msgid "Could not write some configuration files."
 msgstr "部分配置文件无法写入。"
 
+#: ../nedesettings/settings.c:1958
 msgid "Settings applied."
 msgstr "设置已应用。"
 
+#: ../nedesettings/settings.c:1985
 msgid "Could not start nedeosd."
 msgstr "无法启动 nedeosd。"
 
+#: ../nedesettings/settings.c:2041
 msgid "Defaults restored. Press Apply to save."
 msgstr "已恢复默认值。点击“应用”以保存。"
 
-msgid "NeDE Settings"
-msgstr "NeDE 设置"
+#: ../nedesettings/settings.c:2051
+msgid "Connections"
+msgstr "连接"
 
-msgid "Sound"
-msgstr "声音"
-
+#: ../nedesettings/settings.c:2052 ../nedesettings/netpages.h:329
+#: ../nedesettings/netpages.h:347
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+#: ../nedesettings/settings.c:2053 ../nedesettings/netpages.h:506
+#: ../nedesettings/netpages.h:524
 msgid "Bluetooth"
 msgstr "蓝牙"
 
+#: ../nedesettings/settings.c:2054 ../nedesettings/netpages.h:798
+msgid "Sound and audio"
+msgstr "声音和音频"
+
+#: ../nedesettings/settings.c:2055
+msgid "Appearance"
+msgstr "外观"
+
+#: ../nedesettings/settings.c:2057
+msgid "Security"
+msgstr "安全"
+
+#: ../nedesettings/settings.c:2064
+msgid "Software update"
+msgstr "软件更新"
+
+#: ../nedesettings/settings.c:2135
+msgid "NeDE Settings"
+msgstr "NeDE 设置"
+
+#: ../nedesettings/settings.c:2165
 msgid "Restore defaults"
 msgstr "恢复默认"
 
+#: ../nedesettings/settings.c:2166
 msgid "Apply"
 msgstr "应用"
 
+#: ../nedeosd/osd.c:239 ../nedesettings/netpages.h:609
 msgid "Audio unavailable (is pactl installed?)"
 msgstr "音频不可用（是否已安装 pactl？）"
 
+#: ../nedeosd/osd.c:262 ../panel/panel.c:272
 msgid "Muted"
 msgstr "已静音"
 
+#: ../nedeosd/osd.c:267
 msgid "Microphone unavailable"
 msgstr "麦克风不可用"
 
+#: ../nedeosd/osd.c:274
 msgid "Microphone muted"
 msgstr "麦克风已静音"
 
+#: ../nedeosd/osd.c:274
 msgid "Microphone on"
 msgstr "麦克风已开启"
 
+#: ../nedeosd/osd.c:287
 msgid "Brightness unavailable (is brightnessctl installed?)"
 msgstr "亮度不可用（是否已安装 brightnessctl？）"
 
+#: ../nedeosd/osd.c:292
 msgid "Cannot change brightness"
 msgstr "无法调节亮度"
 
+#: ../common/nede-common.h:241
 msgid "Bottom center"
 msgstr "底部居中"
 
+#: ../common/nede-common.h:242
 msgid "Top center"
 msgstr "顶部居中"
 
+#: ../common/nede-common.h:243 ../common/nede-common.h:474
 msgid "Center"
 msgstr "居中"
 
+#: ../common/nede-common.h:244
 msgid "Bottom left"
 msgstr "左下"
 
+#: ../common/nede-common.h:245
 msgid "Bottom right"
 msgstr "右下"
 
+#: ../common/nede-common.h:246
 msgid "Top left"
 msgstr "左上"
 
+#: ../common/nede-common.h:247
 msgid "Top right"
 msgstr "右上"
 
-msgid "Saver"
-msgstr "节能"
+#: ../common/nede-common.h:471
+msgid "Fill"
+msgstr "填充"
 
-msgid "Balanced"
-msgstr "平衡"
+#: ../common/nede-common.h:473
+msgid "Stretch"
+msgstr "拉伸"
 
-msgid "Performance"
-msgstr "性能"
+#: ../common/nede-common.h:475
+msgid "Tile"
+msgstr "平铺"
 
-msgid "Volume unavailable (pactl)"
-msgstr "音量不可用（pactl）"
+#: ../common/nede-common.h:476
+msgid "Solid color"
+msgstr "纯色"
 
-#, c-format
-msgid "Volume: %d%%"
-msgstr "音量：%d%%"
+#: ../nedesettings/netpages.h:88 ../panel/panel.c:991
+msgid "No networks found"
+msgstr "未找到网络"
 
-msgid "Unmute"
-msgstr "取消静音"
-
-msgid "Mute"
-msgstr "静音"
-
-msgid "No output devices"
-msgstr "没有输出设备"
-
-msgid "Volume"
-msgstr "音量"
-
-msgid "Output device"
-msgstr "输出设备"
-
-msgid "Unknown"
-msgstr "未知"
-
-msgid "Charging"
-msgstr "正在充电"
-
-msgid "Discharging"
-msgstr "正在放电"
-
-msgid "Full"
-msgstr "已充满"
-
-msgid "Not charging"
-msgstr "未在充电"
-
-msgid "AC power (no battery)"
-msgstr "交流供电（无电池）"
-
-#, c-format
-msgid "Battery: %d%% (%s)"
-msgstr "电池：%d%%（%s）"
-
-#, c-format
-msgid "Charge level: %d%%"
-msgstr "电量：%d%%"
-
-msgid "Battery low"
-msgstr "电量低"
-
-msgid "No battery detected"
-msgstr "未检测到电池"
-
-msgid "Status"
-msgstr "状态"
-
-#, c-format
-msgid "%d h %02d min"
-msgstr "%d 小时 %02d 分钟"
-
-msgid "Until full"
-msgstr "充满还需"
-
-msgid "Time left"
-msgstr "剩余时间"
-
-msgid "Power source"
-msgstr "电源"
-
-msgid "AC adapter"
-msgstr "电源适配器"
-
-msgid "Battery"
-msgstr "电池"
-
-msgid "Health"
-msgstr "健康度"
-
-msgid "Cycles"
-msgstr "循环次数"
-
-msgid "Power profile"
-msgstr "电源模式"
-
-msgid "Not connected"
-msgstr "未连接"
-
-#, c-format
-msgid "Wi-Fi: %s"
-msgstr "Wi-Fi：%s"
-
-msgid "Ethernet"
-msgstr "以太网"
-
-msgid "Connecting…"
-msgstr "正在连接…"
-
+#: ../nedesettings/netpages.h:103 ../panel/panel.c:912
 msgid "open"
 msgstr "开放"
 
-msgid "Wi-Fi is off"
-msgstr "Wi-Fi 已关闭"
+#: ../nedesettings/netpages.h:109 ../nedesettings/netpages.h:437
+msgid "Disconnect"
+msgstr "断开"
 
+#: ../nedesettings/netpages.h:109 ../nedesettings/netpages.h:239
+#: ../nedesettings/netpages.h:439 ../panel/panel.c:1191
+msgid "Connect"
+msgstr "连接"
+
+#: ../nedesettings/netpages.h:113
+msgid "Forget"
+msgstr "忘记"
+
+#: ../nedesettings/netpages.h:132
+msgid "NetworkManager (nmcli) was not found."
+msgstr "未找到 NetworkManager (nmcli)。"
+
+#: ../nedesettings/netpages.h:139 ../nedesettings/netpages.h:158
+#: ../panel/panel.c:949
 msgid "Could not list networks"
 msgstr "无法列出网络"
 
+#: ../nedesettings/netpages.h:153 ../panel/panel.c:948 ../panel/panel.c:1119
+#: ../panel/panel.c:1138
+msgid "Wi-Fi is off"
+msgstr "Wi-Fi 已关闭"
+
+#: ../nedesettings/netpages.h:166 ../panel/panel.c:988
 #, c-format
 msgid "Networks found: %u"
 msgstr "找到的网络：%u"
 
-msgid "No networks found"
-msgstr "未找到网络"
-
+#: ../nedesettings/netpages.h:180 ../nedesettings/netpages.h:487
+#: ../panel/panel.c:998
 msgid "Scanning…"
 msgstr "正在扫描…"
 
+#: ../nedesettings/netpages.h:180 ../nedesettings/netpages.h:310
+#: ../nedesettings/netpages.h:317 ../nedesettings/netpages.h:487
+#: ../nedesettings/netpages.h:494 ../panel/panel.c:998 ../panel/panel.c:1163
 msgid "Loading…"
 msgstr "正在加载…"
 
+#: ../nedesettings/netpages.h:200 ../panel/panel.c:1029
 #, c-format
 msgid "Connected to %s"
 msgstr "已连接到 %s"
 
-msgid "Wrong password? Try again for"
-msgstr "密码错误？请重试："
-
-msgid "Password for"
-msgstr "密码："
-
+#: ../nedesettings/netpages.h:200 ../nedesettings/netpages.h:379
+#: ../panel/panel.c:1038 ../panel/panel.c:1041
 msgid "Connection failed"
 msgstr "连接失败"
 
-msgid "Password required"
-msgstr "需要密码"
-
-msgid "Unsupported network name"
-msgstr "不支持的网络名称"
-
-#, c-format
-msgid "Connecting to %s…"
-msgstr "正在连接到 %s…"
-
-msgid "Disconnecting…"
-msgstr "正在断开…"
-
-msgid "Rescan"
-msgstr "重新扫描"
-
-msgid "Connect"
-msgstr "连接"
-
-msgid "Applications"
-msgstr "应用程序"
-
-msgid "Clear trash?"
-msgstr "清空回收站？"
-
-msgid "Think twice, you won't be able to recover data."
-msgstr "请三思：数据将无法恢复。"
-
-#, c-format
-msgid "Clear bin? (%d objects)"
-msgstr "清空回收站？（%d 个对象）"
-
-msgid "Create folder"
-msgstr "新建文件夹"
-
-msgid "Refresh"
-msgstr "刷新"
-
-msgid "Clear bin?"
-msgstr "清空回收站？"
-
-msgid "Open Bin"
-msgstr "打开回收站"
-
-msgid "Bin"
-msgstr "回收站"
-
-msgid "Authenticating..."
-msgstr "正在验证..."
-
-msgid "Authentication Required"
-msgstr "需要身份验证"
-
-msgid "Authentication is required"
-msgstr "需要进行身份验证"
-
-msgid "Password"
-msgstr "密码"
-
-msgid "Authenticate"
-msgstr "验证"
-
-msgid "Authentication failed. Try again."
-msgstr "验证失败。请重试。"
-
-msgid "Authentication could not be started."
-msgstr "无法开始身份验证。"
-
-msgid "v Saved..."
-msgstr "v 已保存..."
-
-msgid "Copied..."
-msgstr "已复制..."
-
-msgid "New ScreenShot..."
-msgstr "新截图..."
-
-msgid "O Shot Again"
-msgstr "O 重新截图"
-
-msgid "/ Save"
-msgstr "/ 保存"
-
-msgid "> Copy"
-msgstr "> 复制"
-
-msgid "X Close"
-msgstr "X 关闭"
-
-msgid "ScreenShot saved."
-msgstr "截图已保存。"
-
-msgid "Shutdown"
-msgstr "关机"
-
-msgid "Reboot"
-msgstr "重启"
-
-msgid "Suspend"
-msgstr "睡眠"
-
-msgid "Hibernate"
-msgstr "休眠"
-
-msgid "Logout"
-msgstr "注销"
-
-msgid "Search applications..."
-msgstr "搜索应用程序..."
-
-msgid "All"
-msgstr "全部"
-
-msgid "Dev"
-msgstr "开发"
-
-msgid "Graphics"
-msgstr "图形"
-
-msgid "Internet"
-msgstr "网络"
-
-msgid "Multimedia"
-msgstr "多媒体"
-
-msgid "Office"
-msgstr "办公"
-
-msgid "System"
-msgstr "系统"
-
-msgid "Utility"
-msgstr "实用工具"
-
-msgid "No applications found"
-msgstr "未找到应用程序"
-
-msgid "Disconnect"
-msgstr "断开"
-
-msgid "Forget"
-msgstr "忘记"
-
-msgid "NetworkManager (nmcli) was not found."
-msgstr "未找到 NetworkManager (nmcli)。"
-
+#: ../nedesettings/netpages.h:207 ../nedesettings/netpages.h:380
 msgid "Disconnected."
 msgstr "已断开。"
 
+#: ../nedesettings/netpages.h:207 ../nedesettings/netpages.h:208
+#: ../nedesettings/netpages.h:209 ../nedesettings/netpages.h:380
+#: ../nedesettings/netpages.h:381 ../nedesettings/netpages.h:382
+#: ../nedesettings/netpages.h:548
 msgid "Operation failed."
 msgstr "操作失败。"
 
+#: ../nedesettings/netpages.h:208
 msgid "Network forgotten."
 msgstr "已忘记该网络。"
 
+#: ../nedesettings/netpages.h:237
 msgid "Wi-Fi password"
 msgstr "Wi-Fi 密码"
 
+#: ../nedesettings/netpages.h:245
 #, c-format
 msgid "Enter the password for %s"
 msgstr "请输入 %s 的密码"
 
+#: ../nedesettings/netpages.h:256
 msgid "Show password"
 msgstr "显示密码"
 
+#: ../nedesettings/netpages.h:273 ../panel/panel.c:1053
+msgid "Unsupported network name"
+msgstr "不支持的网络名称"
+
+#: ../nedesettings/netpages.h:276 ../panel/panel.c:1056
+#, c-format
+msgid "Connecting to %s…"
+msgstr "正在连接到 %s…"
+
+#: ../nedesettings/netpages.h:302 ../nedesettings/netpages.h:405
+#: ../panel/panel.c:1081
+msgid "Disconnecting…"
+msgstr "正在断开…"
+
+#: ../nedesettings/netpages.h:331 ../panel/panel.c:1153
+msgid "Rescan"
+msgstr "重新扫描"
+
+#: ../nedesettings/netpages.h:375
 msgid "Paired, but the device did not connect."
 msgstr "已配对，但设备未能连接。"
 
+#: ../nedesettings/netpages.h:376
 msgid "Paired and connected."
 msgstr "已配对并连接。"
 
-msgid "Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
+#: ../nedesettings/netpages.h:377
+msgid ""
+"Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
 msgstr "配对失败。需要 PIN 码的设备请使用 bluetoothctl 配对。"
 
+#: ../nedesettings/netpages.h:379
 msgid "Connected."
 msgstr "已连接。"
 
+#: ../nedesettings/netpages.h:381
 msgid "Device removed."
 msgstr "设备已移除。"
 
+#: ../nedesettings/netpages.h:403
 msgid "Pairing…"
 msgstr "正在配对…"
 
+#: ../nedesettings/netpages.h:404 ../panel/panel.c:861
+msgid "Connecting…"
+msgstr "正在连接…"
+
+#: ../nedesettings/netpages.h:405
 msgid "Removing…"
 msgstr "正在移除…"
 
+#: ../nedesettings/netpages.h:419
 msgid "No devices found. Put the device in pairing mode and scan."
 msgstr "未找到设备。请让设备进入配对模式后再扫描。"
 
+#: ../nedesettings/netpages.h:433
 msgid "Connected"
 msgstr "已连接"
 
+#: ../nedesettings/netpages.h:433
 msgid "Paired"
 msgstr "已配对"
 
+#: ../nedesettings/netpages.h:433
 msgid "Not paired"
 msgstr "未配对"
 
+#: ../nedesettings/netpages.h:441
 msgid "Pair"
 msgstr "配对"
 
+#: ../nedesettings/netpages.h:443
 msgid "Remove"
 msgstr "移除"
 
+#: ../nedesettings/netpages.h:460
 msgid "Bluetooth tools (bluetoothctl) were not found. Install BlueZ."
 msgstr "未找到 bluetoothctl。请安装 BlueZ。"
 
+#: ../nedesettings/netpages.h:466
 msgid "No Bluetooth adapter found."
 msgstr "未找到蓝牙适配器。"
 
+#: ../nedesettings/netpages.h:476
 msgid "Bluetooth is off"
 msgstr "蓝牙已关闭"
 
+#: ../nedesettings/netpages.h:508
 msgid "Scan for devices"
 msgstr "扫描设备"
 
+#: ../nedesettings/netpages.h:601
 msgid "No Bluetooth audio devices are connected."
 msgstr "没有已连接的蓝牙音频设备。"
 
-msgid "Applying restarts the audio session manager (WirePlumber); sound pauses for a moment."
+#: ../nedesettings/netpages.h:652
+msgid ""
+"Applying restarts the audio session manager (WirePlumber); sound pauses for "
+"a moment."
 msgstr "应用时会重启音频会话管理器（WirePlumber），声音会短暂中断。"
 
+#: ../nedesettings/netpages.h:653
 msgid "These options need WirePlumber 0.5 or newer."
 msgstr "这些选项需要 WirePlumber 0.5 或更高版本。"
 
+#: ../nedesettings/netpages.h:654
 msgid "WirePlumber was not found: these options are not available."
 msgstr "未找到 WirePlumber：这些选项不可用。"
 
+#: ../nedesettings/netpages.h:721
 msgid "Audio services restarted."
 msgstr "音频服务已重启。"
 
+#: ../nedesettings/netpages.h:721
 msgid "Could not restart WirePlumber."
 msgstr "无法重启 WirePlumber。"
 
+#: ../nedesettings/netpages.h:731
 msgid "Could not write the WirePlumber configuration."
 msgstr "无法写入 WirePlumber 配置。"
 
+#: ../nedesettings/netpages.h:754 ../nedesettings/netpages.h:763
+#: ../panel/panel.c:290 ../panel/panel.c:541
+msgid "Mute"
+msgstr "静音"
+
+#: ../nedesettings/netpages.h:756 ../panel/panel.c:546
+msgid "Output device"
+msgstr "输出设备"
+
+#: ../nedesettings/netpages.h:765
 msgid "Input device"
 msgstr "输入设备"
 
+#: ../nedesettings/netpages.h:773
 msgid "Use high-quality SBC (SBC-XQ)"
 msgstr "使用高音质 SBC（SBC-XQ）"
 
+#: ../nedesettings/netpages.h:774
 msgid "Don't switch to the headset profile automatically"
 msgstr "不自动切换到耳机麦克风模式"
 
+#: ../nedesettings/netpages.h:775
 msgid "Apply and restart audio"
 msgstr "应用并重启音频"
 
+#: ../nedesettings/netpages.h:783
 msgid "Output"
 msgstr "输出"
 
+#: ../nedesettings/netpages.h:785
 msgid "Input"
 msgstr "输入"
 
+#: ../nedesettings/netpages.h:787
 msgid "Bluetooth audio (A2DP)"
 msgstr "蓝牙音频（A2DP）"
 
-msgid "A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) enables the microphone but sounds worse. Choose the profile, and with it the codec, for each device."
+#: ../nedesettings/netpages.h:789
+msgid ""
+"A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) "
+"enables the microphone but sounds worse. Choose the profile, and with it the"
+" codec, for each device."
 msgstr "A2DP 提供高音质立体声播放。耳机麦克风模式（HSP/HFP）可使用麦克风，但音质较差。请为每个设备选择模式（同时也决定编解码器）。"
 
+#: ../nedesettings/netpages.h:793
 msgid "Bluetooth audio options"
 msgstr "蓝牙音频选项"
 
+#: ../panel/panel.c:86
+msgid "Saver"
+msgstr "节能"
+
+#: ../panel/panel.c:86
+msgid "Balanced"
+msgstr "平衡"
+
+#: ../panel/panel.c:86
+msgid "Performance"
+msgstr "性能"
+
+#: ../panel/panel.c:269
+msgid "Volume unavailable (pactl)"
+msgstr "音量不可用（pactl）"
+
+#: ../panel/panel.c:275
+#, c-format
+msgid "Volume: %d%%"
+msgstr "音量：%d%%"
+
+#: ../panel/panel.c:290 ../panel/panel.c:541
+msgid "Unmute"
+msgstr "取消静音"
+
+#: ../panel/panel.c:458
+msgid "No output devices"
+msgstr "没有输出设备"
+
+#: ../panel/panel.c:670
+msgid "Unknown"
+msgstr "未知"
+
+#: ../panel/panel.c:671
+msgid "Charging"
+msgstr "正在充电"
+
+#: ../panel/panel.c:672
+msgid "Discharging"
+msgstr "正在放电"
+
+#: ../panel/panel.c:673
+msgid "Full"
+msgstr "已充满"
+
+#: ../panel/panel.c:674
+msgid "Not charging"
+msgstr "未在充电"
+
+#: ../panel/panel.c:681
+msgid "AC power (no battery)"
+msgstr "交流供电（无电池）"
+
+#: ../panel/panel.c:705
+#, c-format
+msgid "Battery: %d%% (%s)"
+msgstr "电池：%d%%（%s）"
+
+#: ../panel/panel.c:715
+#, c-format
+msgid "Charge level: %d%%"
+msgstr "电量：%d%%"
+
+#: ../panel/panel.c:716
+msgid "Battery low"
+msgstr "电量低"
+
+#: ../panel/panel.c:766
+msgid "No battery detected"
+msgstr "未检测到电池"
+
+#: ../panel/panel.c:780
+msgid "Status"
+msgstr "状态"
+
+#: ../panel/panel.c:783
+#, c-format
+msgid "%d h %02d min"
+msgstr "%d 小时 %02d 分钟"
+
+#: ../panel/panel.c:784
+msgid "Until full"
+msgstr "充满还需"
+
+#: ../panel/panel.c:784
+msgid "Time left"
+msgstr "剩余时间"
+
+#: ../panel/panel.c:786
+msgid "Power source"
+msgstr "电源"
+
+#: ../panel/panel.c:786
+msgid "AC adapter"
+msgstr "电源适配器"
+
+#: ../panel/panel.c:789
+msgid "Health"
+msgstr "健康度"
+
+#: ../panel/panel.c:793
+msgid "Cycles"
+msgstr "循环次数"
+
+#: ../panel/panel.c:802
+msgid "Power profile"
+msgstr "电源模式"
+
+#: ../panel/panel.c:829
+msgid "Not connected"
+msgstr "未连接"
+
+#: ../panel/panel.c:855
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr "Wi-Fi：%s"
+
+#: ../panel/panel.c:858
+msgid "Ethernet"
+msgstr "以太网"
+
+#: ../panel/panel.c:1036
+msgid "Wrong password? Try again for"
+msgstr "密码错误？请重试："
+
+#: ../panel/panel.c:1037
+msgid "Password for"
+msgstr "密码："
+
+#: ../panel/panel.c:1038
+msgid "Password required"
+msgstr "需要密码"
+
+#: ../panel/panel.c:1518
+msgid "Applications"
+msgstr "应用程序"
+
+#: ../desktop/desktop.c:143
+msgid "Clear trash?"
+msgstr "清空回收站？"
+
+#: ../desktop/desktop.c:145
+msgid "Think twice, you won't be able to recover data."
+msgstr "请三思：数据将无法恢复。"
+
+#: ../desktop/desktop.c:166
+#, c-format
+msgid "Clear bin? (%d objects)"
+msgstr "清空回收站？（%d 个对象）"
+
+#: ../desktop/desktop.c:430
+msgid "Create folder"
+msgstr "新建文件夹"
+
+#: ../desktop/desktop.c:431
+msgid "Refresh"
+msgstr "刷新"
+
+#: ../desktop/desktop.c:439
+msgid "Clear bin?"
+msgstr "清空回收站？"
+
+#: ../desktop/desktop.c:440
+msgid "Open Bin"
+msgstr "打开回收站"
+
+#: ../desktop/desktop.c:458 ../desktop/desktop.c:467
+msgid "Bin"
+msgstr "回收站"
+
+#: ../terminal/terminal.c:337
+msgid "Copy"
+msgstr "复制"
+
+#: ../terminal/terminal.c:338
+msgid "Paste"
+msgstr "粘贴"
+
+#: ../terminal/terminal.c:340
+msgid "New tab"
+msgstr "新建标签页"
+
+#: ../terminal/terminal.c:341
+msgid "New window"
+msgstr "新建窗口"
+
+#: ../terminal/terminal.c:342
+msgid "Close tab"
+msgstr "关闭标签页"
+
+#: ../terminal/terminal.c:344
+msgid "Terminal settings…"
+msgstr "终端设置…"
+
+#: ../terminal/terminal.c:425
+msgid "Close this window?"
+msgstr "关闭此窗口？"
+
+#: ../terminal/terminal.c:426
+#, c-format
+msgid "%d tabs are open in this window."
+msgstr "此窗口中打开了 %d 个标签页。"
+
+#: ../terminal/terminal.c:430
+msgid "Close"
+msgstr "关闭"
+
+#: ../common/nede-term.h:19
+msgid "NeDE Dark"
+msgstr "NeDE 深色"
+
+#: ../common/nede-term.h:22
+msgid "NeDE Light"
+msgstr "NeDE 浅色"
+
+#: ../common/nede-term.h:25
+msgid "Solarized Dark"
+msgstr "Solarized 深色"
+
+#: ../common/nede-term.h:28
+msgid "Gruvbox Dark"
+msgstr "Gruvbox 深色"
+
+#: ../common/nede-term.h:31
+msgid "Classic (black on white)"
+msgstr "经典（白底黑字）"
+
+#: ../nedeuac/nedeuac.c:144
+msgid "Authenticating..."
+msgstr "正在验证..."
+
+#: ../nedeuac/nedeuac.c:202
+msgid "Authentication Required"
+msgstr "需要身份验证"
+
+#: ../nedeuac/nedeuac.c:206
+msgid "Authentication is required"
+msgstr "需要进行身份验证"
+
+#: ../nedeuac/nedeuac.c:238
+msgid "Password"
+msgstr "密码"
+
+#: ../nedeuac/nedeuac.c:253
+msgid "Authenticate"
+msgstr "验证"
+
+#: ../nedeuac/nedeuac.c:312
+msgid "Authentication failed. Try again."
+msgstr "验证失败。请重试。"
+
+#: ../nedeuac/nedeuac.c:317
+msgid "Authentication could not be started."
+msgstr "无法开始身份验证。"
+
+#: ../nedeshot/nedeshot.c:69
+msgid "v Saved..."
+msgstr "v 已保存..."
+
+#: ../nedeshot/nedeshot.c:92
+msgid "Copied..."
+msgstr "已复制..."
+
+#: ../nedeshot/nedeshot.c:101
+msgid "New ScreenShot..."
+msgstr "新截图..."
+
+#: ../nedeshot/nedeshot.c:136
+msgid "O Shot Again"
+msgstr "O 重新截图"
+
+#: ../nedeshot/nedeshot.c:140
+msgid "/ Save"
+msgstr "/ 保存"
+
+#: ../nedeshot/nedeshot.c:144
+msgid "> Copy"
+msgstr "> 复制"
+
+#: ../nedeshot/nedeshot.c:148
+msgid "X Close"
+msgstr "X 关闭"
+
+#: ../nedeshot/nedeshot.c:156
+msgid "ScreenShot saved."
+msgstr "截图已保存。"
+
+#: ../launcher/nedelauncher:424
+msgid "Shutdown"
+msgstr "关机"
+
+#: ../launcher/nedelauncher:425
+msgid "Reboot"
+msgstr "重启"
+
+#: ../launcher/nedelauncher:426
+msgid "Suspend"
+msgstr "睡眠"
+
+#: ../launcher/nedelauncher:427
+msgid "Hibernate"
+msgstr "休眠"
+
+#: ../launcher/nedelauncher:428
+msgid "Logout"
+msgstr "注销"
+
+#: ../launcher/nedelauncher:480
+msgid "Search applications..."
+msgstr "搜索应用程序..."
+
+#: ../launcher/nedelauncher:523
+msgid "All"
+msgstr "全部"
+
+#: ../launcher/nedelauncher:523
+msgid "Dev"
+msgstr "开发"
+
+#: ../launcher/nedelauncher:523
+msgid "Graphics"
+msgstr "图形"
+
+#: ../launcher/nedelauncher:524
+msgid "Internet"
+msgstr "网络"
+
+#: ../launcher/nedelauncher:524
+msgid "Multimedia"
+msgstr "多媒体"
+
+#: ../launcher/nedelauncher:524
+msgid "Office"
+msgstr "办公"
+
+#: ../launcher/nedelauncher:525
+msgid "Utility"
+msgstr "实用工具"
+
+#: ../launcher/nedelauncher:623
+msgid "No applications found"
+msgstr "未找到应用程序"
+
+#~ msgid "Efficient Desktop Environment"
+#~ msgstr "高效桌面环境"
+
+#~ msgid "Sound"
+#~ msgstr "声音"

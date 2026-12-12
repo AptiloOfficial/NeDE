@@ -40,9 +40,12 @@ However, NeDE can be usable if you are familiar with Linux and the terminal (bas
 NeDE is Wayland enviroment, NeDE desktop environment does not support the X11 protocol. This is because X11 is considered obsolete, and the NeDE architecture is built from the ground up around its own modern compositor—NeCompositor.
 However, the project is open-source; if you require X11 support, you are free to fork the repository and modify the source code to adapt it accordingly.
 
-**How can I get in touch with you?**
-You can contact me in Telegram: t.me/Aptilo
 
+## Terminal, panel, desktop and wallpaper
+
+`nedeterminal` (Win+Enter) reads `[Terminal]` from `~/.config/nede/nede.conf`; the panel reads `[Panel]`,
+the desktop and `nede-wallpaper` read `[Desktop]`. All of it is edited in
+**NeDE Settings → Appearance and personalization**.
 ## NeDE Settings, NeDE OSD and languages
 
 Run `nedesettings` (or find "NeDE Settings" in the launcher). Config files:

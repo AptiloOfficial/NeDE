@@ -1,7 +1,7 @@
 # NeDE autostart
 
 # Обои
-swaybg -i /usr/share/images/desktop-base/default -m fill &
+nede-wallpaper &
 
 # Панель
 nedepanel &

@@ -1,738 +1,1427 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: NeDE 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 17:19+0000\n"
 "Language: uk\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+#: ../nedesettings/settings.c:52
 msgid "Active title bar"
 msgstr "Заголовок активного вікна"
 
+#: ../nedesettings/settings.c:53
 msgid "Inactive title bar"
 msgstr "Заголовок неактивного вікна"
 
+#: ../nedesettings/settings.c:54
 msgid "Active title text"
 msgstr "Текст заголовка активного вікна"
 
+#: ../nedesettings/settings.c:55
 msgid "Inactive title text"
 msgstr "Текст заголовка неактивного вікна"
 
+#: ../nedesettings/settings.c:56
 msgid "Active window border"
 msgstr "Рамка активного вікна"
 
+#: ../nedesettings/settings.c:57
 msgid "Inactive window border"
 msgstr "Рамка неактивного вікна"
 
+#: ../nedesettings/settings.c:61
 msgid "Background"
 msgstr "Тло"
 
+#: ../nedesettings/settings.c:62
 msgid "Border"
 msgstr "Рамка"
 
+#: ../nedesettings/settings.c:63
 msgid "Text"
 msgstr "Текст"
 
+#: ../nedesettings/settings.c:69
 msgid "No switching shortcut"
 msgstr "Без поєднання клавіш"
 
+#: ../nedesettings/settings.c:70
 msgid "Alt + Shift"
 msgstr "Alt + Shift"
 
+#: ../nedesettings/settings.c:71
 msgid "Ctrl + Shift"
 msgstr "Ctrl + Shift"
 
+#: ../nedesettings/settings.c:72
 msgid "Super + Space"
 msgstr "Super + Пробіл"
 
+#: ../nedesettings/settings.c:73
 msgid "Alt + Space"
 msgstr "Alt + Пробіл"
 
+#: ../nedesettings/settings.c:74
 msgid "Caps Lock"
 msgstr "Caps Lock"
 
+#: ../nedesettings/settings.c:77
 msgid "Small"
 msgstr "Малий"
 
+#: ../nedesettings/settings.c:77
 msgid "Medium"
 msgstr "Середній"
 
+#: ../nedesettings/settings.c:77
 msgid "Large"
 msgstr "Великий"
 
+#: ../nedesettings/settings.c:311
 msgid "Media keys are set up."
 msgstr "Медіа-клавіші налаштовано."
 
+#: ../nedesettings/settings.c:312
 msgid "rc.xml already binds some media keys. Edit it manually to use nedeosd."
-msgstr "У rc.xml уже призначено деякі медіа-клавіші. Щоб використовувати nedeosd, відредагуйте файл вручну."
+msgstr ""
+"У rc.xml уже призначено деякі медіа-клавіші. Щоб використовувати nedeosd, "
+"відредагуйте файл вручну."
 
-msgid "Media keys are not set up: the volume, brightness and microphone keys will not show the OSD."
-msgstr "Медіа-клавіші не налаштовано: клавіші гучності, яскравості та мікрофона не показуватимуть OSD."
+#: ../nedesettings/settings.c:313
+msgid ""
+"Media keys are not set up: the volume, brightness and microphone keys will "
+"not show the OSD."
+msgstr ""
+"Медіа-клавіші не налаштовано: клавіші гучності, яскравості та мікрофона не "
+"показуватимуть OSD."
 
+#: ../nedesettings/settings.c:322
 msgid "Media keys configured."
 msgstr "Медіа-клавіші налаштовано."
 
+#: ../nedesettings/settings.c:324
 msgid "Could not update rc.xml."
 msgstr "Не вдалося оновити rc.xml."
 
+#: ../nedesettings/settings.c:382
 msgid "Border width (px)"
 msgstr "Товщина рамки (px)"
 
+#: ../nedesettings/settings.c:385 ../nedesettings/settings.c:610
 msgid "Windows"
 msgstr "Вікна"
 
+#: ../nedesettings/settings.c:388
 msgid "Applied immediately by reloading the compositor."
 msgstr "Застосовується одразу — композитор перечитує конфігурацію."
 
-msgid "Appearance"
-msgstr "Оформлення"
+#: ../nedesettings/settings.c:436
+msgid "Choose a wallpaper"
+msgstr "Виберіть шпалери"
 
+#: ../nedesettings/settings.c:438
+msgid "Images"
+msgstr "Зображення"
+
+#: ../nedesettings/settings.c:444
+msgid "Use system default"
+msgstr "Як у системі"
+
+#: ../nedesettings/settings.c:457 ../nedesettings/settings.c:463
+msgid "Background color"
+msgstr "Колір тла"
+
+#: ../nedesettings/settings.c:461
+msgid "Image"
+msgstr "Зображення"
+
+#: ../nedesettings/settings.c:462 ../common/nede-common.h:472
+msgid "Fit"
+msgstr "Режим"
+
+#: ../nedesettings/settings.c:466 ../nedesettings/settings.c:611
+msgid "Wallpaper"
+msgstr "Шпалери"
+
+#: ../nedesettings/settings.c:470
+msgid "The color shows around the image and when \"Solid color\" is chosen."
+msgstr "Колір видно навколо зображення та за вибору «Суцільний колір»."
+
+#: ../nedesettings/settings.c:481
+msgid "Bottom"
+msgstr "Знизу"
+
+#: ../nedesettings/settings.c:482
+msgid "Top"
+msgstr "Зверху"
+
+#: ../nedesettings/settings.c:483
+msgid "Panel position"
+msgstr "Розташування панелі"
+
+#: ../nedesettings/settings.c:485
+msgid "Panel height (px)"
+msgstr "Висота панелі (px)"
+
+#: ../nedesettings/settings.c:488
+msgid "24-hour clock"
+msgstr "24-годинний формат"
+
+#: ../nedesettings/settings.c:490
+msgid "Show seconds"
+msgstr "Показувати секунди"
+
+#: ../nedesettings/settings.c:492
+msgid "Show date"
+msgstr "Показувати дату"
+
+#: ../nedesettings/settings.c:495 ../nedesettings/netpages.h:757
+#: ../nedesettings/netpages.h:766 ../panel/panel.c:525
+msgid "Volume"
+msgstr "Гучність"
+
+#: ../nedesettings/settings.c:497 ../panel/panel.c:786
+msgid "Battery"
+msgstr "Батарея"
+
+#: ../nedesettings/settings.c:499
+msgid "Network"
+msgstr "Мережа"
+
+#: ../nedesettings/settings.c:502
+msgid "Position and size"
+msgstr "Розташування та розмір"
+
+#: ../nedesettings/settings.c:504
+msgid "Clock"
+msgstr "Годинник"
+
+#: ../nedesettings/settings.c:506
+msgid "Indicators"
+msgstr "Індикатори"
+
+#: ../nedesettings/settings.c:509
+msgid "The panel restarts when you press Apply."
+msgstr "Панель перезапуститься після натискання «Застосувати»."
+
+#: ../nedesettings/settings.c:519
+msgid "Show icons from the Desktop folder"
+msgstr "Показувати значки з теки «Стільниця»"
+
+#: ../nedesettings/settings.c:521
+msgid "Show the Bin"
+msgstr "Показувати кошик"
+
+#: ../nedesettings/settings.c:523
+msgid "Show icon names"
+msgstr "Показувати підписи значків"
+
+#: ../nedesettings/settings.c:526
+msgid "Icon size (px)"
+msgstr "Розмір значків (px)"
+
+#: ../nedesettings/settings.c:528
+msgid "Icons per row"
+msgstr "Значків у рядку"
+
+#: ../nedesettings/settings.c:530 ../nedesettings/settings.c:531
+msgid "Icon name color"
+msgstr "Колір підписів значків"
+
+#: ../nedesettings/settings.c:534
+msgid "Desktop icons"
+msgstr "Значки стільниці"
+
+#: ../nedesettings/settings.c:536
+msgid "Size and layout"
+msgstr "Розмір і розташування"
+
+#: ../nedesettings/settings.c:539
+msgid "The desktop restarts when you press Apply."
+msgstr "Стільниця перезапуститься після натискання «Застосувати»."
+
+#: ../nedesettings/settings.c:551
+msgid "Could not start nedeterminal."
+msgstr "Не вдалося запустити nedeterminal."
+
+#: ../nedesettings/settings.c:561
+msgid "Terminal font"
+msgstr "Шрифт терміналу"
+
+#: ../nedesettings/settings.c:562
+msgid "Font"
+msgstr "Шрифт"
+
+#: ../nedesettings/settings.c:567
+msgid "Color scheme"
+msgstr "Кольорова схема"
+
+#: ../nedesettings/settings.c:570
+msgid "Background opacity (%)"
+msgstr "Непрозорість тла (%)"
+
+#: ../nedesettings/settings.c:573
+msgid "Block"
+msgstr "Блок"
+
+#: ../nedesettings/settings.c:574
+msgid "Bar"
+msgstr "Риска"
+
+#: ../nedesettings/settings.c:575
+msgid "Underline"
+msgstr "Підкреслення"
+
+#: ../nedesettings/settings.c:576
+msgid "Cursor shape"
+msgstr "Форма курсора"
+
+#: ../nedesettings/settings.c:579
+msgid "Blinking cursor"
+msgstr "Курсор, що блимає"
+
+#: ../nedesettings/settings.c:582
+msgid "Scrollback (lines)"
+msgstr "Історія прокручування (рядків)"
+
+#: ../nedesettings/settings.c:587
+msgid "Shell"
+msgstr "Оболонка"
+
+#: ../nedesettings/settings.c:590
+msgid "Ask before closing a window with several tabs"
+msgstr "Питати перед закриттям вікна з кількома вкладками"
+
+#: ../nedesettings/settings.c:592
+msgid "Open terminal"
+msgstr "Відкрити термінал"
+
+#: ../nedesettings/settings.c:597
+msgid "Look"
+msgstr "Вигляд"
+
+#: ../nedesettings/settings.c:599
+msgid "Behavior"
+msgstr "Поведінка"
+
+#: ../nedesettings/settings.c:603
+msgid ""
+"Open terminals follow these settings right after you press Apply. The shell "
+"is used for new tabs."
+msgstr ""
+"Відкриті термінали застосовують налаштування одразу після натискання "
+"«Застосувати». Оболонка використовується для нових вкладок."
+
+#: ../nedesettings/settings.c:609 ../nedesettings/settings.c:2056
+msgid "Appearance and personalization"
+msgstr "Оформлення та персоналізація"
+
+#: ../nedesettings/settings.c:612
+msgid "Panel"
+msgstr "Панель"
+
+#: ../nedesettings/settings.c:613
+msgid "Desktop"
+msgstr "Стільниця"
+
+#: ../nedesettings/settings.c:614 ../terminal/terminal.c:139
+#: ../terminal/terminal.c:218 ../terminal/terminal.c:481
+msgid "Terminal"
+msgstr "Термінал"
+
+#: ../nedesettings/settings.c:624
 msgid "Keyboard layouts"
 msgstr "Розкладки клавіатури"
 
+#: ../nedesettings/settings.c:630
 msgid "Switch layout with"
 msgstr "Перемикати розкладку"
 
-msgid "Layouts are XKB codes separated by commas, for example: us,ru,de. Changes take effect after you log in again."
-msgstr "Розкладки задаються кодами XKB через кому, наприклад: us,ua,de. Зміни набудуть чинності після повторного входу в систему."
+#: ../nedesettings/settings.c:635
+msgid ""
+"Layouts are XKB codes separated by commas, for example: us,ru,de. Changes "
+"take effect after you log in again."
+msgstr ""
+"Розкладки задаються кодами XKB через кому, наприклад: us,ua,de. Зміни "
+"набудуть чинності після повторного входу в систему."
 
+#: ../nedesettings/settings.c:637 ../nedesettings/settings.c:2060
 msgid "Keyboard"
 msgstr "Клавіатура"
 
+#: ../nedesettings/settings.c:647
 msgid "Show on-screen display"
 msgstr "Показувати екранні сповіщення"
 
+#: ../nedesettings/settings.c:652
 msgid "Position"
 msgstr "Розташування"
 
+#: ../nedesettings/settings.c:659
 msgid "Size"
 msgstr "Розмір"
 
+#: ../nedesettings/settings.c:662
 msgid "Show percentage"
 msgstr "Показувати відсотки"
 
+#: ../nedesettings/settings.c:665
 msgid "Display time (ms)"
 msgstr "Час показу (мс)"
 
+#: ../nedesettings/settings.c:668
 msgid "Volume step (%)"
 msgstr "Крок гучності (%)"
 
+#: ../nedesettings/settings.c:671
 msgid "Brightness step (%)"
 msgstr "Крок яскравості (%)"
 
+#: ../nedesettings/settings.c:674
 msgid "Maximum volume (%)"
 msgstr "Максимальна гучність (%)"
 
+#: ../nedesettings/settings.c:676
 msgid "Preview"
 msgstr "Попередній перегляд"
 
+#: ../nedesettings/settings.c:681
 msgid "Set up media keys"
 msgstr "Налаштувати медіа-клавіші"
 
+#: ../nedesettings/settings.c:690
 msgid "Volume and brightness popup"
 msgstr "Спливаюче вікно гучності та яскравості"
 
+#: ../nedesettings/settings.c:693
 msgid "Media keys"
 msgstr "Медіа-клавіші"
 
+#: ../nedesettings/settings.c:696
 msgid "Window switcher (Alt+Tab)"
 msgstr "Перемикання вікон (Alt+Tab)"
 
+#: ../nedesettings/settings.c:698 ../nedesettings/settings.c:2061
 msgid "On-screen display"
 msgstr "Екранні сповіщення (OSD)"
 
+#: ../nedesettings/settings.c:704
 msgid "System default"
 msgstr "Як у системі"
 
+#: ../nedesettings/settings.c:707
 msgid "Interface language"
 msgstr "Мова інтерфейсу"
 
-msgid "Applies to all NeDE programs. Settings restarts itself when the language changes; the panel and desktop use the new language after you log in again."
-msgstr "Діє для всіх програм NeDE. Налаштування перезапускаються самі під час зміни мови; панель і робочий стіл перейдуть на нову мову після повторного входу в систему."
+#: ../nedesettings/settings.c:712
+msgid ""
+"Applies to all NeDE programs. Settings restarts itself when the language "
+"changes; the panel and desktop use the new language after you log in again."
+msgstr ""
+"Діє для всіх програм NeDE. Налаштування перезапускаються самі під час зміни "
+"мови; панель і робочий стіл перейдуть на нову мову після повторного входу в "
+"систему."
 
+#: ../nedesettings/settings.c:715 ../nedesettings/settings.c:2062
 msgid "Language"
 msgstr "Мова"
 
-msgid "Efficient Desktop Environment"
-msgstr "Ефективне середовище робочого столу"
-
-#, c-format
-msgid "Compositor config: %s\nNeDE config: %s"
-msgstr "Конфігурація композитора: %s\nКонфігурація NeDE: %s"
-
+#: ../nedesettings/settings.c:877 ../nedesettings/settings.c:2063
 msgid "About"
 msgstr "Про систему"
 
+#: ../nedesettings/settings.c:909
+msgid "NeDE version"
+msgstr "Версія NeDE"
+
+#: ../nedesettings/settings.c:910
+msgid "Kernel"
+msgstr "Ядро"
+
+#: ../nedesettings/settings.c:911
+msgid "Architecture"
+msgstr "Архітектура"
+
+#: ../nedesettings/settings.c:912
+msgid "Device name"
+msgstr "Назва пристрою"
+
+#: ../nedesettings/settings.c:931
+#, c-format
+msgid ""
+"Compositor config: %s\n"
+"NeDE config: %s"
+msgstr ""
+"Конфігурація композитора: %s\n"
+"Конфігурація NeDE: %s"
+
+#: ../nedesettings/settings.c:961
+msgid "Login settings for ReltenDM will appear here in a future version."
+msgstr ""
+"Налаштування входу в систему для ReltenDM з’являться тут в одній із "
+"наступних версій."
+
+#: ../nedesettings/settings.c:963 ../nedesettings/settings.c:2058
+msgid "Login (ReltenDM)"
+msgstr "Вхід до системи (ReltenDM)"
+
+#: ../nedesettings/settings.c:1012
 msgid "curl was not found. Install curl to check for updates."
 msgstr "curl не знайдено. Встановіть curl, щоб перевіряти оновлення."
 
+#: ../nedesettings/settings.c:1015
 #, c-format
 msgid "Could not reach GitHub (curl error %d)."
 msgstr "Не вдалося зв’язатися з GitHub (помилка curl %d)."
 
+#: ../nedesettings/settings.c:1027
 msgid "Unexpected answer from GitHub."
 msgstr "Несподівана відповідь від GitHub."
 
+#: ../nedesettings/settings.c:1047
 #, c-format
 msgid "Version %s is available."
 msgstr "Доступна версія %s."
 
+#: ../nedesettings/settings.c:1049
 msgid "The download is verified with its published SHA-256 checksum."
-msgstr "Завантаження буде перевірено за опублікованою контрольною сумою SHA-256."
+msgstr ""
+"Завантаження буде перевірено за опублікованою контрольною сумою SHA-256."
 
-msgid "This release publishes no checksum; the download is protected by HTTPS only."
-msgstr "Для цього релізу не опубліковано контрольну суму; завантаження захищене лише HTTPS."
+#: ../nedesettings/settings.c:1050
+msgid ""
+"This release publishes no checksum; the download is protected by HTTPS only."
+msgstr ""
+"Для цього релізу не опубліковано контрольну суму; завантаження захищене лише"
+" HTTPS."
 
+#: ../nedesettings/settings.c:1052
 #, c-format
 msgid "You are up to date (version %s)."
 msgstr "У вас остання версія (%s)."
 
+#: ../nedesettings/settings.c:1085 ../nedesettings/settings.c:1488
 msgid "Checking for updates…"
 msgstr "Перевірка оновлень…"
 
+#: ../nedesettings/settings.c:1137 ../nedesettings/settings.c:1143
+#: ../nedesettings/settings.c:1210
 msgid "Download failed."
 msgstr "Не вдалося завантажити файл."
 
+#: ../nedesettings/settings.c:1149
 msgid "Checksum mismatch: the downloaded file was removed."
 msgstr "Контрольна сума не збігається: завантажений файл видалено."
 
+#: ../nedesettings/settings.c:1156
 msgid "Could not unpack the archive."
 msgstr "Не вдалося розпакувати архів."
 
+#: ../nedesettings/settings.c:1162
 msgid "install.sh was not found in the archive."
 msgstr "В архіві не знайдено install.sh."
 
+#: ../nedesettings/settings.c:1189
 msgid "Press Enter to close this window"
 msgstr "Натисніть Enter, щоб закрити це вікно"
 
+#: ../nedesettings/settings.c:1215
 msgid "The installer is running in a terminal window."
 msgstr "Інсталятор запущено у вікні термінала."
 
+#: ../nedesettings/settings.c:1216
 msgid "Log out and in again when it has finished."
 msgstr "Після завершення вийдіть із системи й увійдіть знову."
 
+#: ../nedesettings/settings.c:1220 ../nedesettings/settings.c:1515
 #, c-format
-msgid "No terminal emulator found. Run this in a terminal:\n%s"
-msgstr "Емулятор термінала не знайдено. Виконайте в терміналі:\n%s"
+msgid ""
+"No terminal emulator found. Run this in a terminal:\n"
+"%s"
+msgstr ""
+"Емулятор термінала не знайдено. Виконайте в терміналі:\n"
+"%s"
 
+#: ../nedesettings/settings.c:1237
 #, c-format
 msgid "Install NeDE %s?"
 msgstr "Встановити NeDE %s?"
 
-msgid "The release is downloaded, then its installer runs in a terminal window and asks for your password (sudo)."
-msgstr "Реліз буде завантажено, потім його інсталятор запуститься у вікні термінала та запросить ваш пароль (sudo)."
+#: ../nedesettings/settings.c:1239
+msgid ""
+"The release is downloaded, then its installer runs in a terminal window and "
+"asks for your password (sudo)."
+msgstr ""
+"Реліз буде завантажено, потім його інсталятор запуститься у вікні термінала "
+"та запросить ваш пароль (sudo)."
 
+#: ../nedesettings/settings.c:1241 ../nedesettings/settings.c:1505
+#: ../nedesettings/netpages.h:239 ../panel/panel.c:1192
+#: ../terminal/terminal.c:429 ../nedeuac/nedeuac.c:249
 msgid "Cancel"
 msgstr "Скасувати"
 
+#: ../nedesettings/settings.c:1242
 msgid "Install"
 msgstr "Встановити"
 
+#: ../nedesettings/settings.c:1256
 #, c-format
 msgid "Downloading %s…"
 msgstr "Завантаження %s…"
 
+#: ../nedesettings/settings.c:1278
 msgid "Installed version"
 msgstr "Встановлена версія"
 
+#: ../nedesettings/settings.c:1282
 msgid "Check for updates when Settings starts"
 msgstr "Перевіряти оновлення під час запуску Налаштувань"
 
+#: ../nedesettings/settings.c:1284 ../nedesettings/settings.c:1528
 msgid "Check for updates"
 msgstr "Перевірити оновлення"
 
+#: ../nedesettings/settings.c:1309
 msgid "Download and install"
 msgstr "Завантажити та встановити"
 
+#: ../nedesettings/settings.c:1320
 msgid "Release notes"
 msgstr "Список змін"
 
-msgid "Updates"
-msgstr "Оновлення"
+#: ../nedesettings/settings.c:1368
+msgid "No supported package manager was found."
+msgstr "Підтримуваний менеджер пакунків не знайдено."
 
+#: ../nedesettings/settings.c:1372 ../nedesettings/settings.c:1389
+#: ../nedesettings/settings.c:1408 ../nedesettings/settings.c:1422
+#: ../nedesettings/settings.c:1439
+msgid "Could not read the list of updates."
+msgstr "Не вдалося отримати список оновлень."
+
+#: ../nedesettings/settings.c:1474
+msgid "The system is up to date."
+msgstr "Система оновлена."
+
+#: ../nedesettings/settings.c:1475
+#, c-format
+msgid "%d updates are available."
+msgstr "Доступно оновлень: %d."
+
+#: ../nedesettings/settings.c:1500
+msgid "Update the system?"
+msgstr "Оновити систему?"
+
+#: ../nedesettings/settings.c:1501
+#, c-format
+msgid ""
+"The command below runs in a terminal window and asks for your password (sudo):\n"
+"\n"
+"%s"
+msgstr ""
+"Команда нижче виконається у вікні термінала й запитає ваш пароль (sudo):\n"
+"\n"
+"%s"
+
+#: ../nedesettings/settings.c:1506
+msgid "Update"
+msgstr "Оновити"
+
+#: ../nedesettings/settings.c:1513
+msgid "The update is running in a terminal window."
+msgstr "Оновлення виконується у вікні термінала."
+
+#: ../nedesettings/settings.c:1524
+msgid "not found"
+msgstr "не знайдено"
+
+#: ../nedesettings/settings.c:1526
+msgid "Package manager"
+msgstr "Менеджер пакунків"
+
+#: ../nedesettings/settings.c:1551
+msgid "Update system"
+msgstr "Оновити систему"
+
+#: ../nedesettings/settings.c:1561
+msgid "Available updates"
+msgstr "Доступні оновлення"
+
+#: ../nedesettings/settings.c:1565
+msgid ""
+"The list comes from the package lists your system already has. They are "
+"refreshed when you update."
+msgstr ""
+"Список будується за списками пакунків, які вже є в системі. Вони оновлюються"
+" під час оновлення."
+
+#: ../nedesettings/settings.c:1571 ../nedesettings/settings.c:2065
+msgid "NeDE and System"
+msgstr "NeDE і система"
+
+#: ../nedesettings/settings.c:1573 ../nedesettings/settings.c:2059
+#: ../launcher/nedelauncher:525
+msgid "System"
+msgstr "Система"
+
+#: ../nedesettings/settings.c:1768
 msgid "Custom (unchanged)"
 msgstr "Власне значення (без змін)"
 
+#: ../nedesettings/settings.c:1849
 msgid "Invalid layout list. Use letters, commas and brackets only."
-msgstr "Неправильний список розкладок. Припустимі лише літери, цифри, коми та дужки."
+msgstr ""
+"Неправильний список розкладок. Припустимі лише літери, цифри, коми та дужки."
 
+#: ../nedesettings/settings.c:1952
 msgid "Could not write some configuration files."
 msgstr "Не вдалося записати частину файлів конфігурації."
 
+#: ../nedesettings/settings.c:1958
 msgid "Settings applied."
 msgstr "Налаштування застосовано."
 
+#: ../nedesettings/settings.c:1985
 msgid "Could not start nedeosd."
 msgstr "Не вдалося запустити nedeosd."
 
+#: ../nedesettings/settings.c:2041
 msgid "Defaults restored. Press Apply to save."
-msgstr "Значення за замовчуванням відновлено. Натисніть «Застосувати», щоб зберегти."
+msgstr ""
+"Значення за замовчуванням відновлено. Натисніть «Застосувати», щоб зберегти."
 
-msgid "NeDE Settings"
-msgstr "Налаштування NeDE"
+#: ../nedesettings/settings.c:2051
+msgid "Connections"
+msgstr "Підключення"
 
-msgid "Sound"
-msgstr "Звук"
-
+#: ../nedesettings/settings.c:2052 ../nedesettings/netpages.h:329
+#: ../nedesettings/netpages.h:347
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+#: ../nedesettings/settings.c:2053 ../nedesettings/netpages.h:506
+#: ../nedesettings/netpages.h:524
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
+#: ../nedesettings/settings.c:2054 ../nedesettings/netpages.h:798
+msgid "Sound and audio"
+msgstr "Звук і аудіо"
+
+#: ../nedesettings/settings.c:2055
+msgid "Appearance"
+msgstr "Зовнішній вигляд"
+
+#: ../nedesettings/settings.c:2057
+msgid "Security"
+msgstr "Безпека"
+
+#: ../nedesettings/settings.c:2064
+msgid "Software update"
+msgstr "Оновлення ПЗ"
+
+#: ../nedesettings/settings.c:2135
+msgid "NeDE Settings"
+msgstr "Налаштування NeDE"
+
+#: ../nedesettings/settings.c:2165
 msgid "Restore defaults"
 msgstr "Скинути"
 
+#: ../nedesettings/settings.c:2166
 msgid "Apply"
 msgstr "Застосувати"
 
+#: ../nedeosd/osd.c:239 ../nedesettings/netpages.h:609
 msgid "Audio unavailable (is pactl installed?)"
 msgstr "Звук недоступний (чи встановлено pactl?)"
 
+#: ../nedeosd/osd.c:262 ../panel/panel.c:272
 msgid "Muted"
 msgstr "Звук вимкнено"
 
+#: ../nedeosd/osd.c:267
 msgid "Microphone unavailable"
 msgstr "Мікрофон недоступний"
 
+#: ../nedeosd/osd.c:274
 msgid "Microphone muted"
 msgstr "Мікрофон вимкнено"
 
+#: ../nedeosd/osd.c:274
 msgid "Microphone on"
 msgstr "Мікрофон увімкнено"
 
+#: ../nedeosd/osd.c:287
 msgid "Brightness unavailable (is brightnessctl installed?)"
 msgstr "Яскравість недоступна (чи встановлено brightnessctl?)"
 
+#: ../nedeosd/osd.c:292
 msgid "Cannot change brightness"
 msgstr "Не вдалося змінити яскравість"
 
+#: ../common/nede-common.h:241
 msgid "Bottom center"
 msgstr "Знизу по центру"
 
+#: ../common/nede-common.h:242
 msgid "Top center"
 msgstr "Зверху по центру"
 
+#: ../common/nede-common.h:243 ../common/nede-common.h:474
 msgid "Center"
 msgstr "По центру"
 
+#: ../common/nede-common.h:244
 msgid "Bottom left"
 msgstr "Знизу ліворуч"
 
+#: ../common/nede-common.h:245
 msgid "Bottom right"
 msgstr "Знизу праворуч"
 
+#: ../common/nede-common.h:246
 msgid "Top left"
 msgstr "Зверху ліворуч"
 
+#: ../common/nede-common.h:247
 msgid "Top right"
 msgstr "Зверху праворуч"
 
-msgid "Saver"
-msgstr "Економія"
+#: ../common/nede-common.h:471
+msgid "Fill"
+msgstr "Заповнити"
 
-msgid "Balanced"
-msgstr "Баланс"
+#: ../common/nede-common.h:473
+msgid "Stretch"
+msgstr "Розтягнути"
 
-msgid "Performance"
-msgstr "Продуктивність"
+#: ../common/nede-common.h:475
+msgid "Tile"
+msgstr "Мозаїка"
 
-msgid "Volume unavailable (pactl)"
-msgstr "Гучність недоступна (pactl)"
+#: ../common/nede-common.h:476
+msgid "Solid color"
+msgstr "Суцільний колір"
 
-#, c-format
-msgid "Volume: %d%%"
-msgstr "Гучність: %d%%"
+#: ../nedesettings/netpages.h:88 ../panel/panel.c:991
+msgid "No networks found"
+msgstr "Мереж не знайдено"
 
-msgid "Unmute"
-msgstr "Увімкнути звук"
-
-msgid "Mute"
-msgstr "Вимкнути звук"
-
-msgid "No output devices"
-msgstr "Немає пристроїв виводу"
-
-msgid "Volume"
-msgstr "Гучність"
-
-msgid "Output device"
-msgstr "Пристрій виводу"
-
-msgid "Unknown"
-msgstr "Невідомо"
-
-msgid "Charging"
-msgstr "Заряджається"
-
-msgid "Discharging"
-msgstr "Розряджається"
-
-msgid "Full"
-msgstr "Заряджено"
-
-msgid "Not charging"
-msgstr "Не заряджається"
-
-msgid "AC power (no battery)"
-msgstr "Живлення від мережі (без батареї)"
-
-#, c-format
-msgid "Battery: %d%% (%s)"
-msgstr "Батарея: %d%% (%s)"
-
-#, c-format
-msgid "Charge level: %d%%"
-msgstr "Рівень заряду: %d%%"
-
-msgid "Battery low"
-msgstr "Низький заряд батареї"
-
-msgid "No battery detected"
-msgstr "Батарею не виявлено"
-
-msgid "Status"
-msgstr "Стан"
-
-#, c-format
-msgid "%d h %02d min"
-msgstr "%d год %02d хв"
-
-msgid "Until full"
-msgstr "До повного заряду"
-
-msgid "Time left"
-msgstr "Залишилось часу"
-
-msgid "Power source"
-msgstr "Джерело живлення"
-
-msgid "AC adapter"
-msgstr "Мережевий адаптер"
-
-msgid "Battery"
-msgstr "Батарея"
-
-msgid "Health"
-msgstr "Ресурс батареї"
-
-msgid "Cycles"
-msgstr "Цикли"
-
-msgid "Power profile"
-msgstr "Профіль живлення"
-
-msgid "Not connected"
-msgstr "Немає підключення"
-
-#, c-format
-msgid "Wi-Fi: %s"
-msgstr "Wi-Fi: %s"
-
-msgid "Ethernet"
-msgstr "Ethernet"
-
-msgid "Connecting…"
-msgstr "Підключення…"
-
+#: ../nedesettings/netpages.h:103 ../panel/panel.c:912
 msgid "open"
 msgstr "відкрита"
 
-msgid "Wi-Fi is off"
-msgstr "Wi-Fi вимкнено"
+#: ../nedesettings/netpages.h:109 ../nedesettings/netpages.h:437
+msgid "Disconnect"
+msgstr "Від’єднати"
 
+#: ../nedesettings/netpages.h:109 ../nedesettings/netpages.h:239
+#: ../nedesettings/netpages.h:439 ../panel/panel.c:1191
+msgid "Connect"
+msgstr "Підключитися"
+
+#: ../nedesettings/netpages.h:113
+msgid "Forget"
+msgstr "Забути"
+
+#: ../nedesettings/netpages.h:132
+msgid "NetworkManager (nmcli) was not found."
+msgstr "NetworkManager (nmcli) не знайдено."
+
+#: ../nedesettings/netpages.h:139 ../nedesettings/netpages.h:158
+#: ../panel/panel.c:949
 msgid "Could not list networks"
 msgstr "Не вдалося отримати список мереж"
 
+#: ../nedesettings/netpages.h:153 ../panel/panel.c:948 ../panel/panel.c:1119
+#: ../panel/panel.c:1138
+msgid "Wi-Fi is off"
+msgstr "Wi-Fi вимкнено"
+
+#: ../nedesettings/netpages.h:166 ../panel/panel.c:988
 #, c-format
 msgid "Networks found: %u"
 msgstr "Знайдено мереж: %u"
 
-msgid "No networks found"
-msgstr "Мереж не знайдено"
-
+#: ../nedesettings/netpages.h:180 ../nedesettings/netpages.h:487
+#: ../panel/panel.c:998
 msgid "Scanning…"
 msgstr "Сканування…"
 
+#: ../nedesettings/netpages.h:180 ../nedesettings/netpages.h:310
+#: ../nedesettings/netpages.h:317 ../nedesettings/netpages.h:487
+#: ../nedesettings/netpages.h:494 ../panel/panel.c:998 ../panel/panel.c:1163
 msgid "Loading…"
 msgstr "Завантаження…"
 
+#: ../nedesettings/netpages.h:200 ../panel/panel.c:1029
 #, c-format
 msgid "Connected to %s"
 msgstr "Підключено до %s"
 
-msgid "Wrong password? Try again for"
-msgstr "Неправильний пароль? Спробуйте ще раз для"
-
-msgid "Password for"
-msgstr "Пароль для"
-
+#: ../nedesettings/netpages.h:200 ../nedesettings/netpages.h:379
+#: ../panel/panel.c:1038 ../panel/panel.c:1041
 msgid "Connection failed"
 msgstr "Не вдалося підключитися"
 
-msgid "Password required"
-msgstr "Потрібен пароль"
-
-msgid "Unsupported network name"
-msgstr "Непідтримувана назва мережі"
-
-#, c-format
-msgid "Connecting to %s…"
-msgstr "Підключення до %s…"
-
-msgid "Disconnecting…"
-msgstr "Відключення…"
-
-msgid "Rescan"
-msgstr "Сканувати"
-
-msgid "Connect"
-msgstr "Підключитися"
-
-msgid "Applications"
-msgstr "Застосунки"
-
-msgid "Clear trash?"
-msgstr "Очистити смітник?"
-
-msgid "Think twice, you won't be able to recover data."
-msgstr "Подумайте двічі: відновити дані буде неможливо."
-
-#, c-format
-msgid "Clear bin? (%d objects)"
-msgstr "Очистити смітник? (об’єктів: %d)"
-
-msgid "Create folder"
-msgstr "Створити теку"
-
-msgid "Refresh"
-msgstr "Оновити"
-
-msgid "Clear bin?"
-msgstr "Очистити смітник?"
-
-msgid "Open Bin"
-msgstr "Відкрити смітник"
-
-msgid "Bin"
-msgstr "Смітник"
-
-msgid "Authenticating..."
-msgstr "Перевірка автентичності..."
-
-msgid "Authentication Required"
-msgstr "Потрібна автентифікація"
-
-msgid "Authentication is required"
-msgstr "Необхідна автентифікація"
-
-msgid "Password"
-msgstr "Пароль"
-
-msgid "Authenticate"
-msgstr "Підтвердити"
-
-msgid "Authentication failed. Try again."
-msgstr "Не вдалося пройти автентифікацію. Спробуйте ще раз."
-
-msgid "Authentication could not be started."
-msgstr "Не вдалося розпочати автентифікацію."
-
-msgid "v Saved..."
-msgstr "v Збережено..."
-
-msgid "Copied..."
-msgstr "Скопійовано..."
-
-msgid "New ScreenShot..."
-msgstr "Новий знімок..."
-
-msgid "O Shot Again"
-msgstr "O Знімати знову"
-
-msgid "/ Save"
-msgstr "/ Зберегти"
-
-msgid "> Copy"
-msgstr "> Копіювати"
-
-msgid "X Close"
-msgstr "X Закрити"
-
-msgid "ScreenShot saved."
-msgstr "Знімок збережено."
-
-msgid "Shutdown"
-msgstr "Вимкнення"
-
-msgid "Reboot"
-msgstr "Перезавантаження"
-
-msgid "Suspend"
-msgstr "Сон"
-
-msgid "Hibernate"
-msgstr "Гібернація"
-
-msgid "Logout"
-msgstr "Вихід"
-
-msgid "Search applications..."
-msgstr "Пошук застосунків..."
-
-msgid "All"
-msgstr "Усі"
-
-msgid "Dev"
-msgstr "Розробка"
-
-msgid "Graphics"
-msgstr "Графіка"
-
-msgid "Internet"
-msgstr "Інтернет"
-
-msgid "Multimedia"
-msgstr "Мультимедіа"
-
-msgid "Office"
-msgstr "Офіс"
-
-msgid "System"
-msgstr "Система"
-
-msgid "Utility"
-msgstr "Утиліти"
-
-msgid "No applications found"
-msgstr "Застосунки не знайдено"
-
-msgid "Disconnect"
-msgstr "Від’єднати"
-
-msgid "Forget"
-msgstr "Забути"
-
-msgid "NetworkManager (nmcli) was not found."
-msgstr "NetworkManager (nmcli) не знайдено."
-
+#: ../nedesettings/netpages.h:207 ../nedesettings/netpages.h:380
 msgid "Disconnected."
 msgstr "Від’єднано."
 
+#: ../nedesettings/netpages.h:207 ../nedesettings/netpages.h:208
+#: ../nedesettings/netpages.h:209 ../nedesettings/netpages.h:380
+#: ../nedesettings/netpages.h:381 ../nedesettings/netpages.h:382
+#: ../nedesettings/netpages.h:548
 msgid "Operation failed."
 msgstr "Не вдалося виконати операцію."
 
+#: ../nedesettings/netpages.h:208
 msgid "Network forgotten."
 msgstr "Мережу забуто."
 
+#: ../nedesettings/netpages.h:237
 msgid "Wi-Fi password"
 msgstr "Пароль Wi-Fi"
 
+#: ../nedesettings/netpages.h:245
 #, c-format
 msgid "Enter the password for %s"
 msgstr "Введіть пароль для %s"
 
+#: ../nedesettings/netpages.h:256
 msgid "Show password"
 msgstr "Показати пароль"
 
+#: ../nedesettings/netpages.h:273 ../panel/panel.c:1053
+msgid "Unsupported network name"
+msgstr "Непідтримувана назва мережі"
+
+#: ../nedesettings/netpages.h:276 ../panel/panel.c:1056
+#, c-format
+msgid "Connecting to %s…"
+msgstr "Підключення до %s…"
+
+#: ../nedesettings/netpages.h:302 ../nedesettings/netpages.h:405
+#: ../panel/panel.c:1081
+msgid "Disconnecting…"
+msgstr "Відключення…"
+
+#: ../nedesettings/netpages.h:331 ../panel/panel.c:1153
+msgid "Rescan"
+msgstr "Сканувати"
+
+#: ../nedesettings/netpages.h:375
 msgid "Paired, but the device did not connect."
 msgstr "Сполучено, але пристрій не підключився."
 
+#: ../nedesettings/netpages.h:376
 msgid "Paired and connected."
 msgstr "Сполучено та підключено."
 
-msgid "Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
-msgstr "Не вдалося виконати сполучення. Пристрої, яким потрібен PIN-код, сполучайте через bluetoothctl."
+#: ../nedesettings/netpages.h:377
+msgid ""
+"Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
+msgstr ""
+"Не вдалося виконати сполучення. Пристрої, яким потрібен PIN-код, сполучайте "
+"через bluetoothctl."
 
+#: ../nedesettings/netpages.h:379
 msgid "Connected."
 msgstr "Підключено."
 
+#: ../nedesettings/netpages.h:381
 msgid "Device removed."
 msgstr "Пристрій видалено."
 
+#: ../nedesettings/netpages.h:403
 msgid "Pairing…"
 msgstr "Сполучення…"
 
+#: ../nedesettings/netpages.h:404 ../panel/panel.c:861
+msgid "Connecting…"
+msgstr "Підключення…"
+
+#: ../nedesettings/netpages.h:405
 msgid "Removing…"
 msgstr "Видалення…"
 
+#: ../nedesettings/netpages.h:419
 msgid "No devices found. Put the device in pairing mode and scan."
-msgstr "Пристрої не знайдено. Переведіть пристрій у режим сполучення та запустіть пошук."
+msgstr ""
+"Пристрої не знайдено. Переведіть пристрій у режим сполучення та запустіть "
+"пошук."
 
+#: ../nedesettings/netpages.h:433
 msgid "Connected"
 msgstr "Підключено"
 
+#: ../nedesettings/netpages.h:433
 msgid "Paired"
 msgstr "Сполучено"
 
+#: ../nedesettings/netpages.h:433
 msgid "Not paired"
 msgstr "Не сполучено"
 
+#: ../nedesettings/netpages.h:441
 msgid "Pair"
 msgstr "Сполучити"
 
+#: ../nedesettings/netpages.h:443
 msgid "Remove"
 msgstr "Видалити"
 
+#: ../nedesettings/netpages.h:460
 msgid "Bluetooth tools (bluetoothctl) were not found. Install BlueZ."
 msgstr "Утиліту bluetoothctl не знайдено. Встановіть BlueZ."
 
+#: ../nedesettings/netpages.h:466
 msgid "No Bluetooth adapter found."
 msgstr "Адаптер Bluetooth не знайдено."
 
+#: ../nedesettings/netpages.h:476
 msgid "Bluetooth is off"
 msgstr "Bluetooth вимкнено"
 
+#: ../nedesettings/netpages.h:508
 msgid "Scan for devices"
 msgstr "Шукати пристрої"
 
+#: ../nedesettings/netpages.h:601
 msgid "No Bluetooth audio devices are connected."
 msgstr "Немає підключених аудіопристроїв Bluetooth."
 
-msgid "Applying restarts the audio session manager (WirePlumber); sound pauses for a moment."
-msgstr "Під час застосування перезапускається менеджер аудіосесій (WirePlumber); звук ненадовго перерветься."
+#: ../nedesettings/netpages.h:652
+msgid ""
+"Applying restarts the audio session manager (WirePlumber); sound pauses for "
+"a moment."
+msgstr ""
+"Під час застосування перезапускається менеджер аудіосесій (WirePlumber); "
+"звук ненадовго перерветься."
 
+#: ../nedesettings/netpages.h:653
 msgid "These options need WirePlumber 0.5 or newer."
 msgstr "Для цих параметрів потрібен WirePlumber 0.5 або новіший."
 
+#: ../nedesettings/netpages.h:654
 msgid "WirePlumber was not found: these options are not available."
 msgstr "WirePlumber не знайдено: ці параметри недоступні."
 
+#: ../nedesettings/netpages.h:721
 msgid "Audio services restarted."
 msgstr "Аудіослужби перезапущено."
 
+#: ../nedesettings/netpages.h:721
 msgid "Could not restart WirePlumber."
 msgstr "Не вдалося перезапустити WirePlumber."
 
+#: ../nedesettings/netpages.h:731
 msgid "Could not write the WirePlumber configuration."
 msgstr "Не вдалося записати конфігурацію WirePlumber."
 
+#: ../nedesettings/netpages.h:754 ../nedesettings/netpages.h:763
+#: ../panel/panel.c:290 ../panel/panel.c:541
+msgid "Mute"
+msgstr "Вимкнути звук"
+
+#: ../nedesettings/netpages.h:756 ../panel/panel.c:546
+msgid "Output device"
+msgstr "Пристрій виводу"
+
+#: ../nedesettings/netpages.h:765
 msgid "Input device"
 msgstr "Пристрій введення"
 
+#: ../nedesettings/netpages.h:773
 msgid "Use high-quality SBC (SBC-XQ)"
 msgstr "Використовувати SBC підвищеної якості (SBC-XQ)"
 
+#: ../nedesettings/netpages.h:774
 msgid "Don't switch to the headset profile automatically"
 msgstr "Не перемикатися на профіль гарнітури автоматично"
 
+#: ../nedesettings/netpages.h:775
 msgid "Apply and restart audio"
 msgstr "Застосувати та перезапустити звук"
 
+#: ../nedesettings/netpages.h:783
 msgid "Output"
 msgstr "Виведення"
 
+#: ../nedesettings/netpages.h:785
 msgid "Input"
 msgstr "Введення"
 
+#: ../nedesettings/netpages.h:787
 msgid "Bluetooth audio (A2DP)"
 msgstr "Аудіо через Bluetooth (A2DP)"
 
-msgid "A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) enables the microphone but sounds worse. Choose the profile, and with it the codec, for each device."
-msgstr "A2DP забезпечує стереозвук високої якості. Профіль гарнітури (HSP/HFP) вмикає мікрофон, але звучить гірше. Виберіть профіль, а разом із ним і кодек, для кожного пристрою."
+#: ../nedesettings/netpages.h:789
+msgid ""
+"A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) "
+"enables the microphone but sounds worse. Choose the profile, and with it the"
+" codec, for each device."
+msgstr ""
+"A2DP забезпечує стереозвук високої якості. Профіль гарнітури (HSP/HFP) "
+"вмикає мікрофон, але звучить гірше. Виберіть профіль, а разом із ним і "
+"кодек, для кожного пристрою."
 
+#: ../nedesettings/netpages.h:793
 msgid "Bluetooth audio options"
 msgstr "Параметри аудіо Bluetooth"
 
+#: ../panel/panel.c:86
+msgid "Saver"
+msgstr "Економія"
+
+#: ../panel/panel.c:86
+msgid "Balanced"
+msgstr "Баланс"
+
+#: ../panel/panel.c:86
+msgid "Performance"
+msgstr "Продуктивність"
+
+#: ../panel/panel.c:269
+msgid "Volume unavailable (pactl)"
+msgstr "Гучність недоступна (pactl)"
+
+#: ../panel/panel.c:275
+#, c-format
+msgid "Volume: %d%%"
+msgstr "Гучність: %d%%"
+
+#: ../panel/panel.c:290 ../panel/panel.c:541
+msgid "Unmute"
+msgstr "Увімкнути звук"
+
+#: ../panel/panel.c:458
+msgid "No output devices"
+msgstr "Немає пристроїв виводу"
+
+#: ../panel/panel.c:670
+msgid "Unknown"
+msgstr "Невідомо"
+
+#: ../panel/panel.c:671
+msgid "Charging"
+msgstr "Заряджається"
+
+#: ../panel/panel.c:672
+msgid "Discharging"
+msgstr "Розряджається"
+
+#: ../panel/panel.c:673
+msgid "Full"
+msgstr "Заряджено"
+
+#: ../panel/panel.c:674
+msgid "Not charging"
+msgstr "Не заряджається"
+
+#: ../panel/panel.c:681
+msgid "AC power (no battery)"
+msgstr "Живлення від мережі (без батареї)"
+
+#: ../panel/panel.c:705
+#, c-format
+msgid "Battery: %d%% (%s)"
+msgstr "Батарея: %d%% (%s)"
+
+#: ../panel/panel.c:715
+#, c-format
+msgid "Charge level: %d%%"
+msgstr "Рівень заряду: %d%%"
+
+#: ../panel/panel.c:716
+msgid "Battery low"
+msgstr "Низький заряд батареї"
+
+#: ../panel/panel.c:766
+msgid "No battery detected"
+msgstr "Батарею не виявлено"
+
+#: ../panel/panel.c:780
+msgid "Status"
+msgstr "Стан"
+
+#: ../panel/panel.c:783
+#, c-format
+msgid "%d h %02d min"
+msgstr "%d год %02d хв"
+
+#: ../panel/panel.c:784
+msgid "Until full"
+msgstr "До повного заряду"
+
+#: ../panel/panel.c:784
+msgid "Time left"
+msgstr "Залишилось часу"
+
+#: ../panel/panel.c:786
+msgid "Power source"
+msgstr "Джерело живлення"
+
+#: ../panel/panel.c:786
+msgid "AC adapter"
+msgstr "Мережевий адаптер"
+
+#: ../panel/panel.c:789
+msgid "Health"
+msgstr "Ресурс батареї"
+
+#: ../panel/panel.c:793
+msgid "Cycles"
+msgstr "Цикли"
+
+#: ../panel/panel.c:802
+msgid "Power profile"
+msgstr "Профіль живлення"
+
+#: ../panel/panel.c:829
+msgid "Not connected"
+msgstr "Немає підключення"
+
+#: ../panel/panel.c:855
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr "Wi-Fi: %s"
+
+#: ../panel/panel.c:858
+msgid "Ethernet"
+msgstr "Ethernet"
+
+#: ../panel/panel.c:1036
+msgid "Wrong password? Try again for"
+msgstr "Неправильний пароль? Спробуйте ще раз для"
+
+#: ../panel/panel.c:1037
+msgid "Password for"
+msgstr "Пароль для"
+
+#: ../panel/panel.c:1038
+msgid "Password required"
+msgstr "Потрібен пароль"
+
+#: ../panel/panel.c:1518
+msgid "Applications"
+msgstr "Застосунки"
+
+#: ../desktop/desktop.c:143
+msgid "Clear trash?"
+msgstr "Очистити смітник?"
+
+#: ../desktop/desktop.c:145
+msgid "Think twice, you won't be able to recover data."
+msgstr "Подумайте двічі: відновити дані буде неможливо."
+
+#: ../desktop/desktop.c:166
+#, c-format
+msgid "Clear bin? (%d objects)"
+msgstr "Очистити смітник? (об’єктів: %d)"
+
+#: ../desktop/desktop.c:430
+msgid "Create folder"
+msgstr "Створити теку"
+
+#: ../desktop/desktop.c:431
+msgid "Refresh"
+msgstr "Оновити"
+
+#: ../desktop/desktop.c:439
+msgid "Clear bin?"
+msgstr "Очистити смітник?"
+
+#: ../desktop/desktop.c:440
+msgid "Open Bin"
+msgstr "Відкрити смітник"
+
+#: ../desktop/desktop.c:458 ../desktop/desktop.c:467
+msgid "Bin"
+msgstr "Смітник"
+
+#: ../terminal/terminal.c:337
+msgid "Copy"
+msgstr "Копіювати"
+
+#: ../terminal/terminal.c:338
+msgid "Paste"
+msgstr "Вставити"
+
+#: ../terminal/terminal.c:340
+msgid "New tab"
+msgstr "Нова вкладка"
+
+#: ../terminal/terminal.c:341
+msgid "New window"
+msgstr "Нове вікно"
+
+#: ../terminal/terminal.c:342
+msgid "Close tab"
+msgstr "Закрити вкладку"
+
+#: ../terminal/terminal.c:344
+msgid "Terminal settings…"
+msgstr "Налаштування термінала…"
+
+#: ../terminal/terminal.c:425
+msgid "Close this window?"
+msgstr "Закрити це вікно?"
+
+#: ../terminal/terminal.c:426
+#, c-format
+msgid "%d tabs are open in this window."
+msgstr "У цьому вікні відкрито вкладок: %d."
+
+#: ../terminal/terminal.c:430
+msgid "Close"
+msgstr "Закрити"
+
+#: ../common/nede-term.h:19
+msgid "NeDE Dark"
+msgstr "NeDE темна"
+
+#: ../common/nede-term.h:22
+msgid "NeDE Light"
+msgstr "NeDE світла"
+
+#: ../common/nede-term.h:25
+msgid "Solarized Dark"
+msgstr "Solarized темна"
+
+#: ../common/nede-term.h:28
+msgid "Gruvbox Dark"
+msgstr "Gruvbox темна"
+
+#: ../common/nede-term.h:31
+msgid "Classic (black on white)"
+msgstr "Класична (чорне на білому)"
+
+#: ../nedeuac/nedeuac.c:144
+msgid "Authenticating..."
+msgstr "Перевірка автентичності..."
+
+#: ../nedeuac/nedeuac.c:202
+msgid "Authentication Required"
+msgstr "Потрібна автентифікація"
+
+#: ../nedeuac/nedeuac.c:206
+msgid "Authentication is required"
+msgstr "Необхідна автентифікація"
+
+#: ../nedeuac/nedeuac.c:238
+msgid "Password"
+msgstr "Пароль"
+
+#: ../nedeuac/nedeuac.c:253
+msgid "Authenticate"
+msgstr "Підтвердити"
+
+#: ../nedeuac/nedeuac.c:312
+msgid "Authentication failed. Try again."
+msgstr "Не вдалося пройти автентифікацію. Спробуйте ще раз."
+
+#: ../nedeuac/nedeuac.c:317
+msgid "Authentication could not be started."
+msgstr "Не вдалося розпочати автентифікацію."
+
+#: ../nedeshot/nedeshot.c:69
+msgid "v Saved..."
+msgstr "v Збережено..."
+
+#: ../nedeshot/nedeshot.c:92
+msgid "Copied..."
+msgstr "Скопійовано..."
+
+#: ../nedeshot/nedeshot.c:101
+msgid "New ScreenShot..."
+msgstr "Новий знімок..."
+
+#: ../nedeshot/nedeshot.c:136
+msgid "O Shot Again"
+msgstr "O Знімати знову"
+
+#: ../nedeshot/nedeshot.c:140
+msgid "/ Save"
+msgstr "/ Зберегти"
+
+#: ../nedeshot/nedeshot.c:144
+msgid "> Copy"
+msgstr "> Копіювати"
+
+#: ../nedeshot/nedeshot.c:148
+msgid "X Close"
+msgstr "X Закрити"
+
+#: ../nedeshot/nedeshot.c:156
+msgid "ScreenShot saved."
+msgstr "Знімок збережено."
+
+#: ../launcher/nedelauncher:424
+msgid "Shutdown"
+msgstr "Вимкнення"
+
+#: ../launcher/nedelauncher:425
+msgid "Reboot"
+msgstr "Перезавантаження"
+
+#: ../launcher/nedelauncher:426
+msgid "Suspend"
+msgstr "Сон"
+
+#: ../launcher/nedelauncher:427
+msgid "Hibernate"
+msgstr "Гібернація"
+
+#: ../launcher/nedelauncher:428
+msgid "Logout"
+msgstr "Вихід"
+
+#: ../launcher/nedelauncher:480
+msgid "Search applications..."
+msgstr "Пошук застосунків..."
+
+#: ../launcher/nedelauncher:523
+msgid "All"
+msgstr "Усі"
+
+#: ../launcher/nedelauncher:523
+msgid "Dev"
+msgstr "Розробка"
+
+#: ../launcher/nedelauncher:523
+msgid "Graphics"
+msgstr "Графіка"
+
+#: ../launcher/nedelauncher:524
+msgid "Internet"
+msgstr "Інтернет"
+
+#: ../launcher/nedelauncher:524
+msgid "Multimedia"
+msgstr "Мультимедіа"
+
+#: ../launcher/nedelauncher:524
+msgid "Office"
+msgstr "Офіс"
+
+#: ../launcher/nedelauncher:525
+msgid "Utility"
+msgstr "Утиліти"
+
+#: ../launcher/nedelauncher:623
+msgid "No applications found"
+msgstr "Застосунки не знайдено"
+
+#~ msgid "Efficient Desktop Environment"
+#~ msgstr "Ефективне середовище робочого столу"
+
+#~ msgid "Sound"
+#~ msgstr "Звук"

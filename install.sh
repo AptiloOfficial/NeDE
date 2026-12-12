@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # NeDE — Efficient Desktop Environment
-# Universal Installer v0.2.0 (binary compositor + source components)
+# Universal Installer v0.3.0 (binary compositor + source components)
 #
 
 set -e
@@ -15,7 +15,7 @@ CYAN='\033[0;36m'
 NC='\033[0m'
 
 # ============ ПУТИ ============
-NEDE_VERSION="0.2.7b"
+NEDE_VERSION="0.3.0"
 NECOMPOSITOR_VERSION="0.1.0"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BUNDLE_DIR="${SCRIPT_DIR}/compositor"
@@ -200,7 +200,7 @@ install_deps() {
             sudo apt update
             sudo apt install -y --no-install-recommends \
                 build-essential pkg-config gettext brightnessctl \
-                libgtk-3-dev libgtk-layer-shell-dev \
+                libgtk-3-dev libgtk-layer-shell-dev libvte-2.91-dev \
                 libpolkit-gobject-1-dev libpolkit-agent-1-dev libpam0g-dev \
                 lua5.3 lua-lgi lua-filesystem \
                 lightdm lightdm-gtk-greeter \
@@ -217,7 +217,7 @@ install_deps() {
             log_info "$(t installing_deps) (pacman)..."
             sudo pacman -S --needed --noconfirm \
                 base-devel pkgconf gettext brightnessctl \
-                gtk3 gtk-layer-shell \
+                gtk3 gtk-layer-shell vte3 \
                 polkit lua lua-lgi lua-filesystem \
                 lightdm lightdm-gtk-greeter \
                 pipewire pipewire-pulse wireplumber rtkit \
@@ -232,7 +232,7 @@ install_deps() {
             log_info "$(t installing_deps) (dnf)..."
             sudo dnf install -y \
                 gcc make pkgconfig gettext brightnessctl \
-                gtk3-devel gtk-layer-shell-devel \
+                gtk3-devel gtk-layer-shell-devel vte291-devel \
                 polkit-devel pam-devel \
                 lua lua-lgi lua-filesystem \
                 lightdm lightdm-gtk-greeter \
@@ -248,7 +248,7 @@ install_deps() {
             log_info "$(t installing_deps) (zypper)..."
             sudo zypper install -y \
                 gcc make pkg-config gettext-tools brightnessctl \
-                gtk3-devel gtk-layer-shell-devel \
+                gtk3-devel gtk-layer-shell-devel vte-devel \
                 polkit-devel pam-devel \
                 lua53 lua53-lgi lua53-filesystem \
                 lightdm lightdm-gtk-greeter \
@@ -264,7 +264,7 @@ install_deps() {
             log_info "$(t installing_deps) (apk)..."
             sudo apk add \
                 build-base pkgconf \
-                gtk+3.0-dev gtk-layer-shell-dev \
+                gtk+3.0-dev gtk-layer-shell-dev vte3-dev \
                 polkit-dev pam-dev \
                 lua5.3 lua-lgi lua-filesystem \
                 lightdm lightdm-gtk-greeter \
@@ -518,8 +518,12 @@ install_nede() {
     sudo install -Dm755 launcher/nedelauncher   /usr/local/bin/nedelauncher
     sudo install -Dm755 nedeosd/nedeosd         /usr/local/bin/nedeosd
     sudo install -Dm755 nedesettings/nedesettings /usr/local/bin/nedesettings
+    sudo install -Dm755 terminal/nedeterminal   /usr/local/bin/nedeterminal
+    sudo install -Dm755 scripts/nede-wallpaper  /usr/local/bin/nede-wallpaper
     sudo install -Dm644 data/applications/nedesettings.desktop \
         /usr/share/applications/nedesettings.desktop
+    sudo install -Dm644 data/applications/nedeterminal.desktop \
+        /usr/share/applications/nedeterminal.desktop
     # переводы (gettext); без msgfmt .mo не собираются — интерфейс будет на английском
     if ls po/*.mo >/dev/null 2>&1; then
         sudo make -C po install LOCALEDIR=/usr/local/share/locale >/dev/null || \
@@ -575,8 +579,8 @@ EOFDESKTOP
         cat > "$autostart_dir/autostart" << 'EOFAUTO'
 # NeDE autostart
 
-# Wallpaper
-swaybg -i /usr/share/images/desktop-base/default -m fill &
+# Wallpaper (NeDE Settings -> Appearance -> Wallpaper)
+nede-wallpaper &
 
 # Panel
 nedepanel &
@@ -666,7 +670,8 @@ uninstall_nede() {
     sudo rm -f /usr/local/bin/nedeuac
     sudo rm -f /usr/local/bin/nedelauncher
     sudo rm -f /usr/local/bin/nedeosd /usr/local/bin/nedesettings
-    sudo rm -f /usr/share/applications/nedesettings.desktop
+    sudo rm -f /usr/local/bin/nedeterminal /usr/local/bin/nede-wallpaper
+    sudo rm -f /usr/share/applications/nedesettings.desktop /usr/share/applications/nedeterminal.desktop
     sudo make -C po uninstall LOCALEDIR=/usr/local/share/locale >/dev/null 2>&1 || true
     sudo rm -f /usr/local/bin/nepad
     sudo rm -f /usr/local/bin/necompositor

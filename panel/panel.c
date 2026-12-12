@@ -26,7 +26,7 @@
 
 #include "../common/nede-common.h"
 
-#define PANEL_HEIGHT 28
+#define PANEL_HEIGHT (cfg.height)          /* [Panel] height in nede.conf, 24..64 */
 #define POPUP_GAP    4
 #define BAT_SYSFS    "/sys/class/power_supply"
 #define UNUSED       G_GNUC_UNUSED
@@ -72,6 +72,11 @@ typedef struct {
 } PanelState;
 
 static PanelState W;
+
+/* [Panel] section of ~/.config/nede/nede.conf (see NeDE Settings -> Appearance -> Panel) */
+static NedePanelConfig cfg;
+static int icon_px = 16;
+static gboolean panel_at_top(void) { return g_strcmp0(cfg.position, "top") == 0; }
 
 /* "WAYLAND_DISPLAY=<socket>" passed to wlrctl via env(1). Default wayland-0
  * (as in the original panel); override with NEDEPANEL_WL_DISPLAY=<socket>. */
@@ -189,7 +194,7 @@ static char **split_terse(const char *line, int max) {
  * Numbers are written as integers/literals only: printf("%f") would emit a
  * decimal comma in some locales and break the SVG. */
 
-#define ICON_SIZE 16
+#define ICON_SIZE (icon_px)                /* grows with the panel height */
 #define SVG(body) \
     "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' " \
     "stroke='currentColor' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'>" \
@@ -370,8 +375,9 @@ static GtkWidget *popup_open(GtkWidget *anchor, PopupKind kind, int width) {
     gtk_layer_set_namespace(gw, "panel-popup");
     gtk_layer_set_exclusive_zone(gw, -1);
     gtk_layer_set_keyboard_mode(gw, GTK_LAYER_SHELL_KEYBOARD_MODE_ON_DEMAND);
-    gtk_layer_set_anchor(gw, GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
-    gtk_layer_set_margin(gw, GTK_LAYER_SHELL_EDGE_BOTTOM, PANEL_HEIGHT + POPUP_GAP);
+    GtkLayerShellEdge edge = panel_at_top() ? GTK_LAYER_SHELL_EDGE_TOP : GTK_LAYER_SHELL_EDGE_BOTTOM;
+    gtk_layer_set_anchor(gw, edge, TRUE);
+    gtk_layer_set_margin(gw, edge, PANEL_HEIGHT + POPUP_GAP);
 
     /* Align to the button; indicators on the right half grow leftwards. */
     int x = 0, y = 0;
@@ -1339,18 +1345,25 @@ static gboolean update_time(gpointer d UNUSED) {
     struct tm tmv;
     char s[64];
     localtime_r(&raw, &tmv);
-    strftime(s, sizeof s, "%H:%M", &tmv);
+    const char *fmt = cfg.clock_24h ? (cfg.clock_seconds ? "%H:%M:%S" : "%H:%M")
+                                    : (cfg.clock_seconds ? "%I:%M:%S %p" : "%I:%M %p");
+    char tf[48];
+    if (cfg.clock_date) g_snprintf(tf, sizeof tf, "%%a %%d %%b  %s", fmt);
+    else                g_strlcpy(tf, fmt, sizeof tf);
+    strftime(s, sizeof s, tf, &tmv);
     gtk_label_set_text(GTK_LABEL(W.time_label), s);
     return G_SOURCE_CONTINUE;
 }
 
 static gboolean update_indicators(gpointer d UNUSED) {
-    BatInfo b;
-    read_battery(&b);
-    battery_label_update(&b);
-    battery_check_low(&b);
-    network_refresh();
-    volume_refresh();
+    if (cfg.show_battery) {
+        BatInfo b;
+        read_battery(&b);
+        battery_label_update(&b);
+        battery_check_low(&b);
+    }
+    if (cfg.show_network) network_refresh();
+    if (cfg.show_volume)  volume_refresh();
     return G_SOURCE_CONTINUE;
 }
 
@@ -1407,6 +1420,31 @@ static void apply_css(void) {
                                               GTK_STYLE_PROVIDER(provider),
                                               GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
     g_object_unref(provider);          /* the screen keeps its own reference; loaded once */
+
+    /* settings-dependent part: font size follows the height, border faces the screen */
+    int fs = CLAMP(11 + (cfg.height - 28) / 6, 11, 17);
+    char *extra = g_strdup_printf(
+        "label { font-size: %dpx; }"
+        "#time-button { font-size: %dpx; }"
+        "#indicator-button { font-size: %dpx; }"
+        "%s",
+        fs, fs + 1, fs,
+        panel_at_top()
+            ? "window { border-top: none; border-bottom: 1px solid alpha(@theme_fg_color, 0.1); }"
+              "window.popup { border: 1px solid alpha(@theme_fg_color, 0.2); }"
+              "window.popup label { font-size: 13px; }"
+              "window.popup label.dim-label { font-size: 12px; }"
+              "window.popup label.big { font-size: 30px; }"
+            : "window.popup label { font-size: 13px; }"
+              "window.popup label.dim-label { font-size: 12px; }"
+              "window.popup label.big { font-size: 30px; }");
+    GtkCssProvider *p2 = gtk_css_provider_new();
+    gtk_css_provider_load_from_data(p2, extra, -1, NULL);
+    gtk_style_context_add_provider_for_screen(gdk_screen_get_default(),
+                                              GTK_STYLE_PROVIDER(p2),
+                                              GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
+    g_object_unref(p2);
+    g_free(extra);
 }
 
 /* ====================================================================== */
@@ -1437,6 +1475,11 @@ int main(int argc, char **argv) {
     nede_i18n_init();           /* language from ~/.config/nede/nede.conf */
     gtk_disable_setlocale();    /* nede_i18n_init() already called setlocale() */
     gtk_init(&argc, &argv);
+
+    GKeyFile *kf = nede_config_load();
+    nede_panel_config_load(kf, &cfg);
+    g_key_file_free(kf);
+    icon_px = CLAMP(cfg.height - 12, 16, 28);
     apply_css();
 
     const char *wl = g_getenv("NEDEPANEL_WL_DISPLAY");
@@ -1453,7 +1496,8 @@ int main(int argc, char **argv) {
 
     gtk_layer_init_for_window(GTK_WINDOW(window));
     gtk_layer_set_layer(GTK_WINDOW(window), GTK_LAYER_SHELL_LAYER_TOP);
-    gtk_layer_set_anchor(GTK_WINDOW(window), GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
+    gtk_layer_set_anchor(GTK_WINDOW(window),
+                         panel_at_top() ? GTK_LAYER_SHELL_EDGE_TOP : GTK_LAYER_SHELL_EDGE_BOTTOM, TRUE);
     gtk_layer_set_anchor(GTK_WINDOW(window), GTK_LAYER_SHELL_EDGE_LEFT, TRUE);
     gtk_layer_set_anchor(GTK_WINDOW(window), GTK_LAYER_SHELL_EDGE_RIGHT, TRUE);
     gtk_layer_set_exclusive_zone(GTK_WINDOW(window), PANEL_HEIGHT);
@@ -1486,12 +1530,17 @@ int main(int argc, char **argv) {
     gtk_box_pack_end(GTK_BOX(box), right, FALSE, FALSE, 0);
 
     GtkWidget *vol_btn = make_indicator(right, &W.volume_icon, G_CALLBACK(show_volume_popup));
+    GtkWidget *bat_btn, *net_btn;
     gtk_widget_add_events(vol_btn, GDK_SCROLL_MASK | GDK_SMOOTH_SCROLL_MASK);
     g_signal_connect(vol_btn, "scroll-event", G_CALLBACK(on_volume_scroll), NULL);
     g_signal_connect(vol_btn, "button-press-event", G_CALLBACK(on_volume_press), NULL);
 
-    make_indicator(right, &W.battery_icon, G_CALLBACK(show_battery_popup));
-    make_indicator(right, &W.network_icon, G_CALLBACK(show_network_popup));
+    bat_btn = make_indicator(right, &W.battery_icon, G_CALLBACK(show_battery_popup));
+    net_btn = make_indicator(right, &W.network_icon, G_CALLBACK(show_network_popup));
+    /* hidden indicators are created anyway (the update code writes to them) but never shown */
+    GtkWidget *ind[3] = { vol_btn, bat_btn, net_btn };
+    gboolean want[3] = { cfg.show_volume, cfg.show_battery, cfg.show_network };
+    for (int i = 0; i < 3; i++) gtk_widget_set_no_show_all(ind[i], !want[i]);
     volume_ui_update();                       /* placeholders until the first refresh */
     svg_set(W.network_icon, ICON_NET_OFF);
 
@@ -1518,5 +1567,6 @@ int main(int argc, char **argv) {
 
     g_free(W.last_windows);
     g_free(wlr_env);
+    nede_panel_config_clear(&cfg);
     return 0;
 }

@@ -364,7 +364,7 @@ local function create_launcher()
     -- ===== ЗАГОЛОВОК =====
     local header = Gtk.Box {
         orientation = Gtk.Orientation.HORIZONTAL,
-        spacing = 10
+        spacing = 6
     }
     header:set_margin_top(14)
     header:set_margin_bottom(12)
@@ -401,6 +401,20 @@ local function create_launcher()
         hexpand = true
     }
     title_label:override_font(Pango.FontDescription("bold 13"))
+
+    -- Кнопка настроек
+    local settings_btn = Gtk.Button {
+        label = "⚙",
+        relief = Gtk.ReliefStyle.NONE,
+        halign = Gtk.Align.END,
+        tooltip_text = tr("Settings")
+    }
+    settings_btn:set_size_request(30, 30)
+    settings_btn:get_style_context():add_class("settings-btn")
+    settings_btn.on_clicked = function()
+        os.execute("nedesettings &")
+        window:destroy()
+    end
 
     -- Кнопка питания
     local power_btn = Gtk.Button {
@@ -459,6 +473,7 @@ local function create_launcher()
     title_box:pack_start(logo_box, false, false, 0)
     title_box:pack_start(title_label, true, true, 0)
     header:pack_start(title_box, true, true, 0)
+    header:pack_start(settings_btn, false, false, 0)
     header:pack_start(power_btn, false, false, 0)
     header:pack_start(close_btn, false, false, 0)
 
@@ -782,6 +797,17 @@ local function create_launcher()
         .close-btn:hover {
             background-color: rgba(255, 100, 100, 0.2);
             color: #ff6b6b;
+        }
+        .settings-btn {
+            border-radius: 100%;
+            padding: 4px;
+            min-width: 30px;
+            min-height: 30px;
+            color: #cdd6f4;
+        }
+        .settings-btn:hover {
+            background-color: rgba(137, 180, 250, 0.2);
+            color: #89b4fa;
         }
         .power-btn {
             border-radius: 100%;

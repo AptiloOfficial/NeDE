@@ -30,7 +30,7 @@
 #define LOCALEDIR "/usr/local/share/locale"
 #endif
 #ifndef NEDE_VERSION
-#define NEDE_VERSION "0.2.0"
+#define NEDE_VERSION "0.3.0"
 #endif
 
 #define NEDE_GETTEXT_DOMAIN "nede"
@@ -403,6 +403,154 @@ static inline gboolean nede_lf_save(NedeLineFile *lf) {
     g_string_free(s, TRUE);
     g_free(dir);
     return ok;
+}
+
+/* ====================================================================== */
+/*  PANEL CONFIG  ([Panel] section of nede.conf)                          */
+/* ====================================================================== */
+
+typedef struct {
+    char    *position;          /* "bottom" | "top"                       */
+    int      height;            /* px, 24..64                             */
+    gboolean clock_24h;
+    gboolean clock_seconds;
+    gboolean clock_date;        /* weekday + date before the time         */
+    gboolean show_volume, show_battery, show_network;
+} NedePanelConfig;
+
+static inline void nede_panel_config_defaults(NedePanelConfig *c) {
+    c->position = g_strdup("bottom");
+    c->height = 28;
+    c->clock_24h = TRUE;
+    c->clock_seconds = FALSE;
+    c->clock_date = FALSE;
+    c->show_volume = c->show_battery = c->show_network = TRUE;
+}
+
+static inline void nede_panel_config_clear(NedePanelConfig *c) {
+    g_free(c->position);
+    c->position = NULL;
+}
+
+/* Fills *c; any previous c->position is NOT freed. */
+static inline void nede_panel_config_load(GKeyFile *kf, NedePanelConfig *c) {
+    c->position = nede_cfg_str(kf, "Panel", "position", "bottom");
+    if (g_strcmp0(c->position, "top") != 0 && g_strcmp0(c->position, "bottom") != 0) {
+        g_free(c->position);
+        c->position = g_strdup("bottom");
+    }
+    c->height        = NEDE_CLAMP(nede_cfg_int(kf, "Panel", "height", 28), 24, 64);
+    c->clock_24h     = nede_cfg_bool(kf, "Panel", "clock_24h", TRUE);
+    c->clock_seconds = nede_cfg_bool(kf, "Panel", "clock_seconds", FALSE);
+    c->clock_date    = nede_cfg_bool(kf, "Panel", "clock_date", FALSE);
+    c->show_volume   = nede_cfg_bool(kf, "Panel", "show_volume", TRUE);
+    c->show_battery  = nede_cfg_bool(kf, "Panel", "show_battery", TRUE);
+    c->show_network  = nede_cfg_bool(kf, "Panel", "show_network", TRUE);
+}
+
+static inline void nede_panel_config_store(GKeyFile *kf, const NedePanelConfig *c) {
+    g_key_file_set_string (kf, "Panel", "position",
+                           g_strcmp0(c->position, "top") == 0 ? "top" : "bottom");
+    g_key_file_set_integer(kf, "Panel", "height", NEDE_CLAMP(c->height, 24, 64));
+    g_key_file_set_boolean(kf, "Panel", "clock_24h", c->clock_24h);
+    g_key_file_set_boolean(kf, "Panel", "clock_seconds", c->clock_seconds);
+    g_key_file_set_boolean(kf, "Panel", "clock_date", c->clock_date);
+    g_key_file_set_boolean(kf, "Panel", "show_volume", c->show_volume);
+    g_key_file_set_boolean(kf, "Panel", "show_battery", c->show_battery);
+    g_key_file_set_boolean(kf, "Panel", "show_network", c->show_network);
+}
+
+/* ====================================================================== */
+/*  DESKTOP CONFIG  ([Desktop] section of nede.conf)                      */
+/* ====================================================================== */
+
+/* swaybg -m values. "solid_color" paints wallpaper_color only. */
+typedef struct { const char *id; const char *label; } NedeWallMode;
+
+static const NedeWallMode NEDE_WALL_MODES[] = {
+    { "fill",        N_("Fill")        },
+    { "fit",         N_("Fit")         },
+    { "stretch",     N_("Stretch")     },
+    { "center",      N_("Center")      },
+    { "tile",        N_("Tile")        },
+    { "solid_color", N_("Solid color") },
+    { NULL, NULL }
+};
+
+typedef struct {
+    gboolean show_icons;        /* .desktop files from ~/Desktop          */
+    gboolean show_trash;
+    gboolean show_labels;
+    int      icon_size;         /* px, 32..128                            */
+    int      columns;           /* 1..8                                   */
+    char    *label_color;       /* "#rrggbb"                              */
+    char    *wallpaper;         /* path, "" = system default              */
+    char    *wallpaper_mode;    /* one of NEDE_WALL_MODES                 */
+    char    *wallpaper_color;   /* "#rrggbb", background / solid colour   */
+} NedeDesktopConfig;
+
+/* "#rgb" / "#rrggbb" only: the value ends up in CSS and on a command line */
+static inline gboolean nede_hex_color_valid(const char *s) {
+    if (!s || s[0] != '#') return FALSE;
+    gsize n = strlen(s);
+    if (n != 4 && n != 7) return FALSE;
+    for (gsize i = 1; i < n; i++)
+        if (!g_ascii_isxdigit(s[i])) return FALSE;
+    return TRUE;
+}
+
+static inline gboolean nede_wall_mode_valid(const char *id) {
+    for (const NedeWallMode *m = NEDE_WALL_MODES; m->id; m++)
+        if (g_strcmp0(m->id, id) == 0) return TRUE;
+    return FALSE;
+}
+
+static inline void nede_desktop_config_defaults(NedeDesktopConfig *c) {
+    c->show_icons = c->show_trash = c->show_labels = TRUE;
+    c->icon_size = 64;
+    c->columns = 4;
+    c->label_color = g_strdup("#cdd6f4");
+    c->wallpaper = g_strdup("");
+    c->wallpaper_mode = g_strdup("fill");
+    c->wallpaper_color = g_strdup("#113344");
+}
+
+static inline void nede_desktop_config_clear(NedeDesktopConfig *c) {
+    g_free(c->label_color);     c->label_color = NULL;
+    g_free(c->wallpaper);       c->wallpaper = NULL;
+    g_free(c->wallpaper_mode);  c->wallpaper_mode = NULL;
+    g_free(c->wallpaper_color); c->wallpaper_color = NULL;
+}
+
+/* Fills *c; any previous strings are NOT freed. */
+static inline void nede_desktop_config_load(GKeyFile *kf, NedeDesktopConfig *c) {
+    c->show_icons  = nede_cfg_bool(kf, "Desktop", "show_icons", TRUE);
+    c->show_trash  = nede_cfg_bool(kf, "Desktop", "show_trash", TRUE);
+    c->show_labels = nede_cfg_bool(kf, "Desktop", "show_labels", TRUE);
+    c->icon_size   = NEDE_CLAMP(nede_cfg_int(kf, "Desktop", "icon_size", 64), 32, 128);
+    c->columns     = NEDE_CLAMP(nede_cfg_int(kf, "Desktop", "columns", 4), 1, 8);
+    c->label_color = nede_cfg_str(kf, "Desktop", "label_color", "#cdd6f4");
+    if (!nede_hex_color_valid(c->label_color)) { g_free(c->label_color); c->label_color = g_strdup("#cdd6f4"); }
+    c->wallpaper = nede_cfg_str(kf, "Desktop", "wallpaper", "");
+    c->wallpaper_mode = nede_cfg_str(kf, "Desktop", "wallpaper_mode", "fill");
+    if (!nede_wall_mode_valid(c->wallpaper_mode)) { g_free(c->wallpaper_mode); c->wallpaper_mode = g_strdup("fill"); }
+    c->wallpaper_color = nede_cfg_str(kf, "Desktop", "wallpaper_color", "#113344");
+    if (!nede_hex_color_valid(c->wallpaper_color)) { g_free(c->wallpaper_color); c->wallpaper_color = g_strdup("#113344"); }
+}
+
+static inline void nede_desktop_config_store(GKeyFile *kf, const NedeDesktopConfig *c) {
+    g_key_file_set_boolean(kf, "Desktop", "show_icons", c->show_icons);
+    g_key_file_set_boolean(kf, "Desktop", "show_trash", c->show_trash);
+    g_key_file_set_boolean(kf, "Desktop", "show_labels", c->show_labels);
+    g_key_file_set_integer(kf, "Desktop", "icon_size", NEDE_CLAMP(c->icon_size, 32, 128));
+    g_key_file_set_integer(kf, "Desktop", "columns", NEDE_CLAMP(c->columns, 1, 8));
+    g_key_file_set_string (kf, "Desktop", "label_color",
+                           nede_hex_color_valid(c->label_color) ? c->label_color : "#cdd6f4");
+    g_key_file_set_string (kf, "Desktop", "wallpaper", c->wallpaper ? c->wallpaper : "");
+    g_key_file_set_string (kf, "Desktop", "wallpaper_mode",
+                           nede_wall_mode_valid(c->wallpaper_mode) ? c->wallpaper_mode : "fill");
+    g_key_file_set_string (kf, "Desktop", "wallpaper_color",
+                           nede_hex_color_valid(c->wallpaper_color) ? c->wallpaper_color : "#113344");
 }
 
 #endif /* NEDE_COMMON_H */

@@ -7,7 +7,7 @@ APPDIR = $(PREFIX)/share/applications
 BINDIR = $(PREFIX)/bin
 WAYLAND_SESSIONS = $(PREFIX)/share/wayland-sessions
 
-VERSION = 0.2.0
+VERSION = 0.3.0
 PACKAGE = nede-$(VERSION)
 
 all: components
@@ -31,6 +31,9 @@ components:
 	@echo "=== Building NeDE OSD ==="
 	@$(MAKE) -C nedeosd LOCALEDIR=$(LOCALEDIR) NEDE_VERSION=$(VERSION)
 	@echo ""
+	@echo "=== Building NeDE Terminal ==="
+	@$(MAKE) -C terminal LOCALEDIR=$(LOCALEDIR) NEDE_VERSION=$(VERSION)
+	@echo ""
 	@echo "=== Building NeDE Settings ==="
 	@$(MAKE) -C nedesettings LOCALEDIR=$(LOCALEDIR) NEDE_VERSION=$(VERSION)
 	@echo ""
@@ -50,6 +53,10 @@ install: all
 	install -Dm755 launcher/nedelauncher        $(DESTDIR)$(BINDIR)/nedelauncher
 	install -Dm755 nedeosd/nedeosd              $(DESTDIR)$(BINDIR)/nedeosd
 	install -Dm755 nedesettings/nedesettings    $(DESTDIR)$(BINDIR)/nedesettings
+	install -Dm755 terminal/nedeterminal        $(DESTDIR)$(BINDIR)/nedeterminal
+	install -Dm755 scripts/nede-wallpaper       $(DESTDIR)$(BINDIR)/nede-wallpaper
+	install -Dm644 data/applications/nedeterminal.desktop \
+		$(DESTDIR)$(APPDIR)/nedeterminal.desktop
 	install -Dm644 data/applications/nedesettings.desktop \
 		$(DESTDIR)$(APPDIR)/nedesettings.desktop
 	-$(MAKE) -C po install LOCALEDIR=$(LOCALEDIR) DESTDIR=$(DESTDIR)
@@ -73,7 +80,8 @@ uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/nedeuac
 	rm -f $(DESTDIR)$(BINDIR)/nedelauncher
 	rm -f $(DESTDIR)$(BINDIR)/nedeosd $(DESTDIR)$(BINDIR)/nedesettings
-	rm -f $(DESTDIR)$(APPDIR)/nedesettings.desktop
+	rm -f $(DESTDIR)$(BINDIR)/nedeterminal $(DESTDIR)$(BINDIR)/nede-wallpaper
+	rm -f $(DESTDIR)$(APPDIR)/nedesettings.desktop $(DESTDIR)$(APPDIR)/nedeterminal.desktop
 	-$(MAKE) -C po uninstall LOCALEDIR=$(LOCALEDIR) DESTDIR=$(DESTDIR)
 	rm -f $(DESTDIR)$(WAYLAND_SESSIONS)/nede.desktop
 	@echo "✓ NeDE uninstalled"
@@ -87,6 +95,7 @@ clean:
 	@$(MAKE) -C launcher clean
 	@$(MAKE) -C nedeosd clean
 	@$(MAKE) -C nedesettings clean
+	@$(MAKE) -C terminal clean
 	@$(MAKE) -C po clean
 
 dist: clean
@@ -100,6 +109,7 @@ dist: clean
 		--exclude='nedeshot/nedess' \
 		--exclude='nedeosd/nedeosd' \
 		--exclude='nedesettings/nedesettings' \
+		--exclude='terminal/nedeterminal' \
 		--exclude='po/*.mo' \
 		--exclude='nedeuac/nedeuac' \
 		.

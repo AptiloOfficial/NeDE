@@ -1,738 +1,1426 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: NeDE 0.2.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-12 17:19+0000\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+#: ../nedesettings/settings.c:52
 msgid "Active title bar"
 msgstr "Заголовок активного окна"
 
+#: ../nedesettings/settings.c:53
 msgid "Inactive title bar"
 msgstr "Заголовок неактивного окна"
 
+#: ../nedesettings/settings.c:54
 msgid "Active title text"
 msgstr "Текст заголовка активного окна"
 
+#: ../nedesettings/settings.c:55
 msgid "Inactive title text"
 msgstr "Текст заголовка неактивного окна"
 
+#: ../nedesettings/settings.c:56
 msgid "Active window border"
 msgstr "Рамка активного окна"
 
+#: ../nedesettings/settings.c:57
 msgid "Inactive window border"
 msgstr "Рамка неактивного окна"
 
+#: ../nedesettings/settings.c:61
 msgid "Background"
 msgstr "Фон"
 
+#: ../nedesettings/settings.c:62
 msgid "Border"
 msgstr "Рамка"
 
+#: ../nedesettings/settings.c:63
 msgid "Text"
 msgstr "Текст"
 
+#: ../nedesettings/settings.c:69
 msgid "No switching shortcut"
 msgstr "Без сочетания клавиш"
 
+#: ../nedesettings/settings.c:70
 msgid "Alt + Shift"
 msgstr "Alt + Shift"
 
+#: ../nedesettings/settings.c:71
 msgid "Ctrl + Shift"
 msgstr "Ctrl + Shift"
 
+#: ../nedesettings/settings.c:72
 msgid "Super + Space"
 msgstr "Super + Пробел"
 
+#: ../nedesettings/settings.c:73
 msgid "Alt + Space"
 msgstr "Alt + Пробел"
 
+#: ../nedesettings/settings.c:74
 msgid "Caps Lock"
 msgstr "Caps Lock"
 
+#: ../nedesettings/settings.c:77
 msgid "Small"
 msgstr "Маленький"
 
+#: ../nedesettings/settings.c:77
 msgid "Medium"
 msgstr "Средний"
 
+#: ../nedesettings/settings.c:77
 msgid "Large"
 msgstr "Большой"
 
+#: ../nedesettings/settings.c:311
 msgid "Media keys are set up."
 msgstr "Медиа-клавиши настроены."
 
+#: ../nedesettings/settings.c:312
 msgid "rc.xml already binds some media keys. Edit it manually to use nedeosd."
-msgstr "В rc.xml уже назначены некоторые медиа-клавиши. Чтобы использовать nedeosd, отредактируйте файл вручную."
+msgstr ""
+"В rc.xml уже назначены некоторые медиа-клавиши. Чтобы использовать nedeosd, "
+"отредактируйте файл вручную."
 
-msgid "Media keys are not set up: the volume, brightness and microphone keys will not show the OSD."
-msgstr "Медиа-клавиши не настроены: клавиши громкости, яркости и микрофона не будут показывать OSD."
+#: ../nedesettings/settings.c:313
+msgid ""
+"Media keys are not set up: the volume, brightness and microphone keys will "
+"not show the OSD."
+msgstr ""
+"Медиа-клавиши не настроены: клавиши громкости, яркости и микрофона не будут "
+"показывать OSD."
 
+#: ../nedesettings/settings.c:322
 msgid "Media keys configured."
 msgstr "Медиа-клавиши настроены."
 
+#: ../nedesettings/settings.c:324
 msgid "Could not update rc.xml."
 msgstr "Не удалось обновить rc.xml."
 
+#: ../nedesettings/settings.c:382
 msgid "Border width (px)"
 msgstr "Толщина рамки (px)"
 
+#: ../nedesettings/settings.c:385 ../nedesettings/settings.c:610
 msgid "Windows"
 msgstr "Окна"
 
+#: ../nedesettings/settings.c:388
 msgid "Applied immediately by reloading the compositor."
 msgstr "Применяется сразу — композитор перечитывает конфигурацию."
 
-msgid "Appearance"
-msgstr "Оформление"
+#: ../nedesettings/settings.c:436
+msgid "Choose a wallpaper"
+msgstr "Выберите обои"
 
+#: ../nedesettings/settings.c:438
+msgid "Images"
+msgstr "Изображения"
+
+#: ../nedesettings/settings.c:444
+msgid "Use system default"
+msgstr "Как в системе"
+
+#: ../nedesettings/settings.c:457 ../nedesettings/settings.c:463
+msgid "Background color"
+msgstr "Цвет фона"
+
+#: ../nedesettings/settings.c:461
+msgid "Image"
+msgstr "Изображение"
+
+#: ../nedesettings/settings.c:462 ../common/nede-common.h:472
+msgid "Fit"
+msgstr "Режим"
+
+#: ../nedesettings/settings.c:466 ../nedesettings/settings.c:611
+msgid "Wallpaper"
+msgstr "Обои"
+
+#: ../nedesettings/settings.c:470
+msgid "The color shows around the image and when \"Solid color\" is chosen."
+msgstr "Цвет виден вокруг изображения и при выборе «Сплошной цвет»."
+
+#: ../nedesettings/settings.c:481
+msgid "Bottom"
+msgstr "Снизу"
+
+#: ../nedesettings/settings.c:482
+msgid "Top"
+msgstr "Сверху"
+
+#: ../nedesettings/settings.c:483
+msgid "Panel position"
+msgstr "Положение панели"
+
+#: ../nedesettings/settings.c:485
+msgid "Panel height (px)"
+msgstr "Высота панели (px)"
+
+#: ../nedesettings/settings.c:488
+msgid "24-hour clock"
+msgstr "24-часовой формат"
+
+#: ../nedesettings/settings.c:490
+msgid "Show seconds"
+msgstr "Показывать секунды"
+
+#: ../nedesettings/settings.c:492
+msgid "Show date"
+msgstr "Показывать дату"
+
+#: ../nedesettings/settings.c:495 ../nedesettings/netpages.h:757
+#: ../nedesettings/netpages.h:766 ../panel/panel.c:525
+msgid "Volume"
+msgstr "Громкость"
+
+#: ../nedesettings/settings.c:497 ../panel/panel.c:786
+msgid "Battery"
+msgstr "Батарея"
+
+#: ../nedesettings/settings.c:499
+msgid "Network"
+msgstr "Сеть"
+
+#: ../nedesettings/settings.c:502
+msgid "Position and size"
+msgstr "Положение и размер"
+
+#: ../nedesettings/settings.c:504
+msgid "Clock"
+msgstr "Часы"
+
+#: ../nedesettings/settings.c:506
+msgid "Indicators"
+msgstr "Индикаторы"
+
+#: ../nedesettings/settings.c:509
+msgid "The panel restarts when you press Apply."
+msgstr "Панель перезапустится при нажатии «Применить»."
+
+#: ../nedesettings/settings.c:519
+msgid "Show icons from the Desktop folder"
+msgstr "Показывать значки из папки «Рабочий стол»"
+
+#: ../nedesettings/settings.c:521
+msgid "Show the Bin"
+msgstr "Показывать корзину"
+
+#: ../nedesettings/settings.c:523
+msgid "Show icon names"
+msgstr "Показывать подписи значков"
+
+#: ../nedesettings/settings.c:526
+msgid "Icon size (px)"
+msgstr "Размер значков (px)"
+
+#: ../nedesettings/settings.c:528
+msgid "Icons per row"
+msgstr "Значков в строке"
+
+#: ../nedesettings/settings.c:530 ../nedesettings/settings.c:531
+msgid "Icon name color"
+msgstr "Цвет подписей значков"
+
+#: ../nedesettings/settings.c:534
+msgid "Desktop icons"
+msgstr "Значки рабочего стола"
+
+#: ../nedesettings/settings.c:536
+msgid "Size and layout"
+msgstr "Размер и расположение"
+
+#: ../nedesettings/settings.c:539
+msgid "The desktop restarts when you press Apply."
+msgstr "Рабочий стол перезапустится при нажатии «Применить»."
+
+#: ../nedesettings/settings.c:551
+msgid "Could not start nedeterminal."
+msgstr "Не удалось запустить nedeterminal."
+
+#: ../nedesettings/settings.c:561
+msgid "Terminal font"
+msgstr "Шрифт терминала"
+
+#: ../nedesettings/settings.c:562
+msgid "Font"
+msgstr "Шрифт"
+
+#: ../nedesettings/settings.c:567
+msgid "Color scheme"
+msgstr "Цветовая схема"
+
+#: ../nedesettings/settings.c:570
+msgid "Background opacity (%)"
+msgstr "Непрозрачность фона (%)"
+
+#: ../nedesettings/settings.c:573
+msgid "Block"
+msgstr "Блок"
+
+#: ../nedesettings/settings.c:574
+msgid "Bar"
+msgstr "Черта"
+
+#: ../nedesettings/settings.c:575
+msgid "Underline"
+msgstr "Подчёркивание"
+
+#: ../nedesettings/settings.c:576
+msgid "Cursor shape"
+msgstr "Форма курсора"
+
+#: ../nedesettings/settings.c:579
+msgid "Blinking cursor"
+msgstr "Мигающий курсор"
+
+#: ../nedesettings/settings.c:582
+msgid "Scrollback (lines)"
+msgstr "История прокрутки (строк)"
+
+#: ../nedesettings/settings.c:587
+msgid "Shell"
+msgstr "Оболочка"
+
+#: ../nedesettings/settings.c:590
+msgid "Ask before closing a window with several tabs"
+msgstr "Спрашивать перед закрытием окна с несколькими вкладками"
+
+#: ../nedesettings/settings.c:592
+msgid "Open terminal"
+msgstr "Открыть терминал"
+
+#: ../nedesettings/settings.c:597
+msgid "Look"
+msgstr "Внешний вид"
+
+#: ../nedesettings/settings.c:599
+msgid "Behavior"
+msgstr "Поведение"
+
+#: ../nedesettings/settings.c:603
+msgid ""
+"Open terminals follow these settings right after you press Apply. The shell "
+"is used for new tabs."
+msgstr ""
+"Открытые терминалы применяют настройки сразу после нажатия «Применить». "
+"Оболочка используется для новых вкладок."
+
+#: ../nedesettings/settings.c:609 ../nedesettings/settings.c:2056
+msgid "Appearance and personalization"
+msgstr "Оформление и персонализация"
+
+#: ../nedesettings/settings.c:612
+msgid "Panel"
+msgstr "Панель"
+
+#: ../nedesettings/settings.c:613
+msgid "Desktop"
+msgstr "Рабочий стол"
+
+#: ../nedesettings/settings.c:614 ../terminal/terminal.c:139
+#: ../terminal/terminal.c:218 ../terminal/terminal.c:481
+msgid "Terminal"
+msgstr "Терминал"
+
+#: ../nedesettings/settings.c:624
 msgid "Keyboard layouts"
 msgstr "Раскладки клавиатуры"
 
+#: ../nedesettings/settings.c:630
 msgid "Switch layout with"
 msgstr "Переключать раскладку"
 
-msgid "Layouts are XKB codes separated by commas, for example: us,ru,de. Changes take effect after you log in again."
-msgstr "Раскладки задаются кодами XKB через запятую, например: us,ru,de. Изменения вступят в силу после повторного входа в систему."
+#: ../nedesettings/settings.c:635
+msgid ""
+"Layouts are XKB codes separated by commas, for example: us,ru,de. Changes "
+"take effect after you log in again."
+msgstr ""
+"Раскладки задаются кодами XKB через запятую, например: us,ru,de. Изменения "
+"вступят в силу после повторного входа в систему."
 
+#: ../nedesettings/settings.c:637 ../nedesettings/settings.c:2060
 msgid "Keyboard"
 msgstr "Клавиатура"
 
+#: ../nedesettings/settings.c:647
 msgid "Show on-screen display"
 msgstr "Показывать экранные уведомления"
 
+#: ../nedesettings/settings.c:652
 msgid "Position"
 msgstr "Положение"
 
+#: ../nedesettings/settings.c:659
 msgid "Size"
 msgstr "Размер"
 
+#: ../nedesettings/settings.c:662
 msgid "Show percentage"
 msgstr "Показывать проценты"
 
+#: ../nedesettings/settings.c:665
 msgid "Display time (ms)"
 msgstr "Время показа (мс)"
 
+#: ../nedesettings/settings.c:668
 msgid "Volume step (%)"
 msgstr "Шаг громкости (%)"
 
+#: ../nedesettings/settings.c:671
 msgid "Brightness step (%)"
 msgstr "Шаг яркости (%)"
 
+#: ../nedesettings/settings.c:674
 msgid "Maximum volume (%)"
 msgstr "Максимальная громкость (%)"
 
+#: ../nedesettings/settings.c:676
 msgid "Preview"
 msgstr "Предпросмотр"
 
+#: ../nedesettings/settings.c:681
 msgid "Set up media keys"
 msgstr "Настроить медиа-клавиши"
 
+#: ../nedesettings/settings.c:690
 msgid "Volume and brightness popup"
 msgstr "Всплывашка громкости и яркости"
 
+#: ../nedesettings/settings.c:693
 msgid "Media keys"
 msgstr "Медиа-клавиши"
 
+#: ../nedesettings/settings.c:696
 msgid "Window switcher (Alt+Tab)"
 msgstr "Переключение окон (Alt+Tab)"
 
+#: ../nedesettings/settings.c:698 ../nedesettings/settings.c:2061
 msgid "On-screen display"
 msgstr "Экранные уведомления (OSD)"
 
+#: ../nedesettings/settings.c:704
 msgid "System default"
 msgstr "Как в системе"
 
+#: ../nedesettings/settings.c:707
 msgid "Interface language"
 msgstr "Язык интерфейса"
 
-msgid "Applies to all NeDE programs. Settings restarts itself when the language changes; the panel and desktop use the new language after you log in again."
-msgstr "Действует для всех программ NeDE. Настройки перезапускаются сами при смене языка; панель и рабочий стол перейдут на новый язык после повторного входа в систему."
+#: ../nedesettings/settings.c:712
+msgid ""
+"Applies to all NeDE programs. Settings restarts itself when the language "
+"changes; the panel and desktop use the new language after you log in again."
+msgstr ""
+"Действует для всех программ NeDE. Настройки перезапускаются сами при смене "
+"языка; панель и рабочий стол перейдут на новый язык после повторного входа в"
+" систему."
 
+#: ../nedesettings/settings.c:715 ../nedesettings/settings.c:2062
 msgid "Language"
 msgstr "Язык"
 
-msgid "Efficient Desktop Environment"
-msgstr "Эффективная среда рабочего стола"
-
-#, c-format
-msgid "Compositor config: %s\nNeDE config: %s"
-msgstr "Конфигурация композитора: %s\nКонфигурация NeDE: %s"
-
+#: ../nedesettings/settings.c:877 ../nedesettings/settings.c:2063
 msgid "About"
 msgstr "О системе"
 
+#: ../nedesettings/settings.c:909
+msgid "NeDE version"
+msgstr "Версия NeDE"
+
+#: ../nedesettings/settings.c:910
+msgid "Kernel"
+msgstr "Ядро"
+
+#: ../nedesettings/settings.c:911
+msgid "Architecture"
+msgstr "Архитектура"
+
+#: ../nedesettings/settings.c:912
+msgid "Device name"
+msgstr "Имя устройства"
+
+#: ../nedesettings/settings.c:931
+#, c-format
+msgid ""
+"Compositor config: %s\n"
+"NeDE config: %s"
+msgstr ""
+"Конфигурация композитора: %s\n"
+"Конфигурация NeDE: %s"
+
+#: ../nedesettings/settings.c:961
+msgid "Login settings for ReltenDM will appear here in a future version."
+msgstr ""
+"Настройки входа в систему для ReltenDM появятся здесь в одной из следующих "
+"версий."
+
+#: ../nedesettings/settings.c:963 ../nedesettings/settings.c:2058
+msgid "Login (ReltenDM)"
+msgstr "Вход в систему (ReltenDM)"
+
+#: ../nedesettings/settings.c:1012
 msgid "curl was not found. Install curl to check for updates."
 msgstr "curl не найден. Установите curl, чтобы проверять обновления."
 
+#: ../nedesettings/settings.c:1015
 #, c-format
 msgid "Could not reach GitHub (curl error %d)."
 msgstr "Не удалось связаться с GitHub (ошибка curl %d)."
 
+#: ../nedesettings/settings.c:1027
 msgid "Unexpected answer from GitHub."
 msgstr "Неожиданный ответ от GitHub."
 
+#: ../nedesettings/settings.c:1047
 #, c-format
 msgid "Version %s is available."
 msgstr "Доступна версия %s."
 
+#: ../nedesettings/settings.c:1049
 msgid "The download is verified with its published SHA-256 checksum."
 msgstr "Загрузка будет проверена по опубликованной контрольной сумме SHA-256."
 
-msgid "This release publishes no checksum; the download is protected by HTTPS only."
-msgstr "Для этого релиза не опубликована контрольная сумма; загрузка защищена только HTTPS."
+#: ../nedesettings/settings.c:1050
+msgid ""
+"This release publishes no checksum; the download is protected by HTTPS only."
+msgstr ""
+"Для этого релиза не опубликована контрольная сумма; загрузка защищена только"
+" HTTPS."
 
+#: ../nedesettings/settings.c:1052
 #, c-format
 msgid "You are up to date (version %s)."
 msgstr "У вас последняя версия (%s)."
 
+#: ../nedesettings/settings.c:1085 ../nedesettings/settings.c:1488
 msgid "Checking for updates…"
 msgstr "Проверка обновлений…"
 
+#: ../nedesettings/settings.c:1137 ../nedesettings/settings.c:1143
+#: ../nedesettings/settings.c:1210
 msgid "Download failed."
 msgstr "Не удалось скачать файл."
 
+#: ../nedesettings/settings.c:1149
 msgid "Checksum mismatch: the downloaded file was removed."
 msgstr "Контрольная сумма не совпала: скачанный файл удалён."
 
+#: ../nedesettings/settings.c:1156
 msgid "Could not unpack the archive."
 msgstr "Не удалось распаковать архив."
 
+#: ../nedesettings/settings.c:1162
 msgid "install.sh was not found in the archive."
 msgstr "В архиве не найден install.sh."
 
+#: ../nedesettings/settings.c:1189
 msgid "Press Enter to close this window"
 msgstr "Нажмите Enter, чтобы закрыть это окно"
 
+#: ../nedesettings/settings.c:1215
 msgid "The installer is running in a terminal window."
 msgstr "Установщик запущен в окне терминала."
 
+#: ../nedesettings/settings.c:1216
 msgid "Log out and in again when it has finished."
 msgstr "После завершения выйдите из системы и войдите снова."
 
+#: ../nedesettings/settings.c:1220 ../nedesettings/settings.c:1515
 #, c-format
-msgid "No terminal emulator found. Run this in a terminal:\n%s"
-msgstr "Эмулятор терминала не найден. Выполните в терминале:\n%s"
+msgid ""
+"No terminal emulator found. Run this in a terminal:\n"
+"%s"
+msgstr ""
+"Эмулятор терминала не найден. Выполните в терминале:\n"
+"%s"
 
+#: ../nedesettings/settings.c:1237
 #, c-format
 msgid "Install NeDE %s?"
 msgstr "Установить NeDE %s?"
 
-msgid "The release is downloaded, then its installer runs in a terminal window and asks for your password (sudo)."
-msgstr "Релиз будет скачан, затем его установщик запустится в окне терминала и запросит ваш пароль (sudo)."
+#: ../nedesettings/settings.c:1239
+msgid ""
+"The release is downloaded, then its installer runs in a terminal window and "
+"asks for your password (sudo)."
+msgstr ""
+"Релиз будет скачан, затем его установщик запустится в окне терминала и "
+"запросит ваш пароль (sudo)."
 
+#: ../nedesettings/settings.c:1241 ../nedesettings/settings.c:1505
+#: ../nedesettings/netpages.h:239 ../panel/panel.c:1192
+#: ../terminal/terminal.c:429 ../nedeuac/nedeuac.c:249
 msgid "Cancel"
 msgstr "Отмена"
 
+#: ../nedesettings/settings.c:1242
 msgid "Install"
 msgstr "Установить"
 
+#: ../nedesettings/settings.c:1256
 #, c-format
 msgid "Downloading %s…"
 msgstr "Скачивание %s…"
 
+#: ../nedesettings/settings.c:1278
 msgid "Installed version"
 msgstr "Установленная версия"
 
+#: ../nedesettings/settings.c:1282
 msgid "Check for updates when Settings starts"
 msgstr "Проверять обновления при запуске Настроек"
 
+#: ../nedesettings/settings.c:1284 ../nedesettings/settings.c:1528
 msgid "Check for updates"
 msgstr "Проверить обновления"
 
+#: ../nedesettings/settings.c:1309
 msgid "Download and install"
 msgstr "Скачать и установить"
 
+#: ../nedesettings/settings.c:1320
 msgid "Release notes"
 msgstr "Список изменений"
 
-msgid "Updates"
-msgstr "Обновления"
+#: ../nedesettings/settings.c:1368
+msgid "No supported package manager was found."
+msgstr "Поддерживаемый менеджер пакетов не найден."
 
+#: ../nedesettings/settings.c:1372 ../nedesettings/settings.c:1389
+#: ../nedesettings/settings.c:1408 ../nedesettings/settings.c:1422
+#: ../nedesettings/settings.c:1439
+msgid "Could not read the list of updates."
+msgstr "Не удалось получить список обновлений."
+
+#: ../nedesettings/settings.c:1474
+msgid "The system is up to date."
+msgstr "Система обновлена."
+
+#: ../nedesettings/settings.c:1475
+#, c-format
+msgid "%d updates are available."
+msgstr "Доступно обновлений: %d."
+
+#: ../nedesettings/settings.c:1500
+msgid "Update the system?"
+msgstr "Обновить систему?"
+
+#: ../nedesettings/settings.c:1501
+#, c-format
+msgid ""
+"The command below runs in a terminal window and asks for your password (sudo):\n"
+"\n"
+"%s"
+msgstr ""
+"Команда ниже выполнится в окне терминала и запросит ваш пароль (sudo):\n"
+"\n"
+"%s"
+
+#: ../nedesettings/settings.c:1506
+msgid "Update"
+msgstr "Обновить"
+
+#: ../nedesettings/settings.c:1513
+msgid "The update is running in a terminal window."
+msgstr "Обновление выполняется в окне терминала."
+
+#: ../nedesettings/settings.c:1524
+msgid "not found"
+msgstr "не найден"
+
+#: ../nedesettings/settings.c:1526
+msgid "Package manager"
+msgstr "Менеджер пакетов"
+
+#: ../nedesettings/settings.c:1551
+msgid "Update system"
+msgstr "Обновить систему"
+
+#: ../nedesettings/settings.c:1561
+msgid "Available updates"
+msgstr "Доступные обновления"
+
+#: ../nedesettings/settings.c:1565
+msgid ""
+"The list comes from the package lists your system already has. They are "
+"refreshed when you update."
+msgstr ""
+"Список строится по спискам пакетов, которые уже есть в системе. Они "
+"обновляются при обновлении."
+
+#: ../nedesettings/settings.c:1571 ../nedesettings/settings.c:2065
+msgid "NeDE and System"
+msgstr "NeDE и система"
+
+#: ../nedesettings/settings.c:1573 ../nedesettings/settings.c:2059
+#: ../launcher/nedelauncher:525
+msgid "System"
+msgstr "Система"
+
+#: ../nedesettings/settings.c:1768
 msgid "Custom (unchanged)"
 msgstr "Своё значение (без изменений)"
 
+#: ../nedesettings/settings.c:1849
 msgid "Invalid layout list. Use letters, commas and brackets only."
-msgstr "Неверный список раскладок. Допустимы только буквы, цифры, запятые и скобки."
+msgstr ""
+"Неверный список раскладок. Допустимы только буквы, цифры, запятые и скобки."
 
+#: ../nedesettings/settings.c:1952
 msgid "Could not write some configuration files."
 msgstr "Не удалось записать часть файлов конфигурации."
 
+#: ../nedesettings/settings.c:1958
 msgid "Settings applied."
 msgstr "Настройки применены."
 
+#: ../nedesettings/settings.c:1985
 msgid "Could not start nedeosd."
 msgstr "Не удалось запустить nedeosd."
 
+#: ../nedesettings/settings.c:2041
 msgid "Defaults restored. Press Apply to save."
-msgstr "Значения по умолчанию восстановлены. Нажмите «Применить», чтобы сохранить."
+msgstr ""
+"Значения по умолчанию восстановлены. Нажмите «Применить», чтобы сохранить."
 
-msgid "NeDE Settings"
-msgstr "Настройки NeDE"
+#: ../nedesettings/settings.c:2051
+msgid "Connections"
+msgstr "Подключения"
 
-msgid "Sound"
-msgstr "Звук"
-
+#: ../nedesettings/settings.c:2052 ../nedesettings/netpages.h:329
+#: ../nedesettings/netpages.h:347
 msgid "Wi-Fi"
 msgstr "Wi-Fi"
 
+#: ../nedesettings/settings.c:2053 ../nedesettings/netpages.h:506
+#: ../nedesettings/netpages.h:524
 msgid "Bluetooth"
 msgstr "Bluetooth"
 
+#: ../nedesettings/settings.c:2054 ../nedesettings/netpages.h:798
+msgid "Sound and audio"
+msgstr "Звук и аудио"
+
+#: ../nedesettings/settings.c:2055
+msgid "Appearance"
+msgstr "Внешний вид"
+
+#: ../nedesettings/settings.c:2057
+msgid "Security"
+msgstr "Безопасность"
+
+#: ../nedesettings/settings.c:2064
+msgid "Software update"
+msgstr "Обновление ПО"
+
+#: ../nedesettings/settings.c:2135
+msgid "NeDE Settings"
+msgstr "Настройки NeDE"
+
+#: ../nedesettings/settings.c:2165
 msgid "Restore defaults"
 msgstr "Сбросить"
 
+#: ../nedesettings/settings.c:2166
 msgid "Apply"
 msgstr "Применить"
 
+#: ../nedeosd/osd.c:239 ../nedesettings/netpages.h:609
 msgid "Audio unavailable (is pactl installed?)"
 msgstr "Звук недоступен (установлен ли pactl?)"
 
+#: ../nedeosd/osd.c:262 ../panel/panel.c:272
 msgid "Muted"
 msgstr "Звук выключен"
 
+#: ../nedeosd/osd.c:267
 msgid "Microphone unavailable"
 msgstr "Микрофон недоступен"
 
+#: ../nedeosd/osd.c:274
 msgid "Microphone muted"
 msgstr "Микрофон выключен"
 
+#: ../nedeosd/osd.c:274
 msgid "Microphone on"
 msgstr "Микрофон включён"
 
+#: ../nedeosd/osd.c:287
 msgid "Brightness unavailable (is brightnessctl installed?)"
 msgstr "Яркость недоступна (установлен ли brightnessctl?)"
 
+#: ../nedeosd/osd.c:292
 msgid "Cannot change brightness"
 msgstr "Не удалось изменить яркость"
 
+#: ../common/nede-common.h:241
 msgid "Bottom center"
 msgstr "Снизу по центру"
 
+#: ../common/nede-common.h:242
 msgid "Top center"
 msgstr "Сверху по центру"
 
+#: ../common/nede-common.h:243 ../common/nede-common.h:474
 msgid "Center"
 msgstr "По центру"
 
+#: ../common/nede-common.h:244
 msgid "Bottom left"
 msgstr "Снизу слева"
 
+#: ../common/nede-common.h:245
 msgid "Bottom right"
 msgstr "Снизу справа"
 
+#: ../common/nede-common.h:246
 msgid "Top left"
 msgstr "Сверху слева"
 
+#: ../common/nede-common.h:247
 msgid "Top right"
 msgstr "Сверху справа"
 
-msgid "Saver"
-msgstr "Экономия"
+#: ../common/nede-common.h:471
+msgid "Fill"
+msgstr "Заполнить"
 
-msgid "Balanced"
-msgstr "Баланс"
+#: ../common/nede-common.h:473
+msgid "Stretch"
+msgstr "Растянуть"
 
-msgid "Performance"
-msgstr "Производительность"
+#: ../common/nede-common.h:475
+msgid "Tile"
+msgstr "Мозаика"
 
-msgid "Volume unavailable (pactl)"
-msgstr "Громкость недоступна (pactl)"
+#: ../common/nede-common.h:476
+msgid "Solid color"
+msgstr "Сплошной цвет"
 
-#, c-format
-msgid "Volume: %d%%"
-msgstr "Громкость: %d%%"
+#: ../nedesettings/netpages.h:88 ../panel/panel.c:991
+msgid "No networks found"
+msgstr "Сети не найдены"
 
-msgid "Unmute"
-msgstr "Включить звук"
-
-msgid "Mute"
-msgstr "Выключить звук"
-
-msgid "No output devices"
-msgstr "Нет устройств вывода"
-
-msgid "Volume"
-msgstr "Громкость"
-
-msgid "Output device"
-msgstr "Устройство вывода"
-
-msgid "Unknown"
-msgstr "Неизвестно"
-
-msgid "Charging"
-msgstr "Заряжается"
-
-msgid "Discharging"
-msgstr "Разряжается"
-
-msgid "Full"
-msgstr "Заряжена"
-
-msgid "Not charging"
-msgstr "Не заряжается"
-
-msgid "AC power (no battery)"
-msgstr "Питание от сети (без батареи)"
-
-#, c-format
-msgid "Battery: %d%% (%s)"
-msgstr "Батарея: %d%% (%s)"
-
-#, c-format
-msgid "Charge level: %d%%"
-msgstr "Уровень заряда: %d%%"
-
-msgid "Battery low"
-msgstr "Низкий заряд батареи"
-
-msgid "No battery detected"
-msgstr "Батарея не обнаружена"
-
-msgid "Status"
-msgstr "Состояние"
-
-#, c-format
-msgid "%d h %02d min"
-msgstr "%d ч %02d мин"
-
-msgid "Until full"
-msgstr "До полной зарядки"
-
-msgid "Time left"
-msgstr "Осталось времени"
-
-msgid "Power source"
-msgstr "Источник питания"
-
-msgid "AC adapter"
-msgstr "Сетевой адаптер"
-
-msgid "Battery"
-msgstr "Батарея"
-
-msgid "Health"
-msgstr "Ресурс батареи"
-
-msgid "Cycles"
-msgstr "Циклы"
-
-msgid "Power profile"
-msgstr "Профиль питания"
-
-msgid "Not connected"
-msgstr "Нет подключения"
-
-#, c-format
-msgid "Wi-Fi: %s"
-msgstr "Wi-Fi: %s"
-
-msgid "Ethernet"
-msgstr "Ethernet"
-
-msgid "Connecting…"
-msgstr "Подключение…"
-
+#: ../nedesettings/netpages.h:103 ../panel/panel.c:912
 msgid "open"
 msgstr "открытая"
 
-msgid "Wi-Fi is off"
-msgstr "Wi-Fi выключен"
+#: ../nedesettings/netpages.h:109 ../nedesettings/netpages.h:437
+msgid "Disconnect"
+msgstr "Отключить"
 
+#: ../nedesettings/netpages.h:109 ../nedesettings/netpages.h:239
+#: ../nedesettings/netpages.h:439 ../panel/panel.c:1191
+msgid "Connect"
+msgstr "Подключиться"
+
+#: ../nedesettings/netpages.h:113
+msgid "Forget"
+msgstr "Забыть"
+
+#: ../nedesettings/netpages.h:132
+msgid "NetworkManager (nmcli) was not found."
+msgstr "NetworkManager (nmcli) не найден."
+
+#: ../nedesettings/netpages.h:139 ../nedesettings/netpages.h:158
+#: ../panel/panel.c:949
 msgid "Could not list networks"
 msgstr "Не удалось получить список сетей"
 
+#: ../nedesettings/netpages.h:153 ../panel/panel.c:948 ../panel/panel.c:1119
+#: ../panel/panel.c:1138
+msgid "Wi-Fi is off"
+msgstr "Wi-Fi выключен"
+
+#: ../nedesettings/netpages.h:166 ../panel/panel.c:988
 #, c-format
 msgid "Networks found: %u"
 msgstr "Найдено сетей: %u"
 
-msgid "No networks found"
-msgstr "Сети не найдены"
-
+#: ../nedesettings/netpages.h:180 ../nedesettings/netpages.h:487
+#: ../panel/panel.c:998
 msgid "Scanning…"
 msgstr "Сканирование…"
 
+#: ../nedesettings/netpages.h:180 ../nedesettings/netpages.h:310
+#: ../nedesettings/netpages.h:317 ../nedesettings/netpages.h:487
+#: ../nedesettings/netpages.h:494 ../panel/panel.c:998 ../panel/panel.c:1163
 msgid "Loading…"
 msgstr "Загрузка…"
 
+#: ../nedesettings/netpages.h:200 ../panel/panel.c:1029
 #, c-format
 msgid "Connected to %s"
 msgstr "Подключено к %s"
 
-msgid "Wrong password? Try again for"
-msgstr "Неверный пароль? Повторите для"
-
-msgid "Password for"
-msgstr "Пароль для"
-
+#: ../nedesettings/netpages.h:200 ../nedesettings/netpages.h:379
+#: ../panel/panel.c:1038 ../panel/panel.c:1041
 msgid "Connection failed"
 msgstr "Не удалось подключиться"
 
-msgid "Password required"
-msgstr "Требуется пароль"
-
-msgid "Unsupported network name"
-msgstr "Неподдерживаемое имя сети"
-
-#, c-format
-msgid "Connecting to %s…"
-msgstr "Подключение к %s…"
-
-msgid "Disconnecting…"
-msgstr "Отключение…"
-
-msgid "Rescan"
-msgstr "Сканировать"
-
-msgid "Connect"
-msgstr "Подключиться"
-
-msgid "Applications"
-msgstr "Приложения"
-
-msgid "Clear trash?"
-msgstr "Очистить корзину?"
-
-msgid "Think twice, you won't be able to recover data."
-msgstr "Подумайте дважды: восстановить данные будет невозможно."
-
-#, c-format
-msgid "Clear bin? (%d objects)"
-msgstr "Очистить корзину? (объектов: %d)"
-
-msgid "Create folder"
-msgstr "Создать папку"
-
-msgid "Refresh"
-msgstr "Обновить"
-
-msgid "Clear bin?"
-msgstr "Очистить корзину?"
-
-msgid "Open Bin"
-msgstr "Открыть корзину"
-
-msgid "Bin"
-msgstr "Корзина"
-
-msgid "Authenticating..."
-msgstr "Проверка подлинности..."
-
-msgid "Authentication Required"
-msgstr "Требуется аутентификация"
-
-msgid "Authentication is required"
-msgstr "Необходима аутентификация"
-
-msgid "Password"
-msgstr "Пароль"
-
-msgid "Authenticate"
-msgstr "Подтвердить"
-
-msgid "Authentication failed. Try again."
-msgstr "Не удалось пройти аутентификацию. Попробуйте ещё раз."
-
-msgid "Authentication could not be started."
-msgstr "Не удалось начать аутентификацию."
-
-msgid "v Saved..."
-msgstr "v Сохранено..."
-
-msgid "Copied..."
-msgstr "Скопировано..."
-
-msgid "New ScreenShot..."
-msgstr "Новый снимок..."
-
-msgid "O Shot Again"
-msgstr "O Снять заново"
-
-msgid "/ Save"
-msgstr "/ Сохранить"
-
-msgid "> Copy"
-msgstr "> Копировать"
-
-msgid "X Close"
-msgstr "X Закрыть"
-
-msgid "ScreenShot saved."
-msgstr "Снимок сохранён."
-
-msgid "Shutdown"
-msgstr "Выключение"
-
-msgid "Reboot"
-msgstr "Перезагрузка"
-
-msgid "Suspend"
-msgstr "Сон"
-
-msgid "Hibernate"
-msgstr "Гибернация"
-
-msgid "Logout"
-msgstr "Выход"
-
-msgid "Search applications..."
-msgstr "Поиск приложений..."
-
-msgid "All"
-msgstr "Все"
-
-msgid "Dev"
-msgstr "Разработка"
-
-msgid "Graphics"
-msgstr "Графика"
-
-msgid "Internet"
-msgstr "Интернет"
-
-msgid "Multimedia"
-msgstr "Мультимедиа"
-
-msgid "Office"
-msgstr "Офис"
-
-msgid "System"
-msgstr "Система"
-
-msgid "Utility"
-msgstr "Утилиты"
-
-msgid "No applications found"
-msgstr "Приложения не найдены"
-
-msgid "Disconnect"
-msgstr "Отключить"
-
-msgid "Forget"
-msgstr "Забыть"
-
-msgid "NetworkManager (nmcli) was not found."
-msgstr "NetworkManager (nmcli) не найден."
-
+#: ../nedesettings/netpages.h:207 ../nedesettings/netpages.h:380
 msgid "Disconnected."
 msgstr "Отключено."
 
+#: ../nedesettings/netpages.h:207 ../nedesettings/netpages.h:208
+#: ../nedesettings/netpages.h:209 ../nedesettings/netpages.h:380
+#: ../nedesettings/netpages.h:381 ../nedesettings/netpages.h:382
+#: ../nedesettings/netpages.h:548
 msgid "Operation failed."
 msgstr "Не удалось выполнить операцию."
 
+#: ../nedesettings/netpages.h:208
 msgid "Network forgotten."
 msgstr "Сеть забыта."
 
+#: ../nedesettings/netpages.h:237
 msgid "Wi-Fi password"
 msgstr "Пароль Wi-Fi"
 
+#: ../nedesettings/netpages.h:245
 #, c-format
 msgid "Enter the password for %s"
 msgstr "Введите пароль для %s"
 
+#: ../nedesettings/netpages.h:256
 msgid "Show password"
 msgstr "Показать пароль"
 
+#: ../nedesettings/netpages.h:273 ../panel/panel.c:1053
+msgid "Unsupported network name"
+msgstr "Неподдерживаемое имя сети"
+
+#: ../nedesettings/netpages.h:276 ../panel/panel.c:1056
+#, c-format
+msgid "Connecting to %s…"
+msgstr "Подключение к %s…"
+
+#: ../nedesettings/netpages.h:302 ../nedesettings/netpages.h:405
+#: ../panel/panel.c:1081
+msgid "Disconnecting…"
+msgstr "Отключение…"
+
+#: ../nedesettings/netpages.h:331 ../panel/panel.c:1153
+msgid "Rescan"
+msgstr "Сканировать"
+
+#: ../nedesettings/netpages.h:375
 msgid "Paired, but the device did not connect."
 msgstr "Сопряжено, но устройство не подключилось."
 
+#: ../nedesettings/netpages.h:376
 msgid "Paired and connected."
 msgstr "Сопряжено и подключено."
 
-msgid "Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
-msgstr "Не удалось выполнить сопряжение. Устройства, которым нужен PIN-код, сопрягайте через bluetoothctl."
+#: ../nedesettings/netpages.h:377
+msgid ""
+"Pairing failed. Devices that ask for a PIN must be paired with bluetoothctl."
+msgstr ""
+"Не удалось выполнить сопряжение. Устройства, которым нужен PIN-код, "
+"сопрягайте через bluetoothctl."
 
+#: ../nedesettings/netpages.h:379
 msgid "Connected."
 msgstr "Подключено."
 
+#: ../nedesettings/netpages.h:381
 msgid "Device removed."
 msgstr "Устройство удалено."
 
+#: ../nedesettings/netpages.h:403
 msgid "Pairing…"
 msgstr "Сопряжение…"
 
+#: ../nedesettings/netpages.h:404 ../panel/panel.c:861
+msgid "Connecting…"
+msgstr "Подключение…"
+
+#: ../nedesettings/netpages.h:405
 msgid "Removing…"
 msgstr "Удаление…"
 
+#: ../nedesettings/netpages.h:419
 msgid "No devices found. Put the device in pairing mode and scan."
-msgstr "Устройства не найдены. Переведите устройство в режим сопряжения и запустите поиск."
+msgstr ""
+"Устройства не найдены. Переведите устройство в режим сопряжения и запустите "
+"поиск."
 
+#: ../nedesettings/netpages.h:433
 msgid "Connected"
 msgstr "Подключено"
 
+#: ../nedesettings/netpages.h:433
 msgid "Paired"
 msgstr "Сопряжено"
 
+#: ../nedesettings/netpages.h:433
 msgid "Not paired"
 msgstr "Не сопряжено"
 
+#: ../nedesettings/netpages.h:441
 msgid "Pair"
 msgstr "Сопрячь"
 
+#: ../nedesettings/netpages.h:443
 msgid "Remove"
 msgstr "Удалить"
 
+#: ../nedesettings/netpages.h:460
 msgid "Bluetooth tools (bluetoothctl) were not found. Install BlueZ."
 msgstr "Утилита bluetoothctl не найдена. Установите BlueZ."
 
+#: ../nedesettings/netpages.h:466
 msgid "No Bluetooth adapter found."
 msgstr "Адаптер Bluetooth не найден."
 
+#: ../nedesettings/netpages.h:476
 msgid "Bluetooth is off"
 msgstr "Bluetooth выключен"
 
+#: ../nedesettings/netpages.h:508
 msgid "Scan for devices"
 msgstr "Искать устройства"
 
+#: ../nedesettings/netpages.h:601
 msgid "No Bluetooth audio devices are connected."
 msgstr "Нет подключённых аудиоустройств Bluetooth."
 
-msgid "Applying restarts the audio session manager (WirePlumber); sound pauses for a moment."
-msgstr "При применении перезапускается менеджер аудиосессий (WirePlumber); звук ненадолго прервётся."
+#: ../nedesettings/netpages.h:652
+msgid ""
+"Applying restarts the audio session manager (WirePlumber); sound pauses for "
+"a moment."
+msgstr ""
+"При применении перезапускается менеджер аудиосессий (WirePlumber); звук "
+"ненадолго прервётся."
 
+#: ../nedesettings/netpages.h:653
 msgid "These options need WirePlumber 0.5 or newer."
 msgstr "Для этих параметров нужен WirePlumber 0.5 или новее."
 
+#: ../nedesettings/netpages.h:654
 msgid "WirePlumber was not found: these options are not available."
 msgstr "WirePlumber не найден: эти параметры недоступны."
 
+#: ../nedesettings/netpages.h:721
 msgid "Audio services restarted."
 msgstr "Аудиослужбы перезапущены."
 
+#: ../nedesettings/netpages.h:721
 msgid "Could not restart WirePlumber."
 msgstr "Не удалось перезапустить WirePlumber."
 
+#: ../nedesettings/netpages.h:731
 msgid "Could not write the WirePlumber configuration."
 msgstr "Не удалось записать конфигурацию WirePlumber."
 
+#: ../nedesettings/netpages.h:754 ../nedesettings/netpages.h:763
+#: ../panel/panel.c:290 ../panel/panel.c:541
+msgid "Mute"
+msgstr "Выключить звук"
+
+#: ../nedesettings/netpages.h:756 ../panel/panel.c:546
+msgid "Output device"
+msgstr "Устройство вывода"
+
+#: ../nedesettings/netpages.h:765
 msgid "Input device"
 msgstr "Устройство ввода"
 
+#: ../nedesettings/netpages.h:773
 msgid "Use high-quality SBC (SBC-XQ)"
 msgstr "Использовать SBC повышенного качества (SBC-XQ)"
 
+#: ../nedesettings/netpages.h:774
 msgid "Don't switch to the headset profile automatically"
 msgstr "Не переключаться на профиль гарнитуры автоматически"
 
+#: ../nedesettings/netpages.h:775
 msgid "Apply and restart audio"
 msgstr "Применить и перезапустить звук"
 
+#: ../nedesettings/netpages.h:783
 msgid "Output"
 msgstr "Вывод"
 
+#: ../nedesettings/netpages.h:785
 msgid "Input"
 msgstr "Ввод"
 
+#: ../nedesettings/netpages.h:787
 msgid "Bluetooth audio (A2DP)"
 msgstr "Аудио по Bluetooth (A2DP)"
 
-msgid "A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) enables the microphone but sounds worse. Choose the profile, and with it the codec, for each device."
-msgstr "A2DP даёт стереозвук высокого качества. Профиль гарнитуры (HSP/HFP) включает микрофон, но звучит хуже. Выберите профиль, а вместе с ним и кодек, для каждого устройства."
+#: ../nedesettings/netpages.h:789
+msgid ""
+"A2DP gives high-quality stereo playback. The headset profile (HSP/HFP) "
+"enables the microphone but sounds worse. Choose the profile, and with it the"
+" codec, for each device."
+msgstr ""
+"A2DP даёт стереозвук высокого качества. Профиль гарнитуры (HSP/HFP) включает"
+" микрофон, но звучит хуже. Выберите профиль, а вместе с ним и кодек, для "
+"каждого устройства."
 
+#: ../nedesettings/netpages.h:793
 msgid "Bluetooth audio options"
 msgstr "Параметры аудио Bluetooth"
 
+#: ../panel/panel.c:86
+msgid "Saver"
+msgstr "Экономия"
+
+#: ../panel/panel.c:86
+msgid "Balanced"
+msgstr "Баланс"
+
+#: ../panel/panel.c:86
+msgid "Performance"
+msgstr "Производительность"
+
+#: ../panel/panel.c:269
+msgid "Volume unavailable (pactl)"
+msgstr "Громкость недоступна (pactl)"
+
+#: ../panel/panel.c:275
+#, c-format
+msgid "Volume: %d%%"
+msgstr "Громкость: %d%%"
+
+#: ../panel/panel.c:290 ../panel/panel.c:541
+msgid "Unmute"
+msgstr "Включить звук"
+
+#: ../panel/panel.c:458
+msgid "No output devices"
+msgstr "Нет устройств вывода"
+
+#: ../panel/panel.c:670
+msgid "Unknown"
+msgstr "Неизвестно"
+
+#: ../panel/panel.c:671
+msgid "Charging"
+msgstr "Заряжается"
+
+#: ../panel/panel.c:672
+msgid "Discharging"
+msgstr "Разряжается"
+
+#: ../panel/panel.c:673
+msgid "Full"
+msgstr "Заряжена"
+
+#: ../panel/panel.c:674
+msgid "Not charging"
+msgstr "Не заряжается"
+
+#: ../panel/panel.c:681
+msgid "AC power (no battery)"
+msgstr "Питание от сети (без батареи)"
+
+#: ../panel/panel.c:705
+#, c-format
+msgid "Battery: %d%% (%s)"
+msgstr "Батарея: %d%% (%s)"
+
+#: ../panel/panel.c:715
+#, c-format
+msgid "Charge level: %d%%"
+msgstr "Уровень заряда: %d%%"
+
+#: ../panel/panel.c:716
+msgid "Battery low"
+msgstr "Низкий заряд батареи"
+
+#: ../panel/panel.c:766
+msgid "No battery detected"
+msgstr "Батарея не обнаружена"
+
+#: ../panel/panel.c:780
+msgid "Status"
+msgstr "Состояние"
+
+#: ../panel/panel.c:783
+#, c-format
+msgid "%d h %02d min"
+msgstr "%d ч %02d мин"
+
+#: ../panel/panel.c:784
+msgid "Until full"
+msgstr "До полной зарядки"
+
+#: ../panel/panel.c:784
+msgid "Time left"
+msgstr "Осталось времени"
+
+#: ../panel/panel.c:786
+msgid "Power source"
+msgstr "Источник питания"
+
+#: ../panel/panel.c:786
+msgid "AC adapter"
+msgstr "Сетевой адаптер"
+
+#: ../panel/panel.c:789
+msgid "Health"
+msgstr "Ресурс батареи"
+
+#: ../panel/panel.c:793
+msgid "Cycles"
+msgstr "Циклы"
+
+#: ../panel/panel.c:802
+msgid "Power profile"
+msgstr "Профиль питания"
+
+#: ../panel/panel.c:829
+msgid "Not connected"
+msgstr "Нет подключения"
+
+#: ../panel/panel.c:855
+#, c-format
+msgid "Wi-Fi: %s"
+msgstr "Wi-Fi: %s"
+
+#: ../panel/panel.c:858
+msgid "Ethernet"
+msgstr "Ethernet"
+
+#: ../panel/panel.c:1036
+msgid "Wrong password? Try again for"
+msgstr "Неверный пароль? Повторите для"
+
+#: ../panel/panel.c:1037
+msgid "Password for"
+msgstr "Пароль для"
+
+#: ../panel/panel.c:1038
+msgid "Password required"
+msgstr "Требуется пароль"
+
+#: ../panel/panel.c:1518
+msgid "Applications"
+msgstr "Приложения"
+
+#: ../desktop/desktop.c:143
+msgid "Clear trash?"
+msgstr "Очистить корзину?"
+
+#: ../desktop/desktop.c:145
+msgid "Think twice, you won't be able to recover data."
+msgstr "Подумайте дважды: восстановить данные будет невозможно."
+
+#: ../desktop/desktop.c:166
+#, c-format
+msgid "Clear bin? (%d objects)"
+msgstr "Очистить корзину? (объектов: %d)"
+
+#: ../desktop/desktop.c:430
+msgid "Create folder"
+msgstr "Создать папку"
+
+#: ../desktop/desktop.c:431
+msgid "Refresh"
+msgstr "Обновить"
+
+#: ../desktop/desktop.c:439
+msgid "Clear bin?"
+msgstr "Очистить корзину?"
+
+#: ../desktop/desktop.c:440
+msgid "Open Bin"
+msgstr "Открыть корзину"
+
+#: ../desktop/desktop.c:458 ../desktop/desktop.c:467
+msgid "Bin"
+msgstr "Корзина"
+
+#: ../terminal/terminal.c:337
+msgid "Copy"
+msgstr "Копировать"
+
+#: ../terminal/terminal.c:338
+msgid "Paste"
+msgstr "Вставить"
+
+#: ../terminal/terminal.c:340
+msgid "New tab"
+msgstr "Новая вкладка"
+
+#: ../terminal/terminal.c:341
+msgid "New window"
+msgstr "Новое окно"
+
+#: ../terminal/terminal.c:342
+msgid "Close tab"
+msgstr "Закрыть вкладку"
+
+#: ../terminal/terminal.c:344
+msgid "Terminal settings…"
+msgstr "Настройки терминала…"
+
+#: ../terminal/terminal.c:425
+msgid "Close this window?"
+msgstr "Закрыть это окно?"
+
+#: ../terminal/terminal.c:426
+#, c-format
+msgid "%d tabs are open in this window."
+msgstr "В этом окне открыто вкладок: %d."
+
+#: ../terminal/terminal.c:430
+msgid "Close"
+msgstr "Закрыть"
+
+#: ../common/nede-term.h:19
+msgid "NeDE Dark"
+msgstr "NeDE тёмная"
+
+#: ../common/nede-term.h:22
+msgid "NeDE Light"
+msgstr "NeDE светлая"
+
+#: ../common/nede-term.h:25
+msgid "Solarized Dark"
+msgstr "Solarized тёмная"
+
+#: ../common/nede-term.h:28
+msgid "Gruvbox Dark"
+msgstr "Gruvbox тёмная"
+
+#: ../common/nede-term.h:31
+msgid "Classic (black on white)"
+msgstr "Классическая (чёрное на белом)"
+
+#: ../nedeuac/nedeuac.c:144
+msgid "Authenticating..."
+msgstr "Проверка подлинности..."
+
+#: ../nedeuac/nedeuac.c:202
+msgid "Authentication Required"
+msgstr "Требуется аутентификация"
+
+#: ../nedeuac/nedeuac.c:206
+msgid "Authentication is required"
+msgstr "Необходима аутентификация"
+
+#: ../nedeuac/nedeuac.c:238
+msgid "Password"
+msgstr "Пароль"
+
+#: ../nedeuac/nedeuac.c:253
+msgid "Authenticate"
+msgstr "Подтвердить"
+
+#: ../nedeuac/nedeuac.c:312
+msgid "Authentication failed. Try again."
+msgstr "Не удалось пройти аутентификацию. Попробуйте ещё раз."
+
+#: ../nedeuac/nedeuac.c:317
+msgid "Authentication could not be started."
+msgstr "Не удалось начать аутентификацию."
+
+#: ../nedeshot/nedeshot.c:69
+msgid "v Saved..."
+msgstr "v Сохранено..."
+
+#: ../nedeshot/nedeshot.c:92
+msgid "Copied..."
+msgstr "Скопировано..."
+
+#: ../nedeshot/nedeshot.c:101
+msgid "New ScreenShot..."
+msgstr "Новый снимок..."
+
+#: ../nedeshot/nedeshot.c:136
+msgid "O Shot Again"
+msgstr "O Снять заново"
+
+#: ../nedeshot/nedeshot.c:140
+msgid "/ Save"
+msgstr "/ Сохранить"
+
+#: ../nedeshot/nedeshot.c:144
+msgid "> Copy"
+msgstr "> Копировать"
+
+#: ../nedeshot/nedeshot.c:148
+msgid "X Close"
+msgstr "X Закрыть"
+
+#: ../nedeshot/nedeshot.c:156
+msgid "ScreenShot saved."
+msgstr "Снимок сохранён."
+
+#: ../launcher/nedelauncher:424
+msgid "Shutdown"
+msgstr "Выключение"
+
+#: ../launcher/nedelauncher:425
+msgid "Reboot"
+msgstr "Перезагрузка"
+
+#: ../launcher/nedelauncher:426
+msgid "Suspend"
+msgstr "Сон"
+
+#: ../launcher/nedelauncher:427
+msgid "Hibernate"
+msgstr "Гибернация"
+
+#: ../launcher/nedelauncher:428
+msgid "Logout"
+msgstr "Выход"
+
+#: ../launcher/nedelauncher:480
+msgid "Search applications..."
+msgstr "Поиск приложений..."
+
+#: ../launcher/nedelauncher:523
+msgid "All"
+msgstr "Все"
+
+#: ../launcher/nedelauncher:523
+msgid "Dev"
+msgstr "Разработка"
+
+#: ../launcher/nedelauncher:523
+msgid "Graphics"
+msgstr "Графика"
+
+#: ../launcher/nedelauncher:524
+msgid "Internet"
+msgstr "Интернет"
+
+#: ../launcher/nedelauncher:524
+msgid "Multimedia"
+msgstr "Мультимедиа"
+
+#: ../launcher/nedelauncher:524
+msgid "Office"
+msgstr "Офис"
+
+#: ../launcher/nedelauncher:525
+msgid "Utility"
+msgstr "Утилиты"
+
+#: ../launcher/nedelauncher:623
+msgid "No applications found"
+msgstr "Приложения не найдены"
+
+#~ msgid "Efficient Desktop Environment"
+#~ msgstr "Эффективная среда рабочего стола"
+
+#~ msgid "Sound"
+#~ msgstr "Звук"

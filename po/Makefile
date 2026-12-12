@@ -5,7 +5,7 @@ LINGUAS = ru uk de zh_CN
 LOCALEDIR ?= /usr/local/share/locale
 MSGFMT ?= msgfmt
 SOURCES = ../nedesettings/settings.c ../nedeosd/osd.c ../common/nede-common.h \
-          ../nedesettings/netpages.h ../panel/panel.c ../desktop/desktop.c ../nedeuac/nedeuac.c ../nedeshot/nedeshot.c
+          ../nedesettings/netpages.h ../panel/panel.c ../desktop/desktop.c ../terminal/terminal.c ../common/nede-term.h ../nedeuac/nedeuac.c ../nedeshot/nedeshot.c
 
 all: $(addsuffix .mo,$(LINGUAS))
 

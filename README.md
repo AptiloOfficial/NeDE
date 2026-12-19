@@ -1,4 +1,4 @@
- ![NeDE in Ryzen 7](screenshots/screenshot_2026-10-08_10-04-02.png)
+ ![NeDE in Ryzen 7](screenshots/desktop.png)
 
 # NeDE - Nede Efficient Desktop Enviroment 
 

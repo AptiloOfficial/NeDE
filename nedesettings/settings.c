@@ -36,6 +36,7 @@
 #include "../common/nede-common.h"
 #include "../common/nede-term.h"
 #include "../common/nede-update.h"
+#include "../common/nede-theme.h"
 
 /* ---------------------------------------------------------------- */
 /*  data tables                                                      */
@@ -65,6 +66,16 @@ static ColorOpt switcher_colors[] = {
 
 #define N_ELEMS(a) ((int)(sizeof(a) / sizeof((a)[0])))
 
+/* "Dark" preset of the window colours; "Light" is the labwc default (the .def values above) */
+static const char *const DARK_WINDOW_COLORS[]   = { "#313244", "#1e1e2e", "#cdd6f4", "#7f849c", "#585b70", "#313244" };
+static const char *const DARK_SWITCHER_COLORS[] = { "#1e1e2e", "#585b70", "#cdd6f4" };
+_Static_assert(sizeof DARK_WINDOW_COLORS / sizeof *DARK_WINDOW_COLORS ==
+               sizeof theme_colors / sizeof *theme_colors, "dark window preset must match theme_colors");
+_Static_assert(sizeof DARK_SWITCHER_COLORS / sizeof *DARK_SWITCHER_COLORS ==
+               sizeof switcher_colors / sizeof *switcher_colors, "dark switcher preset must match switcher_colors");
+
+#define THEME_DEFAULT "__default"      /* combo id: no theme chosen, use the default one */
+
 static const struct { const char *id; const char *label; } XKB_TOGGLES[] = {
     { "none",                  N_("No switching shortcut") },
     { "grp:alt_shift_toggle",  N_("Alt + Shift")           },
@@ -80,6 +91,9 @@ typedef struct {
     GtkWidget *win, *stack, *status, *action_bar;
     GtkWidget *border_spin;
     GtkWidget *layout_entry, *toggle_combo;
+    GtkWidget *anim_switch;      /* NeCompositor animations (NECO_ANIMATIONS) */
+    GtkWidget *th_scheme, *th_gtk, *th_wm;   /* theme tab: colour scheme, GTK theme, window theme */
+    gboolean th_loading;                     /* set while load_all() fills the theme tab */
     GtkWidget *osd_enabled, *osd_pos, *osd_size, *osd_percent;
     GtkWidget *osd_timeout, *osd_vstep, *osd_bstep, *osd_maxvol;
     GtkWidget *media_label, *media_btn;
@@ -127,6 +141,20 @@ static char *compositor_file(const char *name) {
     char *p = g_build_filename(dir, name, NULL);
     g_free(dir);
     return p;
+}
+
+static gboolean using_necompositor(void) {
+    char *dir = compositor_dir();
+    gboolean neco = g_str_has_suffix(dir, "necompositor");
+    g_free(dir);
+    return neco;
+}
+
+/* NECO_ANIMATIONS=off|0|no|false turns the compositor animations off (anything else: on) */
+static gboolean env_value_is_off(const char *v) {
+    if (!v) return FALSE;
+    return !g_ascii_strcasecmp(v, "off") || !g_ascii_strcasecmp(v, "0") ||
+           !g_ascii_strcasecmp(v, "no")  || !g_ascii_strcasecmp(v, "false");
 }
 
 static void reconfigure_compositor(void) {
@@ -372,6 +400,77 @@ static gboolean mono_filter(const PangoFontFamily *fam, const PangoFontFace *fac
 
 /* ---- Windows ---- */
 
+/* Light / dark for everything that can be set from here: window colours and the terminal scheme.
+ * The GTK dark flag and the launcher follow when the settings are applied. */
+static void scheme_preset(gboolean dark) {
+    for (int i = 0; i < N_ELEMS(theme_colors); i++)
+        color_set(theme_colors[i].btn, dark ? DARK_WINDOW_COLORS[i] : theme_colors[i].def);
+    for (int i = 0; i < N_ELEMS(switcher_colors); i++)
+        color_set(switcher_colors[i].btn, dark ? DARK_SWITCHER_COLORS[i] : switcher_colors[i].def);
+    if (A.tm_scheme)
+        gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.tm_scheme), dark ? "nede-dark" : "nede-light");
+}
+
+static void on_scheme_changed(GtkComboBox *c, gpointer d) {
+    (void)d;
+    if (A.th_loading) return;
+    const char *id = gtk_combo_box_get_active_id(c);
+    if (!g_strcmp0(id, "light"))     scheme_preset(FALSE);
+    else if (!g_strcmp0(id, "dark")) scheme_preset(TRUE);
+}
+
+/* "Default" + the installed themes that contain `probe` */
+static GtkWidget *theme_combo(const char *probe) {
+    GtkWidget *c = gtk_combo_box_text_new();
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), THEME_DEFAULT, _("Default"));
+    GPtrArray *names = nede_theme_list(probe);
+    for (guint i = 0; i < names->len; i++) {
+        const char *n = g_ptr_array_index(names, i);
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), n, n);
+    }
+    g_ptr_array_unref(names);
+    return c;
+}
+
+/* A theme that is set but not installed any more is added to the list, so it is not lost */
+static void theme_combo_select(GtkWidget *c, const char *id) {
+    if (!id) id = THEME_DEFAULT;
+    if (!gtk_combo_box_set_active_id(GTK_COMBO_BOX(c), id)) {
+        gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(c), id, id);
+        gtk_combo_box_set_active_id(GTK_COMBO_BOX(c), id);
+    }
+}
+
+static GtkWidget *tab_theme(void) {
+    GtkWidget *grid = new_grid();
+    int r = 0;
+
+    A.th_scheme = gtk_combo_box_text_new();
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(A.th_scheme), "__keep", _("Custom (unchanged)"));
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(A.th_scheme), "light",  _("Light"));
+    gtk_combo_box_text_append(GTK_COMBO_BOX_TEXT(A.th_scheme), "dark",   _("Dark"));
+    g_signal_connect(A.th_scheme, "changed", G_CALLBACK(on_scheme_changed), NULL);
+    add_row(grid, r++, _("Color scheme"), A.th_scheme);
+
+    A.th_gtk = theme_combo("gtk-3.0/gtk.css");
+    add_row(grid, r++, _("Application theme (GTK)"), A.th_gtk);
+
+    A.th_wm = theme_combo("openbox-3/themerc");
+    add_row(grid, r++, _("Window theme"), A.th_wm);
+
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
+    gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box),
+        note_label(_("The color scheme sets the colors of windows, the launcher and the terminal, and makes applications "
+                     "use their light or dark variant. Fine-tune the colors afterwards in the Windows and Terminal tabs.")),
+        FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box),
+        note_label(_("Applying a theme restarts the panel and the desktop; applications that are already open keep "
+                     "their old look until restarted. Colors set in the Windows tab override the window theme.")),
+        FALSE, FALSE, 0);
+    return tab_wrap(box);
+}
+
 static GtkWidget *tab_windows(void) {
     GtkWidget *grid = new_grid();
     int r = 0;
@@ -381,11 +480,17 @@ static GtkWidget *tab_windows(void) {
     A.border_spin = gtk_spin_button_new_with_range(0, 10, 1);
     add_row(grid, r++, _("Border width (px)"), A.border_spin);
 
+    A.anim_switch = gtk_switch_new();
+    add_row(grid, r++, _("Animations"), A.anim_switch);
+
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 14);
     gtk_box_pack_start(GTK_BOX(box), section_label(_("Windows")), FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box),
         note_label(_("Applied immediately by reloading the compositor.")), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box),
+        note_label(_("Animations (fades of windows and menus) take effect the next time the compositor starts. Turn them off on slow hardware.")),
+        FALSE, FALSE, 0);
     return tab_wrap(box);
 }
 
@@ -607,6 +712,7 @@ static GtkWidget *tab_terminal(void) {
 
 static GtkWidget *page_appearance(void) {
     GtkWidget *page = tabbed_page(_("Appearance and personalization"), &A.app_stack);
+    gtk_stack_add_titled(GTK_STACK(A.app_stack), tab_theme(),     "theme",     _("Theme"));
     gtk_stack_add_titled(GTK_STACK(A.app_stack), tab_windows(),   "windows",   _("Windows"));
     gtk_stack_add_titled(GTK_STACK(A.app_stack), tab_wallpaper(), "wallpaper", _("Wallpaper"));
     gtk_stack_add_titled(GTK_STACK(A.app_stack), tab_panel(),     "panel",     _("Panel"));
@@ -1755,6 +1861,11 @@ static void load_all(void) {
     gtk_entry_set_text(GTK_ENTRY(A.layout_entry), layout ? layout : "");
     g_free(layout);
 
+    char *anim = nede_lf_get(env, "NECO_ANIMATIONS", '=');
+    gtk_switch_set_active(GTK_SWITCH(A.anim_switch), !env_value_is_off(anim));
+    gtk_widget_set_sensitive(A.anim_switch, using_necompositor());
+    g_free(anim);
+
     char *opts = nede_lf_get(env, "XKB_DEFAULT_OPTIONS", '=');
     gboolean matched = FALSE;
     if (!opts || !*opts) {
@@ -1792,6 +1903,25 @@ static void load_all(void) {
     A.auto_check = nede_cfg_bool(kf, "Updates", "auto_check", FALSE);
     gtk_switch_set_active(GTK_SWITCH(A.upd_auto), A.auto_check);
     A.loading = FALSE;
+
+    /* theme tab: scheme (nede.conf), GTK theme (settings.ini), window theme (rc.xml) */
+    A.th_loading = TRUE;
+    char *scheme = nede_cfg_str(kf, "Appearance", "scheme", "");
+    gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.th_scheme),
+        (!g_strcmp0(scheme, "light") || !g_strcmp0(scheme, "dark")) ? scheme : "__keep");
+    g_free(scheme);
+    char *gtk_theme = nede_gtk_theme_get();
+    theme_combo_select(A.th_gtk, gtk_theme);
+    g_free(gtk_theme);
+    char *rc_path = compositor_file("rc.xml"), *rc_xml = NULL, *wm_theme = NULL;
+    if (g_file_get_contents(rc_path, &rc_xml, NULL, NULL)) {
+        wm_theme = nede_rcxml_theme_get(rc_xml);
+        g_free(rc_xml);
+    }
+    g_free(rc_path);
+    theme_combo_select(A.th_wm, wm_theme);
+    free(wm_theme);
+    A.th_loading = FALSE;
 
     A.initial_lang = nede_cfg_str(kf, "General", "language", "auto");
     if (!gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.lang_combo), A.initial_lang))
@@ -1864,13 +1994,74 @@ static gboolean apply_keyboard(void) {
         else                            nede_lf_unset(env, "XKB_DEFAULT_OPTIONS", '=');
     }
 
+    /* animations: only NECO_ANIMATIONS=off is written, "on" is the default (NECO_ANIMATION_MS is left alone) */
+    if (using_necompositor()) {
+        if (gtk_switch_get_active(GTK_SWITCH(A.anim_switch))) nede_lf_unset(env, "NECO_ANIMATIONS", '=');
+        else                                                   nede_lf_set(env, "NECO_ANIMATIONS", '=', "off");
+    }
+
     gboolean ok = nede_lf_save(env);
     nede_lf_free(env);
     g_free(layout);
     return ok;
 }
 
-typedef struct { gboolean panel, desktop, wallpaper; } Changed;
+typedef struct { gboolean panel, desktop, wallpaper, gtk; } Changed;
+
+/* Window theme -> <theme><name> in the compositor's rc.xml */
+static gboolean apply_wm_theme(void) {
+    const char *id = gtk_combo_box_get_active_id(GTK_COMBO_BOX(A.th_wm));
+    if (!id) return TRUE;
+    char *rc = compositor_file("rc.xml"), *xml = NULL;
+    if (!g_file_get_contents(rc, &xml, NULL, NULL)) { g_free(rc); return TRUE; }   /* nothing to edit */
+    char *nx = nede_rcxml_theme_set(xml, g_strcmp0(id, THEME_DEFAULT) ? id : NULL);
+    gboolean ok = nx != NULL;
+    if (nx && strcmp(nx, xml) != 0) ok = g_file_set_contents(rc, nx, -1, NULL);
+    free(nx);
+    g_free(xml);
+    g_free(rc);
+    return ok;
+}
+
+/* GTK applications read gsettings first on Wayland, settings.ini otherwise: set both.
+ * `timeout` guards against a gsettings that waits for a missing D-Bus. */
+static void sync_gsettings(gboolean theme_changed, const char *theme, int dark) {
+    if (!have_program("gsettings")) return;
+    if (theme_changed) {
+        if (theme && *theme) {
+            const char *a[] = { "timeout", "5", "gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", theme, NULL };
+            run_cmd(a, NULL);
+        } else {
+            const char *a[] = { "timeout", "5", "gsettings", "reset", "org.gnome.desktop.interface", "gtk-theme", NULL };
+            run_cmd(a, NULL);
+        }
+    }
+    if (dark >= 0) {
+        const char *a[] = { "timeout", "5", "gsettings", "set", "org.gnome.desktop.interface", "color-scheme",
+                            dark ? "prefer-dark" : "default", NULL };
+        run_cmd(a, NULL);
+    }
+}
+
+/* GTK theme + dark flag -> ~/.config/gtk-{3,4}.0/settings.ini (and gsettings) */
+static gboolean apply_gtk_theme(Changed *ch) {
+    const char *th  = gtk_combo_box_get_active_id(GTK_COMBO_BOX(A.th_gtk));
+    const char *sch = gtk_combo_box_get_active_id(GTK_COMBO_BOX(A.th_scheme));
+    if (!th || !sch) return TRUE;
+    const char *want = g_strcmp0(th, THEME_DEFAULT) ? th : NULL;
+    int dark = !g_strcmp0(sch, "dark") ? 1 : !g_strcmp0(sch, "light") ? 0 : -1;   /* -1: leave as is */
+
+    char *cur = nede_gtk_theme_get();
+    gboolean theme_changed = g_strcmp0(want, cur) != 0;
+    gboolean dark_changed  = dark >= 0 && dark != (nede_gtk_dark_get() > 0 ? 1 : 0);
+    g_free(cur);
+    if (!theme_changed && !dark_changed) return TRUE;
+
+    gboolean ok = nede_gtk_settings_store(want, dark_changed ? dark : -1);
+    sync_gsettings(theme_changed, want, dark_changed ? dark : -1);
+    if (ok) ch->gtk = TRUE;
+    return ok;
+}
 
 static gboolean apply_nede_conf(char **new_lang, Changed *ch) {
     GKeyFile *kf = nede_config_load();
@@ -1913,6 +2104,11 @@ static gboolean apply_nede_conf(char **new_lang, Changed *ch) {
     *new_lang = g_strdup(lang ? lang : "auto");
     g_key_file_set_string(kf, "General", "language", *new_lang);
 
+    /* colour scheme: the launcher reads it; "Custom (unchanged)" leaves what is stored */
+    const char *scheme = gtk_combo_box_get_active_id(GTK_COMBO_BOX(A.th_scheme));
+    if (scheme && g_strcmp0(scheme, "__keep") != 0)
+        g_key_file_set_string(kf, "Appearance", "scheme", scheme);
+
     gboolean ok = nede_config_save(kf);
     g_key_file_free(kf);
     return ok;
@@ -1939,18 +2135,20 @@ static gboolean apply_all(gboolean allow_restart) {
     Changed ch = {0};
     gboolean ok = apply_nede_conf(&lang, &ch);
     ok = apply_theme() && ok;
+    ok = apply_wm_theme() && ok;
+    ok = apply_gtk_theme(&ch) && ok;
     if (!apply_keyboard()) { g_free(lang); return FALSE; }   /* status already set */
     reconfigure_compositor();
 
     if (ok) {                                  /* the programs read nede.conf at start */
         if (ch.wallpaper) apply_wallpaper_now();
-        if (ch.panel)     restart_program("nedepanel");
-        if (ch.desktop)   restart_program("nedesktop");
+        if (ch.panel || ch.gtk)   restart_program("nedepanel");     /* GTK theme: they read it at start */
+        if (ch.desktop || ch.gtk) restart_program("nedesktop");
     }
 
     if (!ok) {
         set_status(_("Could not write some configuration files."));
-    } else if (allow_restart && g_strcmp0(lang, A.initial_lang) != 0) {
+    } else if (allow_restart && (g_strcmp0(lang, A.initial_lang) != 0 || ch.gtk)) {
         g_free(lang);
         restart_self();
         return TRUE;
@@ -1992,9 +2190,14 @@ static void on_reset(GtkButton *b, gpointer d) {
     const char *page = gtk_stack_get_visible_child_name(GTK_STACK(A.stack));
     if (g_strcmp0(page, "appearance") == 0) {
         const char *tab = gtk_stack_get_visible_child_name(GTK_STACK(A.app_stack));
-        if (!g_strcmp0(tab, "windows")) {
+        if (!g_strcmp0(tab, "theme")) {
+            gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.th_scheme), "__keep");
+            gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.th_gtk), THEME_DEFAULT);
+            gtk_combo_box_set_active_id(GTK_COMBO_BOX(A.th_wm), THEME_DEFAULT);
+        } else if (!g_strcmp0(tab, "windows")) {
             for (int i = 0; i < N_ELEMS(theme_colors); i++) color_set(theme_colors[i].btn, theme_colors[i].def);
             gtk_spin_button_set_value(GTK_SPIN_BUTTON(A.border_spin), 1);
+            gtk_switch_set_active(GTK_SWITCH(A.anim_switch), TRUE);
         } else if (!g_strcmp0(tab, "wallpaper")) {
             NedeDesktopConfig dc;
             nede_desktop_config_defaults(&dc);

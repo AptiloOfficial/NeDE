@@ -1,4 +1,4 @@
- ![NeDE in Ryzen 7](screenshots/desktop.png)
+ ![NeDE in Ryzen 7](screenshots/screenshot_2026-10-08_10-04-02.png)
 
 # NeDE - Nede Efficient Desktop Enviroment 
 
@@ -33,13 +33,28 @@ Example, NeDE in old Intel Celeron:
 FAQ:
 
 **Is this project stable?**
-No, NeDE has not been officially released yet (current version is 0.3.0) and may contain bugs. 
+No, NeDE has not been officially released yet (current version is 0.2.7b) and may contain bugs. 
 However, NeDE can be usable if you are familiar with Linux and the terminal (bash).
 
 **What's about X11 support?**
 NeDE is Wayland enviroment, NeDE desktop environment does not support the X11 protocol. This is because X11 is considered obsolete, and the NeDE architecture is built from the ground up around its own modern compositor—NeCompositor.
 However, the project is open-source; if you require X11 support, you are free to fork the repository and modify the source code to adapt it accordingly.
 
+
+## Building NeCompositor
+
+NeCompositor is labwc (renamed). `./scripts/build-necompositor.sh` builds wlroots 0.20.1 and labwc 0.20.3
+and puts the result into `compositor/`; then run `./install.sh`. Needs libinput >= 1.26 and wayland-protocols >= 1.39
+NeCompositor-specific changes live as patches in `compositor/patches/` (e.g. the built-in desktop menu) and are applied on top of labwc during the build; see `--help` for `--patches=DIR`.
+
+## Minimal systems, containers and ARM64
+
+- `install.sh` runs on systems that only have BusyBox `sh` (Alpine): it re-runs itself with `bash`, or tells you to `apk add bash`.
+- As root it needs no `sudo`; as a normal user it uses `sudo`, or `doas` if that is what the system has.
+- The NeCompositor binary in the archive is x86_64 / glibc. The installer test-runs it first; if it does not start
+  (ARM64, musl, old glibc) it offers to build NeCompositor for your system. The build installs the packages it needs
+  (`apt`, `apk`, `dnf`, `pacman` or `zypper`) and works with BusyBox tools. The same thing by hand:
+  `./scripts/build-necompositor.sh --install-deps`, then `./install.sh`.
 
 ## Terminal, panel, desktop and wallpaper
 

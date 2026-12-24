@@ -1,0 +1,91 @@
+diff --git a/src/menu/menu.c b/src/menu/menu.c
+index 2d1e0ff..4527e90 100644
+--- a/src/menu/menu.c
++++ b/src/menu/menu.c
+@@ -26,6 +26,7 @@
+ #include "common/xml.h"
+ #include "config/rcxml.h"
+ #include "labwc.h"
++#include "neco-anim.h"
+ #include "node.h"
+ #include "output.h"
+ #include "scaled-buffer/scaled-font-buffer.h"
+@@ -1265,7 +1266,12 @@ open_menu(struct menu *menu, struct wlr_box anchor_rect)
+ 		assert(menu->scene_tree);
+ 	}
+ 	menu_reposition(menu, anchor_rect);
++	/* NeCompositor: fade the menu in (only when it was closed, not on re-open of an open submenu) */
++	bool was_open = menu->scene_tree->node.enabled;
+ 	wlr_scene_node_set_enabled(&menu->scene_tree->node, true);
++	if (!was_open) {
++		neco_anim_fade_in_fast(menu->scene_tree);
++	}
+ }
+ 
+ static void open_pipemenu_async(struct menu *pipemenu, struct wlr_box anchor_rect);
+diff --git a/src/view.c b/src/view.c
+index 21005f2..6af0d98 100644
+--- a/src/view.c
++++ b/src/view.c
+@@ -20,6 +20,7 @@
+ #include "foreign-toplevel/foreign.h"
+ #include "input/keyboard.h"
+ #include "labwc.h"
++#include "neco-anim.h"
+ #include "menu/menu.h"
+ #include "output.h"
+ #include "placement.h"
+@@ -2370,16 +2371,52 @@ mappable_disconnect(struct mappable *mappable)
+ 	mappable->connected = false;
+ }
+ 
++/* NeCompositor: the fade-out of a minimized view has finished, now really hide it */
++static void
++neco_finish_hide(struct wlr_scene_tree *tree)
++{
++	wlr_scene_node_set_enabled(&tree->node, false);
++}
++
+ /* Used in both (un)map and (un)minimize */
+ void
+ view_update_visibility(struct view *view)
+ {
+ 	bool visible = view->mapped && !view->minimized;
++
++	/* NeCompositor: while a view fades out, its scene node stays enabled until the end */
++	if (neco_anim_is_fading_out(view->scene_tree)) {
++		if (!visible && view->mapped) {
++			/* still minimized, the fade-out goes on */
++			return;
++		}
++		/* restored or unmapped meanwhile: stop the fade-out and carry on as usual */
++		neco_anim_cancel(view->scene_tree);
++	}
++
+ 	if (visible == view->scene_tree->node.enabled) {
+ 		return;
+ 	}
+ 
+-	wlr_scene_node_set_enabled(&view->scene_tree->node, visible);
++	/*
++	 * NeCompositor: minimizing fades the window out and hides it when done;
++	 * with animations off neco_anim_fade_out() returns false and it is hidden at once.
++	 * Everything else below still happens immediately.
++	 */
++	if (!visible && view->mapped && view->minimized
++			&& neco_anim_fade_out(view->scene_tree, neco_finish_hide)) {
++		/* hidden by neco_finish_hide() */
++	} else {
++		wlr_scene_node_set_enabled(&view->scene_tree->node, visible);
++	}
++
++	/*
++	 * NeCompositor: fade in when restored from minimized (or mapped again).
++	 * The very first map is animated in view_impl_map().
++	 */
++	if (visible && view->been_mapped && !view->fullscreen) {
++		neco_anim_fade_in(view->scene_tree);
++	}
+ 
+ 	/*
+ 	 * Show top layer when a fullscreen view is hidden.

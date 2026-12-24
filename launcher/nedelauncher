@@ -198,6 +198,76 @@ local CONFIG = {
     keyboard = "exclusive",
 }
 
+-- ===== ПАНЕЛЬ и СХЕМА из ~/.config/nede/nede.conf =====
+-- [Panel] position / height: лаунчер открывается у той кромки, где стоит панель (NeDE Settings -> Панель).
+-- [Appearance] scheme = light | dark: цветовая схема (NeDE Settings -> Тема); по умолчанию dark.
+local function read_panel_config()
+    local base = os.getenv("XDG_CONFIG_HOME")
+    if not base or base == "" then base = (os.getenv("HOME") or "") .. "/.config" end
+    local position, height, scheme = "bottom", 28, "dark"
+    local f = io.open(base .. "/nede/nede.conf", "r")
+    if f then
+        local section
+        for line in f:lines() do
+            local sec = line:match("^%s*%[(.-)%]%s*$")
+            if sec then
+                section = sec
+            elseif section == "Panel" then
+                local v = line:match("^%s*position%s*=%s*(.-)%s*$")
+                if v then position = v end
+                local h = line:match("^%s*height%s*=%s*(%d+)%s*$")
+                if h then height = tonumber(h) end
+            elseif section == "Appearance" then
+                local sc = line:match("^%s*scheme%s*=%s*(.-)%s*$")
+                if sc then scheme = sc end
+            end
+        end
+        f:close()
+    end
+    if position ~= "top" then position = "bottom" end
+    if height < 24 then height = 24 elseif height > 64 then height = 64 end
+    if scheme ~= "light" then scheme = "dark" end
+    return position, height, scheme
+end
+CONFIG.panel_position, CONFIG.panel_height, CONFIG.scheme = read_panel_config()
+
+-- Светлая схема: тёмные цвета стиля (Catppuccin Mocha) заменяются на светлые (Latte).
+local LIGHT_SUBS = {
+    { "rgba(30, 30, 40, 245)",       "rgba(239, 241, 245, 245)" },   -- фон окна
+    { "rgba(74, 74, 90, 200)",       "rgba(172, 176, 190, 200)" },   -- рамка окна
+    { "rgba(74, 74, 90, 150)",       "rgba(172, 176, 190, 170)" },   -- рамка поиска
+    { "rgba(0, 0, 0, 0.6)",          "rgba(0, 0, 0, 0.25)" },        -- тень окна
+    { "rgba(0, 0, 0, 0.3)",          "rgba(0, 0, 0, 0.15)" },        -- тень кнопки
+    { "rgba(40, 40, 50, 200)",       "rgba(230, 233, 239, 230)" },   -- поле поиска
+    { "rgba(40, 40, 50, 150)",       "rgba(230, 233, 239, 200)" },   -- кнопка приложения
+    { "rgba(60, 60, 70, 200)",       "rgba(220, 224, 232, 230)" },   -- ... при наведении
+    { "rgba(80, 80, 90, 200)",       "rgba(204, 208, 218, 230)" },   -- ... при нажатии
+    { "rgba(255, 255, 255, 0.06)",   "rgba(0, 0, 0, 0.06)" },        -- наведение на прозрачные кнопки
+    { "rgba(137, 180, 250, 0.15)",   "rgba(30, 102, 245, 0.15)" },   -- акцент
+    { "rgba(137, 180, 250, 0.2)",    "rgba(30, 102, 245, 0.2)" },
+    { "#cdd6f4", "#4c4f69" },                                         -- текст
+    { "#9a9ab0", "#6c6f85" },                                         -- второстепенный текст
+    { "#89b4fa", "#1e66f5" },                                         -- акцентный цвет
+    { "#1a1a2e", "#ffffff" },                                         -- текст на логотипе
+    { "#1e1e2e", "#eff1f5" },                                         -- фон меню
+    { "#2a2a3a", "#dce0e8" },                                         -- пункт меню при наведении
+    { "#3a3a4a", "#bcc0cc" },                                         -- ползунок прокрутки
+    { "#5a5a6a", "#9ca0b0" },
+    { "#4a4a5a", "#acb0be" },                                         -- рамка меню, ползунок при наведении
+}
+
+local function plain_gsub(str, from, to)
+    local pattern = from:gsub("%p", "%%%0")
+    local replacement = to:gsub("%%", "%%%%")
+    return (str:gsub(pattern, replacement))
+end
+
+local function apply_scheme(css)
+    if CONFIG.scheme ~= "light" then return css end
+    for _, sub in ipairs(LIGHT_SUBS) do css = plain_gsub(css, sub[1], sub[2]) end
+    return css
+end
+
 -- ===== ВСПОМОГАТЕЛЬНОЕ =====
 local find = string.find
 
@@ -320,7 +390,12 @@ local function create_launcher()
     
     -- Вычисляем позицию
     local target_x = geometry.x + 10
-    local target_y = geometry.y + geometry.height - CONFIG.panel_height - CONFIG.height - 5
+    local target_y
+    if CONFIG.panel_position == "top" then
+        target_y = geometry.y + CONFIG.panel_height + 5
+    else
+        target_y = geometry.y + geometry.height - CONFIG.panel_height - CONFIG.height - 5
+    end
     
     -- Окно
     local window = Gtk.Window {
@@ -332,17 +407,19 @@ local function create_launcher()
         on_destroy = Gtk.main_quit
     }
     -- ===== GTK LAYER SHELL =====
-    -- Слой OVERLAY, привязка к левому нижнему углу. Exclusive zone = -1: игнорируем зоны других
+    -- Слой OVERLAY, привязка к левому углу у кромки с панелью (снизу или сверху). Exclusive zone = -1: игнорируем зоны других
     -- слоёв и сами отступаем от панели (иначе композитор сдвигает окно выше панели, а margin
     -- добавляет ещё столько же, и получается двойной зазор).
     if GtkLayerShell and (not GtkLayerShell.is_supported or GtkLayerShell.is_supported()) then
         GtkLayerShell.init_for_window(window)
         GtkLayerShell.set_namespace(window, "launcher")
         GtkLayerShell.set_layer(window, GtkLayerShell.Layer.OVERLAY)
+        local panel_edge = CONFIG.panel_position == "top"
+            and GtkLayerShell.Edge.TOP or GtkLayerShell.Edge.BOTTOM
         GtkLayerShell.set_anchor(window, GtkLayerShell.Edge.LEFT, true)
-        GtkLayerShell.set_anchor(window, GtkLayerShell.Edge.BOTTOM, true)
+        GtkLayerShell.set_anchor(window, panel_edge, true)
         GtkLayerShell.set_margin(window, GtkLayerShell.Edge.LEFT, 10)
-        GtkLayerShell.set_margin(window, GtkLayerShell.Edge.BOTTOM, CONFIG.panel_height + 5)
+        GtkLayerShell.set_margin(window, panel_edge, CONFIG.panel_height + 5)
         GtkLayerShell.set_exclusive_zone(window, -1)
         local km = GtkLayerShell.KeyboardMode
         GtkLayerShell.set_keyboard_mode(window,
@@ -863,7 +940,7 @@ local function create_launcher()
     ]]
     
     local provider = Gtk.CssProvider()
-    provider:load_from_data(css)
+    provider:load_from_data(apply_scheme(css))
     Gtk.StyleContext.add_provider_for_screen(
         Gdk.Screen.get_default(),
         provider,

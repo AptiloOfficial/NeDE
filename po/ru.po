@@ -1419,8 +1419,49 @@ msgstr "Утилиты"
 msgid "No applications found"
 msgstr "Приложения не найдены"
 
+#: ../nedesettings/settings.c:400
+msgid "Animations"
+msgstr "Анимации"
+
+#: ../nedesettings/settings.c:408
+msgid "Animations (fades of windows and menus) take effect the next time the compositor starts. Turn them off on slow hardware."
+msgstr "Анимации (плавное появление и сворачивание окон, открытие меню) вступают в силу при следующем запуске композитора. На слабом железе их лучше отключить."
+
+#: ../nedesettings/settings.c:715
+msgid "Theme"
+msgstr "Тема"
+
+#: ../nedesettings/settings.c:450
+msgid "Light"
+msgstr "Светлая"
+
+#: ../nedesettings/settings.c:451
+msgid "Dark"
+msgstr "Тёмная"
+
+#: ../nedesettings/settings.c:425
+msgid "Default"
+msgstr "По умолчанию"
+
+#: ../nedesettings/settings.c:456
+msgid "Application theme (GTK)"
+msgstr "Тема приложений (GTK)"
+
+#: ../nedesettings/settings.c:459
+msgid "Window theme"
+msgstr "Тема окон"
+
+#: ../nedesettings/settings.c:464
+msgid "The color scheme sets the colors of windows, the launcher and the terminal, and makes applications use their light or dark variant. Fine-tune the colors afterwards in the Windows and Terminal tabs."
+msgstr "Цветовая схема задаёт цвета окон, лаунчера и терминала и включает светлый или тёмный вариант приложений. Затем цвета можно подправить на вкладках «Окна» и «Терминал»."
+
+#: ../nedesettings/settings.c:468
+msgid "Applying a theme restarts the panel and the desktop; applications that are already open keep their old look until restarted. Colors set in the Windows tab override the window theme."
+msgstr "При применении темы перезапускаются панель и рабочий стол; уже открытые приложения сохранят прежний вид до перезапуска. Цвета, заданные на вкладке «Окна», переопределяют тему окон."
+
 #~ msgid "Efficient Desktop Environment"
 #~ msgstr "Эффективная среда рабочего стола"
 
 #~ msgid "Sound"
 #~ msgstr "Звук"
+

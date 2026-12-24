@@ -73,5 +73,10 @@
 ## resize the output to match the client resolution.
 ##
 
-# LABWC_FALLBACK_OUTPUT=NOOP-fallback
+# NECO_FALLBACK_OUTPUT=NOOP-fallback
 
+
+# NeCompositor animations: window appear / minimize / restore and menu open (fades).
+# Nothing runs while no animation is playing. Off automatically with WLR_RENDERER=pixman.
+# NECO_ANIMATIONS=off
+# NECO_ANIMATION_MS=140

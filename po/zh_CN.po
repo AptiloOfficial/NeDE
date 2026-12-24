@@ -1389,8 +1389,49 @@ msgstr "实用工具"
 msgid "No applications found"
 msgstr "未找到应用程序"
 
+#: ../nedesettings/settings.c:400
+msgid "Animations"
+msgstr "动画"
+
+#: ../nedesettings/settings.c:408
+msgid "Animations (fades of windows and menus) take effect the next time the compositor starts. Turn them off on slow hardware."
+msgstr "动画（窗口和菜单的淡入淡出）将在合成器下次启动时生效。在配置较低的硬件上建议关闭。"
+
+#: ../nedesettings/settings.c:715
+msgid "Theme"
+msgstr "主题"
+
+#: ../nedesettings/settings.c:450
+msgid "Light"
+msgstr "浅色"
+
+#: ../nedesettings/settings.c:451
+msgid "Dark"
+msgstr "深色"
+
+#: ../nedesettings/settings.c:425
+msgid "Default"
+msgstr "默认"
+
+#: ../nedesettings/settings.c:456
+msgid "Application theme (GTK)"
+msgstr "应用程序主题 (GTK)"
+
+#: ../nedesettings/settings.c:459
+msgid "Window theme"
+msgstr "窗口主题"
+
+#: ../nedesettings/settings.c:464
+msgid "The color scheme sets the colors of windows, the launcher and the terminal, and makes applications use their light or dark variant. Fine-tune the colors afterwards in the Windows and Terminal tabs."
+msgstr "配色方案会设置窗口、启动器和终端的颜色，并让应用程序使用其浅色或深色版本。之后可在“窗口”和“终端”选项卡中微调颜色。"
+
+#: ../nedesettings/settings.c:468
+msgid "Applying a theme restarts the panel and the desktop; applications that are already open keep their old look until restarted. Colors set in the Windows tab override the window theme."
+msgstr "应用主题会重启面板和桌面；已打开的应用程序在重启之前保持原有外观。在“窗口”选项卡中设置的颜色会覆盖窗口主题。"
+
 #~ msgid "Efficient Desktop Environment"
 #~ msgstr "高效桌面环境"
 
 #~ msgid "Sound"
 #~ msgstr "声音"
+

@@ -1389,3 +1389,43 @@ msgstr ""
 #: ../launcher/nedelauncher:623
 msgid "No applications found"
 msgstr ""
+
+#: ../nedesettings/settings.c:400
+msgid "Animations"
+msgstr ""
+
+#: ../nedesettings/settings.c:408
+msgid "Animations (fades of windows and menus) take effect the next time the compositor starts. Turn them off on slow hardware."
+msgstr ""
+
+#: ../nedesettings/settings.c:715
+msgid "Theme"
+msgstr ""
+
+#: ../nedesettings/settings.c:450
+msgid "Light"
+msgstr ""
+
+#: ../nedesettings/settings.c:451
+msgid "Dark"
+msgstr ""
+
+#: ../nedesettings/settings.c:425
+msgid "Default"
+msgstr ""
+
+#: ../nedesettings/settings.c:456
+msgid "Application theme (GTK)"
+msgstr ""
+
+#: ../nedesettings/settings.c:459
+msgid "Window theme"
+msgstr ""
+
+#: ../nedesettings/settings.c:464
+msgid "The color scheme sets the colors of windows, the launcher and the terminal, and makes applications use their light or dark variant. Fine-tune the colors afterwards in the Windows and Terminal tabs."
+msgstr ""
+
+#: ../nedesettings/settings.c:468
+msgid "Applying a theme restarts the panel and the desktop; applications that are already open keep their old look until restarted. Colors set in the Windows tab override the window theme."
+msgstr ""

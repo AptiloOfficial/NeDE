@@ -30,7 +30,7 @@
 #define LOCALEDIR "/usr/local/share/locale"
 #endif
 #ifndef NEDE_VERSION
-#define NEDE_VERSION "0.3.0"
+#define NEDE_VERSION "0.3.1"
 #endif
 
 #define NEDE_GETTEXT_DOMAIN "nede"

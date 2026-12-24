@@ -1,8 +1,18 @@
-#!/bin/bash
+#!/bin/sh
 #
 # NeDE — Efficient Desktop Environment
-# Universal Installer v0.3.0 (binary compositor + source components)
+# Universal Installer v0.3.1 (binary compositor + source components)
 #
+# The installer is written for bash. The shebang is plain sh only so that this start-up check works
+# on systems that have nothing but BusyBox sh (Alpine): it re-runs itself with bash, or tells you
+# what to install. Nothing below this block is parsed by the plain sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+    if command -v bash >/dev/null 2>&1; then
+        exec bash "$0" "$@"
+    fi
+    echo "NeDE installer needs bash. On Alpine run as root:  apk add bash   and then ./install.sh again" >&2
+    exit 1
+fi
 
 set -e
 
@@ -15,15 +25,20 @@ CYAN='\033[0;36m'
 NC='\033[0m'
 
 # ============ ПУТИ ============
-NEDE_VERSION="0.3.0"
-NECOMPOSITOR_VERSION="0.1.0"
+NEDE_VERSION="0.3.1"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BUNDLE_DIR="${SCRIPT_DIR}/compositor"
+# Версия NeCompositor - из бандла (compositor/VERSION). 0.1.x = labwc 0.8.x + wlroots 0.18,
+# 0.2.x = labwc 0.20.x + wlroots 0.20 (нужен libinput >= 1.26).
+NECOMPOSITOR_VERSION="$(tr -d '[:space:]' 2>/dev/null < "$BUNDLE_DIR/VERSION" || true)"
+[ -n "$NECOMPOSITOR_VERSION" ] || NECOMPOSITOR_VERSION="0.1.0"
 
 NECO_INSTALL_DIR="/usr/local/lib/necompositor"
 NECO_BIN="/usr/local/bin/necompositor"
 NECO_BUNDLE_LIB="/usr/local/lib/necompositor/lib"
 NECO_OK=0   # 1 = NeCompositor installed and all its libraries resolved
+FORCE_BUILD=0      # --build-compositor: always build NeCompositor locally
+NO_ANIMATIONS=0    # --no-animations: write NECO_ANIMATIONS=off
 
 # ============ ЯЗЫК ============
 LANG_CODE="${NEDE_LANG:-}"
@@ -69,6 +84,19 @@ MSG_EN[libs_installing]="Installing missing packages"
 MSG_EN[libs_unresolved]="Could not resolve automatically"
 MSG_EN[libs_hint]="Try: sudo apt install apt-file && sudo apt-file update, then run the installer again"
 MSG_EN[libs_fallback]="NeCompositor cannot start, session will use labwc"
+MSG_EN[libinput_old]="libinput %s is older than 1.26 required by NeCompositor %s - it may fail to start; update libinput (newer distro release or backports)"
+MSG_EN[bundle_old]="compositor/ contains the OLD prebuilt NeCompositor %s (labwc 0.8.x): no new desktop menu, no animations. Run ./scripts/build-necompositor.sh first (it must end with \"Done\"), then ./install.sh again"
+MSG_EN[probe_fail]="The bundled NeCompositor cannot start on this system: %s"
+MSG_EN[probe_build_ask]="Build NeCompositor for this system now? It installs the packages needed for the build (needs root or sudo) and takes a few minutes. [Y/n] "
+MSG_EN[bundle_old_ask]="Build the new NeCompositor now? The bundle in compositor/ is the old prebuilt %s (no NeDE menu, no animations). It installs the packages needed for the build (needs root or sudo) and takes a few minutes. [Y/n] "
+MSG_EN[no_privileges]="Not running as root and neither sudo nor doas is installed. Log in as root (su -) and run the installer again, or install sudo first."
+MSG_EN[probe_building]="Building NeCompositor (scripts/build-necompositor.sh)"
+MSG_EN[probe_build_failed]="Local build of NeCompositor failed"
+MSG_EN[probe_skip]="Using the distribution's labwc instead (no NeDE menu, no animations). To build NeCompositor later: ./scripts/build-necompositor.sh, then ./install.sh"
+MSG_EN[anim_weak]="Modest hardware (CPU threads: %s, RAM: %s MB) - animations are better turned off"
+MSG_EN[anim_ask_y]="Enable window and menu animations? [Y/n] "
+MSG_EN[anim_ask_n]="Enable window and menu animations? Not recommended on this hardware. [y/N] "
+MSG_EN[anim_off_set]="Animations turned off (NECO_ANIMATIONS=off in %s). Turn on again: NeDE Settings -> Appearance -> Windows"
 
 MSG_RU[title]="Установщик NeDE v${NEDE_VERSION}"
 MSG_RU[choose_lang]="Выберите язык"
@@ -100,6 +128,19 @@ MSG_RU[libs_installing]="Установка недостающих пакето�
 MSG_RU[libs_unresolved]="Не удалось определить автоматически"
 MSG_RU[libs_hint]="Попробуйте: sudo apt install apt-file && sudo apt-file update, затем запустите установщик снова"
 MSG_RU[libs_fallback]="NeCompositor не запускается, сессия будет использовать labwc"
+MSG_RU[libinput_old]="libinput %s старее 1.26, который нужен NeCompositor %s - композитор может не запуститься; обновите libinput (более новый релиз дистрибутива или backports)"
+MSG_RU[bundle_old]="В compositor/ лежит СТАРЫЙ готовый NeCompositor %s (labwc 0.8.x): без нового меню и анимаций. Сначала запустите ./scripts/build-necompositor.sh (он должен закончиться словом «Готово»), затем снова ./install.sh"
+MSG_RU[probe_fail]="Готовый NeCompositor из архива не запускается в этой системе: %s"
+MSG_RU[probe_build_ask]="Собрать NeCompositor под эту систему сейчас? Будут установлены пакеты для сборки (нужен root или sudo), это займёт несколько минут. [Y/n] "
+MSG_RU[bundle_old_ask]="Собрать новый NeCompositor сейчас? В compositor/ лежит старый готовый %s (без меню NeDE и анимаций). Будут установлены пакеты для сборки (нужен root или sudo), это займёт несколько минут. [Y/n] "
+MSG_RU[no_privileges]="Установщик запущен не от root, и нет ни sudo, ни doas. Зайдите под root (su -) и запустите установщик снова или сначала установите sudo."
+MSG_RU[probe_building]="Сборка NeCompositor (scripts/build-necompositor.sh)"
+MSG_RU[probe_build_failed]="Локальная сборка NeCompositor не удалась"
+MSG_RU[probe_skip]="Вместо него используется labwc из дистрибутива (без меню NeDE и анимаций). Собрать NeCompositor позже: ./scripts/build-necompositor.sh, затем ./install.sh"
+MSG_RU[anim_weak]="Скромное железо (потоков CPU: %s, ОЗУ: %s МБ) - анимации лучше отключить"
+MSG_RU[anim_ask_y]="Включить анимации окон и меню? [Y/n] "
+MSG_RU[anim_ask_n]="Включить анимации окон и меню? На этом железе не рекомендуется. [y/N] "
+MSG_RU[anim_off_set]="Анимации отключены (NECO_ANIMATIONS=off в %s). Включить снова: Настройки NeDE -> Оформление -> Окна"
 
 MSG_ZH[title]="NeDE 安装程序 v${NEDE_VERSION}"
 MSG_ZH[choose_lang]="选择语言"
@@ -131,6 +172,19 @@ MSG_ZH[libs_installing]="安装缺失的软件包"
 MSG_ZH[libs_unresolved]="无法自动解决"
 MSG_ZH[libs_hint]="请尝试: sudo apt install apt-file && sudo apt-file update, 然后重新运行安装程序"
 MSG_ZH[libs_fallback]="NeCompositor 无法启动，会话将使用 labwc"
+MSG_ZH[libinput_old]="libinput %s 低于 NeCompositor %s 所需的 1.26，合成器可能无法启动；请更新 libinput（更新的发行版或 backports）"
+MSG_ZH[bundle_old]="compositor/ 中是旧的预编译 NeCompositor %s（labwc 0.8.x）：没有新的桌面菜单和动画。请先运行 ./scripts/build-necompositor.sh（应以“完成”结束），然后再运行 ./install.sh"
+MSG_ZH[probe_fail]="自带的 NeCompositor 无法在此系统上启动：%s"
+MSG_ZH[probe_build_ask]="现在为此系统编译 NeCompositor 吗？将安装编译所需的软件包（需要 root 或 sudo），耗时几分钟。[Y/n] "
+MSG_ZH[bundle_old_ask]="现在编译新的 NeCompositor 吗？compositor/ 中是旧的预编译版本 %s（没有 NeDE 菜单和动画）。将安装编译所需的软件包（需要 root 或 sudo），耗时几分钟。[Y/n] "
+MSG_ZH[no_privileges]="当前不是 root 用户，也没有安装 sudo 或 doas。请以 root 身份登录（su -）后重新运行安装程序，或先安装 sudo。"
+MSG_ZH[probe_building]="正在编译 NeCompositor (scripts/build-necompositor.sh)"
+MSG_ZH[probe_build_failed]="本地编译 NeCompositor 失败"
+MSG_ZH[probe_skip]="改用发行版的 labwc（没有 NeDE 菜单和动画）。以后编译 NeCompositor：./scripts/build-necompositor.sh，然后 ./install.sh"
+MSG_ZH[anim_weak]="硬件配置较低（CPU 线程：%s，内存：%s MB）- 建议关闭动画"
+MSG_ZH[anim_ask_y]="启用窗口和菜单动画？[Y/n] "
+MSG_ZH[anim_ask_n]="启用窗口和菜单动画？不建议在此硬件上启用。[y/N] "
+MSG_ZH[anim_off_set]="动画已关闭（%s 中的 NECO_ANIMATIONS=off）。重新开启：NeDE 设置 -> 外观 -> 窗口"
 
 t() {
     case "$LANG_CODE" in
@@ -157,6 +211,41 @@ EOF
 log_info() { echo -e "${BLUE}[INFO]${NC} $1"; }
 log_ok()   { echo -e "${GREEN}[ OK ]${NC} $1"; }
 log_warn() { echo -e "${YELLOW}[WARN]${NC} $1"; }
+
+# `sudo` as a function: as root the commands run directly (minimal containers and a fresh Alpine have
+# no sudo at all), otherwise sudo, or doas when that is what the system has. All the "sudo ..." lines
+# below go through it unchanged.
+sudo() {
+    if [ "$(id -u)" -eq 0 ]; then
+        "$@"
+    elif type -P sudo >/dev/null 2>&1; then          # type -P: only real files; `command -v` would find this function
+        command sudo "$@"
+    elif type -P doas >/dev/null 2>&1; then
+        doas "$@"
+    else
+        log_warn "$(t no_privileges)"
+        return 127
+    fi
+}
+
+# Fail early, before anything is half-installed
+check_privileges() {
+    [ "$(id -u)" -eq 0 ] && return 0
+    type -P sudo >/dev/null 2>&1 && return 0
+    type -P doas >/dev/null 2>&1 && return 0
+    echo -e "${RED}[FAIL]${NC} $(t no_privileges)" >&2
+    exit 1
+}
+
+# musl systems (Alpine) have no ldconfig; on glibc it lives in /sbin, which a normal user's PATH may lack
+run_ldconfig() {
+    local l
+    for l in /sbin/ldconfig /usr/sbin/ldconfig; do
+        if [ -x "$l" ]; then sudo "$l" || true; return 0; fi
+    done
+    if command -v ldconfig >/dev/null 2>&1; then sudo ldconfig || true; fi
+    return 0
+}
 log_err()  { echo -e "${RED}[FAIL]${NC} $1"; }
 
 # ============ ЯЗЫК ============
@@ -265,7 +354,7 @@ install_deps() {
             sudo apk add \
                 build-base pkgconf \
                 gtk+3.0-dev gtk-layer-shell-dev vte3-dev \
-                polkit-dev pam-dev \
+                polkit-dev linux-pam-dev \
                 lua5.3 lua-lgi lua-filesystem \
                 lightdm lightdm-gtk-greeter \
                 pipewire pipewire-pulse wireplumber rtkit \
@@ -364,6 +453,15 @@ EOFWRAPPER
             log_warn "Some NeCompositor libraries could not be installed"
     fi
 
+    # Старый wlroots (например 0.18 после обновления до NeCompositor 0.2.x) больше не нужен.
+    # rm только снимает имя файла: запущенный композитор доживает со своей копией в памяти.
+    local old_wl
+    for old_wl in "$NECO_BUNDLE_LIB"/libwlroots-*.so*; do
+        [ -e "$old_wl" ] || [ -L "$old_wl" ] || continue
+        case "$(basename "$old_wl")" in libwlroots-"$(bundled_wlroots_ver)".so*) continue ;; esac
+        sudo rm -f "$old_wl"
+    done
+
     # 4) Симлинк для запуска по имени
     sudo ln -sf "$NECO_INSTALL_DIR/necompositor-wrapper" "$NECO_BIN"
 
@@ -379,7 +477,7 @@ EOFWRAPPER
     fi
 
     # 6) Обновляем кеш
-    sudo ldconfig
+    run_ldconfig
 
     log_ok "$(t compositor_installed)"
     return 0
@@ -389,6 +487,7 @@ EOFWRAPPER
 # Запасная таблица soname -> пакет Debian/Ubuntu (на случай, если нет apt-file)
 declare -A APT_SONAME_PKG=(
     [libwlroots-0.18.so]=libwlroots-0.18
+    [libwlroots-0.20.so]=libwlroots-0.20
     [librsvg-2.so.2]=librsvg2-2
     [libsfdo-basedir.so.0]=libsfdo-basedir0
     [libsfdo-desktop.so.0]=libsfdo-desktop0
@@ -404,12 +503,22 @@ is_apt_distro() {
 
 apt_has_pkg() { apt-cache show "$1" >/dev/null 2>&1; }
 
-# Базовые runtime-библиотеки, от которых зависит композитор (на labwc/wlroots 0.18).
+# Версия wlroots, с которой собран бандл (0.18, 0.20...), по имени libwlroots-X.Y.so
+bundled_wlroots_ver() {
+    local f
+    f="$(ls "$BUNDLE_DIR"/lib/libwlroots-*.so 2>/dev/null | head -n1)"
+    f="$(basename "${f:-libwlroots-0.18.so}")"; f="${f#libwlroots-}"; echo "${f%.so}"
+}
+
+# Базовые runtime-библиотеки, от которых зависит композитор (labwc + wlroots из бандла).
 # Берём только те имена, что есть в репозитории: опечатка не ломает всю установку.
 install_compositor_runtime_deps() {
     is_apt_distro || return 0
     local pkgs=() p
-    for p in libwlroots-0.18 librsvg2-2 libsfdo-basedir0 libsfdo-desktop0 libsfdo-icon0 \
+    # wlroots нужен тот, с которым собран композитор (из бандла); с 0.2.0 libwlroots лежит в бандле,
+    # пакет ставится только если он есть в репозитории
+    local wl; wl="$(bundled_wlroots_ver)"
+    for p in "libwlroots-${wl}" librsvg2-2 libsfdo-basedir0 libsfdo-desktop0 libsfdo-icon0 \
              libxml2 libinput10 libseat1 libxkbcommon0 libpixman-1-0 libpango-1.0-0 libcairo2 \
              libgtk-layer-shell0 gir1.2-gtklayershell-0.1; do   # последний нужен Lua-лаунчеру (lgi)
         if apt_has_pkg "$p"; then pkgs+=("$p"); fi
@@ -426,6 +535,34 @@ missing_libs() {
     command -v ldd >/dev/null 2>&1 || return 0
     LD_LIBRARY_PATH="$NECO_BUNDLE_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
         ldd "$NECO_INSTALL_DIR/necompositor" 2>/dev/null | awk '/not found/ {print $1}' | sort -u
+    return 0
+}
+
+# Бандл 0.1.x - старый готовый композитор (labwc 0.8.x): предупреждаем, что новые функции нужно собрать
+bundle_is_old() {
+    [ "$(printf '%s\n%s\n' "0.2.0" "$NECOMPOSITOR_VERSION" | sort -V | head -n1)" != "0.2.0" ]
+}
+
+check_bundle_current() {
+    if bundle_is_old; then
+        # shellcheck disable=SC2059
+        log_warn "$(printf "$(t bundle_old)" "$NECOMPOSITOR_VERSION")"
+    fi
+    return 0
+}
+
+# NeCompositor >= 0.2.0 (labwc 0.20) требует libinput >= 1.26. Только предупреждение.
+check_libinput_version() {
+    local need="1.26" have=""
+    # только для бандла 0.2.x и новее
+    [ "$(printf '%s\n%s\n' "0.2.0" "$NECOMPOSITOR_VERSION" | sort -V | head -n1)" = "0.2.0" ] || return 0
+    command -v pkg-config >/dev/null 2>&1 || return 0
+    have="$(pkg-config --modversion libinput 2>/dev/null || true)"
+    [ -n "$have" ] || return 0
+    if [ "$(printf '%s\n%s\n' "$need" "$have" | sort -V | head -n1)" != "$need" ]; then
+        # shellcheck disable=SC2059
+        log_warn "$(printf "$(t libinput_old)" "$have" "$NECOMPOSITOR_VERSION")"
+    fi
     return 0
 }
 
@@ -677,8 +814,111 @@ uninstall_nede() {
     sudo rm -f /usr/local/bin/necompositor
     sudo rm -rf /usr/local/lib/necompositor
     sudo rm -f /usr/share/wayland-sessions/nede.desktop
-    sudo ldconfig
+    run_ldconfig
     log_ok "$(t uninstalled)"
+}
+
+# ============ ПРОВЕРКА И СБОРКА БАНДЛА ============
+# Да/нет. $1 - ключ сообщения-приглашения, $2 - ответ по Enter (y|n).
+# Без терминала всегда "нет" (return 1): ничего долгого и необратимого без спроса.
+ask_yn() {
+    local def="$2" ans
+    [ -t 0 ] || return 1
+    read -r -p "$(t "$1")" ans
+    case "${ans:-$def}" in [YyДд1]*|是) return 0 ;; *) return 1 ;; esac
+}
+
+# Пробный запуск бандла из compositor/ ДО установки: стартует ли он на этой системе
+# (версия glibc, libinput, недостающие библиотеки). Причина пишется в PROBE_ERR.
+PROBE_ERR=""
+probe_bundle() {
+    PROBE_ERR=""
+    if [ ! -f "$BUNDLE_DIR/bin/necompositor" ]; then
+        PROBE_ERR="compositor/bin/necompositor"
+        return 1
+    fi
+    chmod +x "$BUNDLE_DIR/bin/necompositor" 2>/dev/null || true
+    local out rc=0
+    out="$(LD_LIBRARY_PATH="$BUNDLE_DIR/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+           timeout 10 "$BUNDLE_DIR/bin/necompositor" --version 2>&1)" || rc=$?
+    if [ "$rc" -ne 0 ]; then
+        PROBE_ERR="$(printf '%s' "$out" | head -n1)"
+        [ -n "$PROBE_ERR" ] || PROBE_ERR="exit code $rc"
+        return 1
+    fi
+    return 0
+}
+
+build_bundle_locally() {
+    [ -f "$SCRIPT_DIR/scripts/build-necompositor.sh" ] || return 1
+    log_info "$(t probe_building)"
+    bash "$SCRIPT_DIR/scripts/build-necompositor.sh" --install-deps || return 1
+    NECOMPOSITOR_VERSION="$(tr -d '[:space:]' 2>/dev/null < "$BUNDLE_DIR/VERSION" || true)"
+    [ -n "$NECOMPOSITOR_VERSION" ] || NECOMPOSITOR_VERSION="0.1.0"
+    probe_bundle
+}
+
+# 0 - бандл можно ставить; 1 - нельзя (тогда сессия пойдёт на labwc из дистрибутива)
+prepare_bundle() {
+    if [ "$FORCE_BUILD" = 1 ]; then
+        build_bundle_locally || { log_warn "$(t probe_build_failed)"; log_warn "$(t probe_skip)"; return 1; }
+        return 0
+    fi
+    if probe_bundle; then
+        # Бандл запускается, но это старый 0.1.x: без терминала ставим как есть (с предупреждением
+        # из check_bundle_current), с терминалом предлагаем собрать новый.
+        if bundle_is_old && [ -f "$SCRIPT_DIR/scripts/build-necompositor.sh" ]; then
+            # shellcheck disable=SC2059
+            if [ -t 0 ] && read -r -p "$(printf "$(t bundle_old_ask)" "$NECOMPOSITOR_VERSION")" ans \
+                    && case "${ans:-y}" in [YyДд1]*|是) true ;; *) false ;; esac; then
+                build_bundle_locally && return 0
+                log_warn "$(t probe_build_failed)"
+            fi
+        fi
+        return 0
+    fi
+
+    # shellcheck disable=SC2059
+    log_warn "$(printf "$(t probe_fail)" "$PROBE_ERR")"
+    if [ -f "$SCRIPT_DIR/scripts/build-necompositor.sh" ] && ask_yn probe_build_ask y; then
+        build_bundle_locally && return 0
+        log_warn "$(t probe_build_failed)"
+    fi
+    log_warn "$(t probe_skip)"
+    return 1
+}
+
+# Анимации: по умолчанию включены; на скромном железе предлагаем выключить
+configure_animations() {
+    [ "$NECO_OK" = "1" ] || return 0
+    local envf="$HOME/.config/necompositor/environment" off=0
+    mkdir -p "$(dirname "$envf")"
+
+    if [ "$NO_ANIMATIONS" = 1 ]; then
+        sed -i '/^[[:space:]]*NECO_ANIMATIONS=/d' "$envf" 2>/dev/null || true
+        off=1
+    elif grep -q -E '^[[:space:]]*NECO_ANIMATIONS=' "$envf" 2>/dev/null; then
+        return 0                                   # пользователь уже решил сам
+    elif [ -t 0 ]; then
+        local threads mem
+        threads="$(nproc 2>/dev/null || echo 4)"
+        mem="$(awk '/^MemTotal:/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 4096)"
+        if [ "$threads" -le 2 ] || [ "$mem" -lt 3000 ]; then
+            # shellcheck disable=SC2059
+            log_info "$(printf "$(t anim_weak)" "$threads" "$mem")"
+            ask_yn anim_ask_n n || off=1
+        else
+            ask_yn anim_ask_y y || off=1
+        fi
+    fi
+
+    if [ "$off" = 1 ]; then
+        [ -s "$envf" ] && [ -n "$(tail -c1 "$envf")" ] && echo >> "$envf"
+        echo "NECO_ANIMATIONS=off" >> "$envf"
+        # shellcheck disable=SC2059
+        log_ok "$(printf "$(t anim_off_set)" "$envf")"
+    fi
+    return 0
 }
 
 # ============ ГЛАВНАЯ ============
@@ -689,11 +929,14 @@ main() {
             --lang=*)    LANG_CODE="${arg#*=}" ;;
             --help|-h)   action="help" ;;
             --uninstall) action="uninstall" ;;
+            --build-compositor) FORCE_BUILD=1 ;;
+            --no-animations)    NO_ANIMATIONS=1 ;;
         esac
     done
 
     [ "$action" != "help" ] && [ -z "$LANG_CODE" ] && choose_language
     [ -z "$LANG_CODE" ] && detect_lang
+    [ "$action" != "help" ] && check_privileges
 
     case "$action" in
         uninstall)
@@ -707,6 +950,8 @@ $(t title)
 Usage: ./install.sh [OPTION]
   --lang=CODE      en | ru | zh
   --uninstall      Remove NeDE
+  --build-compositor  Build NeCompositor locally (scripts/build-necompositor.sh) instead of using the bundled binary
+  --no-animations  Turn NeCompositor animations off (NECO_ANIMATIONS=off)
   --help           Show this help
 EOF
             exit 0
@@ -718,12 +963,18 @@ EOF
     warn_if_session_running
     install_deps
     install_compositor_runtime_deps
-    if install_necompositor_bundle; then
-        ensure_compositor_libs && NECO_OK=1
+    # Сначала проверяем, что бандл вообще запускается здесь (иначе не трогаем рабочую установку)
+    if prepare_bundle; then
+        check_bundle_current
+        check_libinput_version
+        if install_necompositor_bundle; then
+            ensure_compositor_libs && NECO_OK=1
+        fi
     fi
     build_nede
     install_nede
     install_session_files
+    configure_animations
     enable_services
     print_summary
 }

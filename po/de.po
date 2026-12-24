@@ -1424,8 +1424,49 @@ msgstr "Zubehör"
 msgid "No applications found"
 msgstr "Keine Anwendungen gefunden"
 
+#: ../nedesettings/settings.c:400
+msgid "Animations"
+msgstr "Animationen"
+
+#: ../nedesettings/settings.c:408
+msgid "Animations (fades of windows and menus) take effect the next time the compositor starts. Turn them off on slow hardware."
+msgstr "Animationen (Ein- und Ausblenden von Fenstern und Menüs) werden beim nächsten Start des Compositors wirksam. Auf langsamer Hardware besser ausschalten."
+
+#: ../nedesettings/settings.c:715
+msgid "Theme"
+msgstr "Thema"
+
+#: ../nedesettings/settings.c:450
+msgid "Light"
+msgstr "Hell"
+
+#: ../nedesettings/settings.c:451
+msgid "Dark"
+msgstr "Dunkel"
+
+#: ../nedesettings/settings.c:425
+msgid "Default"
+msgstr "Standard"
+
+#: ../nedesettings/settings.c:456
+msgid "Application theme (GTK)"
+msgstr "Anwendungsthema (GTK)"
+
+#: ../nedesettings/settings.c:459
+msgid "Window theme"
+msgstr "Fensterthema"
+
+#: ../nedesettings/settings.c:464
+msgid "The color scheme sets the colors of windows, the launcher and the terminal, and makes applications use their light or dark variant. Fine-tune the colors afterwards in the Windows and Terminal tabs."
+msgstr "Das Farbschema legt die Farben von Fenstern, Launcher und Terminal fest und lässt Anwendungen ihre helle oder dunkle Variante verwenden. Die Farben lassen sich danach in den Tabs „Fenster“ und „Terminal“ feinabstimmen."
+
+#: ../nedesettings/settings.c:468
+msgid "Applying a theme restarts the panel and the desktop; applications that are already open keep their old look until restarted. Colors set in the Windows tab override the window theme."
+msgstr "Beim Anwenden eines Themas werden Panel und Desktop neu gestartet; bereits geöffnete Anwendungen behalten ihr Aussehen bis zum Neustart. Im Tab „Fenster“ gesetzte Farben überschreiben das Fensterthema."
+
 #~ msgid "Efficient Desktop Environment"
 #~ msgstr "Effiziente Desktop-Umgebung"
 
 #~ msgid "Sound"
 #~ msgstr "Ton"
+

@@ -7,7 +7,7 @@ APPDIR = $(PREFIX)/share/applications
 BINDIR = $(PREFIX)/bin
 WAYLAND_SESSIONS = $(PREFIX)/share/wayland-sessions
 
-VERSION = 0.3.0
+VERSION = 0.3.1
 PACKAGE = nede-$(VERSION)
 
 all: components

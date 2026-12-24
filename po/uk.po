@@ -1420,8 +1420,49 @@ msgstr "Утиліти"
 msgid "No applications found"
 msgstr "Застосунки не знайдено"
 
+#: ../nedesettings/settings.c:400
+msgid "Animations"
+msgstr "Анімації"
+
+#: ../nedesettings/settings.c:408
+msgid "Animations (fades of windows and menus) take effect the next time the compositor starts. Turn them off on slow hardware."
+msgstr "Анімації (плавна поява та згортання вікон, відкриття меню) набирають чинності під час наступного запуску композитора. На слабкому обладнанні їх краще вимкнути."
+
+#: ../nedesettings/settings.c:715
+msgid "Theme"
+msgstr "Тема"
+
+#: ../nedesettings/settings.c:450
+msgid "Light"
+msgstr "Світла"
+
+#: ../nedesettings/settings.c:451
+msgid "Dark"
+msgstr "Темна"
+
+#: ../nedesettings/settings.c:425
+msgid "Default"
+msgstr "За замовчуванням"
+
+#: ../nedesettings/settings.c:456
+msgid "Application theme (GTK)"
+msgstr "Тема застосунків (GTK)"
+
+#: ../nedesettings/settings.c:459
+msgid "Window theme"
+msgstr "Тема вікон"
+
+#: ../nedesettings/settings.c:464
+msgid "The color scheme sets the colors of windows, the launcher and the terminal, and makes applications use their light or dark variant. Fine-tune the colors afterwards in the Windows and Terminal tabs."
+msgstr "Колірна схема задає кольори вікон, лаунчера й термінала та вмикає світлий або темний варіант застосунків. Потім кольори можна підправити на вкладках «Вікна» і «Термінал»."
+
+#: ../nedesettings/settings.c:468
+msgid "Applying a theme restarts the panel and the desktop; applications that are already open keep their old look until restarted. Colors set in the Windows tab override the window theme."
+msgstr "Під час застосування теми перезапускаються панель і стільниця; уже відкриті застосунки зберігають попередній вигляд до перезапуску. Кольори, задані на вкладці «Вікна», перевизначають тему вікон."
+
 #~ msgid "Efficient Desktop Environment"
 #~ msgstr "Ефективне середовище робочого столу"
 
 #~ msgid "Sound"
 #~ msgstr "Звук"
+

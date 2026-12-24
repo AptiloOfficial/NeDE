@@ -1,0 +1,471 @@
+diff --git a/include/neco-anim.h b/include/neco-anim.h
+new file mode 100644
+index 0000000..e9d5d58
+--- /dev/null
++++ b/include/neco-anim.h
+@@ -0,0 +1,50 @@
++/* SPDX-License-Identifier: GPL-2.0-only */
++#ifndef NECO_ANIM_H
++#define NECO_ANIM_H
++
++#include <stdbool.h>
++#include <stdint.h>
++
++struct wl_event_loop;
++struct wlr_scene_tree;
++
++/*
++ * NeCompositor: lightweight animations (fade in / fade out of a scene tree).
++ *
++ * Design goals: no cost while nothing animates, and little while something does.
++ *  - no permanent timers or frame hooks: the timer is armed only while an
++ *    animation is running (about 9 ticks for a 140 ms fade) and then disarmed
++ *  - only opacity changes: the surface buffers get a scene-buffer opacity and
++ *    the rectangles (borders, menu backgrounds) get their colour alpha scaled;
++ *    colours that labwc changes meanwhile (e.g. focus) are picked up
++ *  - everything goes back to exactly the original values at the end, so normal
++ *    rendering (and direct scanout of fullscreen windows) is not affected
++ *
++ * Environment (put it in ~/.config/necompositor/environment):
++ *   NECO_ANIMATIONS=off     disable animations (also off with WLR_RENDERER=pixman)
++ *   NECO_ANIMATION_MS=140   duration, 50..500
++ */
++void neco_anim_init(struct wl_event_loop *loop);
++void neco_anim_finish(void);
++
++/* Fade a tree in. NULL-safe, does nothing when animations are disabled. */
++void neco_anim_fade_in(struct wlr_scene_tree *tree);
++
++/* Same, but shorter (2/3 of the duration): for menus, which should feel snappy */
++void neco_anim_fade_in_fast(struct wlr_scene_tree *tree);
++
++/*
++ * Fade a tree out and call done(tree) when finished (done may be NULL).
++ * Returns false when animations are disabled: the caller must then do the
++ * job of done() itself, immediately. done() is not called if the tree is
++ * destroyed or the animation is cancelled meanwhile.
++ */
++bool neco_anim_fade_out(struct wlr_scene_tree *tree,
++	void (*done)(struct wlr_scene_tree *tree));
++
++bool neco_anim_is_fading_out(struct wlr_scene_tree *tree);
++
++/* Stop any animation of the tree and put its opacity back to normal */
++void neco_anim_cancel(struct wlr_scene_tree *tree);
++
++#endif /* NECO_ANIM_H */
+diff --git a/src/meson.build b/src/meson.build
+index 05163cf..0a66086 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -10,6 +10,7 @@ labwc_sources = files(
+   'layers.c',
+   'magnifier.c',
+   'main.c',
++  'neco-anim.c',
+   'node.c',
+   'output.c',
+   'output-state.c',
+diff --git a/src/neco-anim.c b/src/neco-anim.c
+new file mode 100644
+index 0000000..720ae24
+--- /dev/null
++++ b/src/neco-anim.c
+@@ -0,0 +1,341 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/* neco-anim.c: lightweight animations for NeCompositor, see neco-anim.h */
++
++/* clock_gettime() and strcasecmp() are POSIX: under -std=c11 (and always on musl) they are only
++ * declared when this is set. Same value as the other labwc sources use. */
++#ifndef _POSIX_C_SOURCE
++#define _POSIX_C_SOURCE 200809L
++#endif
++
++#include "neco-anim.h"
++#include <stdlib.h>
++#include <string.h>
++#include <strings.h>
++#include <time.h>
++#include <wayland-server-core.h>
++#include <wlr/types/wlr_scene.h>
++#include <wlr/util/log.h>
++
++#define NECO_ANIM_DEFAULT_MS 140
++#define NECO_ANIM_MIN_MS 50
++#define NECO_ANIM_MAX_MS 500
++/* ~60 Hz; a tick only changes opacity, the actual redraw follows the output frame */
++#define NECO_ANIM_TICK_MS 16
++
++/* A rectangle of the animated tree: its colour as labwc set it and as we set it */
++struct rect_ref {
++	struct wl_list link;
++	struct wlr_scene_rect *rect;
++	float orig[4];
++	float applied[4];
++	struct wl_listener destroy;
++};
++
++struct neco_anim {
++	struct wl_list link;
++	struct wlr_scene_tree *tree;
++	struct wl_listener destroy;
++	struct wl_list rects; /* rect_ref.link */
++	uint32_t start_ms;
++	uint32_t duration_ms;
++	bool fade_out;
++	void (*done)(struct wlr_scene_tree *tree);
++};
++
++static struct {
++	bool enabled;
++	uint32_t duration_ms;
++	struct wl_event_source *timer;
++	struct wl_list anims;
++} state;
++
++static uint32_t
++now_ms(void)
++{
++	struct timespec ts;
++	clock_gettime(CLOCK_MONOTONIC, &ts);
++	return (uint32_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
++}
++
++/* ---- rectangles ---- */
++
++static void
++rect_ref_destroy(struct rect_ref *ref)
++{
++	wl_list_remove(&ref->destroy.link);
++	wl_list_remove(&ref->link);
++	free(ref);
++}
++
++/* The rectangle went away on its own (e.g. decorations were rebuilt) */
++static void
++handle_rect_destroy(struct wl_listener *listener, void *data)
++{
++	struct rect_ref *ref = wl_container_of(listener, ref, destroy);
++	rect_ref_destroy(ref);
++}
++
++static void
++collect_rects(struct neco_anim *anim, struct wlr_scene_node *node)
++{
++	if (node->type == WLR_SCENE_NODE_RECT) {
++		struct wlr_scene_rect *rect = wlr_scene_rect_from_node(node);
++		struct rect_ref *ref = calloc(1, sizeof(*ref));
++		if (!ref) {
++			return;
++		}
++		ref->rect = rect;
++		memcpy(ref->orig, rect->color, sizeof(ref->orig));
++		memcpy(ref->applied, rect->color, sizeof(ref->applied));
++		ref->destroy.notify = handle_rect_destroy;
++		wl_signal_add(&node->events.destroy, &ref->destroy);
++		wl_list_insert(&anim->rects, &ref->link);
++	} else if (node->type == WLR_SCENE_NODE_TREE) {
++		struct wlr_scene_tree *tree = wlr_scene_tree_from_node(node);
++		struct wlr_scene_node *child;
++		wl_list_for_each(child, &tree->children, link) {
++			collect_rects(anim, child);
++		}
++	}
++}
++
++/* ---- opacity ---- */
++
++static void
++set_opacity_iter(struct wlr_scene_buffer *buffer, int sx, int sy, void *data)
++{
++	wlr_scene_buffer_set_opacity(buffer, *(float *)data);
++}
++
++static void
++set_alpha(struct neco_anim *anim, float alpha)
++{
++	wlr_scene_node_for_each_buffer(&anim->tree->node, set_opacity_iter, &alpha);
++
++	struct rect_ref *ref;
++	wl_list_for_each(ref, &anim->rects, link) {
++		/* labwc changed the colour meanwhile (focus, hover...): take it as the new original */
++		if (memcmp(ref->rect->color, ref->applied, sizeof(ref->applied))) {
++			memcpy(ref->orig, ref->rect->color, sizeof(ref->orig));
++		}
++		for (int i = 0; i < 4; i++) {
++			ref->applied[i] = ref->orig[i] * alpha;
++		}
++		/* colours are premultiplied, so scaling all four channels is correct */
++		wlr_scene_rect_set_color(ref->rect, ref->applied);
++	}
++}
++
++/* Put everything back to what labwc set (alpha 1.0) */
++static void
++restore(struct neco_anim *anim)
++{
++	float one = 1.0f;
++	wlr_scene_node_for_each_buffer(&anim->tree->node, set_opacity_iter, &one);
++
++	struct rect_ref *ref;
++	wl_list_for_each(ref, &anim->rects, link) {
++		if (!memcmp(ref->rect->color, ref->applied, sizeof(ref->applied))) {
++			wlr_scene_rect_set_color(ref->rect, ref->orig);
++		}
++		/* else: labwc set a new colour after our last tick, keep it */
++	}
++}
++
++/* ---- animation list ---- */
++
++static void
++anim_destroy(struct neco_anim *anim)
++{
++	struct rect_ref *ref, *tmp;
++	wl_list_for_each_safe(ref, tmp, &anim->rects, link) {
++		rect_ref_destroy(ref);
++	}
++	wl_list_remove(&anim->destroy.link);
++	wl_list_remove(&anim->link);
++	free(anim);
++}
++
++/* The tree went away mid-animation (window closed, menu rebuilt): nothing to restore */
++static void
++handle_tree_destroy(struct wl_listener *listener, void *data)
++{
++	struct neco_anim *anim = wl_container_of(listener, anim, destroy);
++	anim_destroy(anim);
++}
++
++static struct neco_anim *
++anim_find(struct wlr_scene_tree *tree)
++{
++	struct neco_anim *anim;
++	wl_list_for_each(anim, &state.anims, link) {
++		if (anim->tree == tree) {
++			return anim;
++		}
++	}
++	return NULL;
++}
++
++static float
++ease_out(float t)
++{
++	float inv = 1.0f - t;
++	return 1.0f - inv * inv * inv;
++}
++
++static float
++alpha_at(struct neco_anim *anim, uint32_t elapsed)
++{
++	float t = (float)elapsed / (float)anim->duration_ms;
++	/* in: fast start, soft landing; out: slow start, then it drops */
++	return anim->fade_out ? 1.0f - t * t : ease_out(t);
++}
++
++static int
++handle_timer(void *data)
++{
++	uint32_t now = now_ms();
++	struct neco_anim *anim, *tmp;
++
++	wl_list_for_each_safe(anim, tmp, &state.anims, link) {
++		uint32_t elapsed = now - anim->start_ms;
++		if (elapsed >= anim->duration_ms) {
++			restore(anim);
++			struct wlr_scene_tree *tree = anim->tree;
++			void (*done)(struct wlr_scene_tree *) = anim->fade_out ? anim->done : NULL;
++			anim_destroy(anim);
++			if (done) {
++				done(tree);
++			}
++			continue;
++		}
++		set_alpha(anim, alpha_at(anim, elapsed));
++	}
++
++	/* Re-arm only while something is still animating, otherwise stay disarmed */
++	if (!wl_list_empty(&state.anims)) {
++		wl_event_source_timer_update(state.timer, NECO_ANIM_TICK_MS);
++	}
++	return 0;
++}
++
++static bool
++env_is_off(const char *value)
++{
++	return value && (!strcmp(value, "0") || !strcasecmp(value, "off")
++		|| !strcasecmp(value, "no") || !strcasecmp(value, "false"));
++}
++
++void
++neco_anim_init(struct wl_event_loop *loop)
++{
++	wl_list_init(&state.anims);
++	state.duration_ms = NECO_ANIM_DEFAULT_MS;
++
++	const char *renderer = getenv("WLR_RENDERER");
++	state.enabled = !env_is_off(getenv("NECO_ANIMATIONS"))
++		/* software rendering: keep CPU usage flat */
++		&& !(renderer && !strcmp(renderer, "pixman"));
++
++	const char *ms = getenv("NECO_ANIMATION_MS");
++	if (ms) {
++		long v = strtol(ms, NULL, 10);
++		if (v >= NECO_ANIM_MIN_MS && v <= NECO_ANIM_MAX_MS) {
++			state.duration_ms = (uint32_t)v;
++		}
++	}
++
++	if (!state.enabled) {
++		wlr_log(WLR_INFO, "NeCompositor animations: disabled");
++		return;
++	}
++	state.timer = wl_event_loop_add_timer(loop, handle_timer, NULL);
++	if (!state.timer) {
++		wlr_log(WLR_ERROR, "NeCompositor animations: cannot create timer, disabled");
++		state.enabled = false;
++		return;
++	}
++	wlr_log(WLR_INFO, "NeCompositor animations: enabled (%u ms)", state.duration_ms);
++}
++
++void
++neco_anim_finish(void)
++{
++	struct neco_anim *anim, *tmp;
++	wl_list_for_each_safe(anim, tmp, &state.anims, link) {
++		anim_destroy(anim);
++	}
++	if (state.timer) {
++		wl_event_source_remove(state.timer);
++		state.timer = NULL;
++	}
++	state.enabled = false;
++}
++
++static bool
++anim_start(struct wlr_scene_tree *tree, bool fade_out, uint32_t duration_ms,
++		void (*done)(struct wlr_scene_tree *tree))
++{
++	if (!state.enabled || !tree) {
++		return false;
++	}
++
++	/* Replace a running animation of the same tree, starting from normal state */
++	neco_anim_cancel(tree);
++
++	struct neco_anim *anim = calloc(1, sizeof(*anim));
++	if (!anim) {
++		return false;
++	}
++	anim->tree = tree;
++	anim->fade_out = fade_out;
++	anim->duration_ms = duration_ms;
++	anim->done = done;
++	anim->start_ms = now_ms();
++	wl_list_init(&anim->rects);
++	anim->destroy.notify = handle_tree_destroy;
++	wl_signal_add(&tree->node.events.destroy, &anim->destroy);
++	wl_list_insert(&state.anims, &anim->link);
++
++	collect_rects(anim, &tree->node);
++	set_alpha(anim, fade_out ? 1.0f : 0.0f);
++	wl_event_source_timer_update(state.timer, NECO_ANIM_TICK_MS);
++	return true;
++}
++
++void
++neco_anim_fade_in(struct wlr_scene_tree *tree)
++{
++	anim_start(tree, false, state.duration_ms, NULL);
++}
++
++void
++neco_anim_fade_in_fast(struct wlr_scene_tree *tree)
++{
++	uint32_t ms = state.duration_ms * 2 / 3;
++	anim_start(tree, false, ms < NECO_ANIM_MIN_MS ? NECO_ANIM_MIN_MS : ms, NULL);
++}
++
++bool
++neco_anim_fade_out(struct wlr_scene_tree *tree,
++		void (*done)(struct wlr_scene_tree *tree))
++{
++	return anim_start(tree, true, state.duration_ms, done);
++}
++
++bool
++neco_anim_is_fading_out(struct wlr_scene_tree *tree)
++{
++	struct neco_anim *anim = tree ? anim_find(tree) : NULL;
++	return anim && anim->fade_out;
++}
++
++void
++neco_anim_cancel(struct wlr_scene_tree *tree)
++{
++	struct neco_anim *anim = tree ? anim_find(tree) : NULL;
++	if (anim) {
++		restore(anim);
++		anim_destroy(anim);
++	}
++}
+diff --git a/src/server.c b/src/server.c
+index e1a91ec..e830ed2 100644
+--- a/src/server.c
++++ b/src/server.c
+@@ -56,6 +56,7 @@
+ #include "common/mem.h"
+ #include "common/nag.h"
+ #include "common/scene-helpers.h"
++#include "neco-anim.h"
+ #include "config/rcxml.h"
+ #include "config/session.h"
+ #include "decorations.h"
+@@ -490,6 +491,7 @@ server_init(void)
+ 
+ 	wl_display_set_global_filter(server.wl_display, server_global_filter, NULL);
+ 	server.wl_event_loop = wl_display_get_event_loop(server.wl_display);
++	neco_anim_init(server.wl_event_loop);
+ 
+ 	wlr_fixes_create(server.wl_display, 1);
+ 
+@@ -876,6 +878,7 @@ server_start(void)
+ void
+ server_finish(void)
+ {
++	neco_anim_finish();
+ #if HAVE_XWAYLAND
+ 	xwayland_server_finish();
+ #endif
+diff --git a/src/view-impl-common.c b/src/view-impl-common.c
+index 092ca55..ececdb8 100644
+--- a/src/view-impl-common.c
++++ b/src/view-impl-common.c
+@@ -3,6 +3,7 @@
+ #include "view-impl-common.h"
+ #include "foreign-toplevel/foreign.h"
+ #include "labwc.h"
++#include "neco-anim.h"
+ #include "view.h"
+ #include "window-rules.h"
+ 
+@@ -37,6 +38,15 @@ view_impl_map(struct view *view)
+ 		}
+ 	}
+ 
++	/*
++	 * NeCompositor: fade a window (with its decorations) in on its first
++	 * map. Not for minimized or fullscreen windows (the latter may be
++	 * directly scanned out).
++	 */
++	if (!view->been_mapped && !view->minimized && !view->fullscreen) {
++		neco_anim_fade_in(view->scene_tree);
++	}
++
+ 	wlr_log(WLR_DEBUG, "[map] identifier=%s, title=%s",
+ 		view->app_id, view->title);
+ }

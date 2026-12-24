@@ -1,0 +1,89 @@
+diff --git a/src/menu/menu.c b/src/menu/menu.c
+index 2d1e0ff..bbc4299 100644
+--- a/src/menu/menu.c
++++ b/src/menu/menu.c
+@@ -1001,27 +1001,71 @@ update_client_list_combined_menu(void)
+ 	menu_create_scene(menu);
+ }
+ 
++/*
++ * NeCompositor: built-in desktop menu.
++ *
++ * Shown on right click on the empty desktop when the user has not defined a
++ * "root-menu" in menu.xml (a menu.xml in ~/.config/necompositor still wins).
++ * Nothing here depends on rc.xml: the default mouse bindings open "root-menu".
++ */
++static void
++neco_item_execute(struct menu *menu, const char *label, const char *icon,
++		const char *command)
++{
++	struct menuitem *item = item_create(menu, label, icon, false);
++	struct action *action = item_add_action(item, "Execute");
++	action_arg_add_str(action, "command", command);
++}
++
++static void
++neco_item_action(struct menu *menu, const char *label, const char *icon,
++		const char *action_name)
++{
++	struct menuitem *item = item_create(menu, label, icon, false);
++	item_add_action(item, action_name);
++}
++
++static void
++neco_item_submenu(struct menu *menu, struct menu *submenu, const char *label,
++		const char *icon)
++{
++	struct menuitem *item = item_create(menu, label, icon, true);
++	item->submenu = submenu;
++}
++
+ static void
+ init_rootmenu(void)
+ {
+ 	struct menu *menu = menu_get_by_id("root-menu");
+-	struct menuitem *item;
+ 
+-	/* Default menu if no menu.xml found */
+-	if (!menu) {
+-		menu = menu_create(NULL, "root-menu", "");
++	/* menu.xml defines its own root-menu, keep it */
++	if (menu) {
++		return;
++	}
+ 
+-		item = item_create(menu, _("Terminal"), NULL, false);
+-		struct action *action = item_add_action(item, "Execute");
+-		action_arg_add_str(action, "command", "lab-sensible-terminal");
++	menu = menu_create(NULL, "root-menu", "");
+ 
+-		separator_create(menu, NULL);
++	separator_create(menu, "NeDE");
++	neco_item_execute(menu, _("_Terminal"), "utilities-terminal", "nedeterminal");
++	neco_item_execute(menu, _("_Applications"), "system-run", "nedelauncher");
++	neco_item_execute(menu, _("_Settings"), "preferences-system", "nedesettings");
++	neco_item_execute(menu, _("Scree_nshot"), "applets-screenshooter", "nedess");
+ 
+-		item = item_create(menu, _("Reconfigure"), NULL, false);
+-		item_add_action(item, "Reconfigure");
+-		item = item_create(menu, _("Exit"), NULL, false);
+-		item_add_action(item, "Exit");
+-	}
++	separator_create(menu, NULL);
++
++	/* Running windows (filled in when the menu is opened) */
++	neco_item_submenu(menu, menu_get_by_id("client-list-combined-menu"),
++		_("_Windows"), "preferences-system-windows");
++
++	separator_create(menu, NULL);
++
++	struct menu *session = menu_create(menu, "neco-session-menu", _("Session"));
++	neco_item_action(session, _("_Reload configuration"), "view-refresh", "Reconfigure");
++	neco_item_action(session, _("_Log out"), "system-log-out", "Exit");
++	separator_create(session, NULL);
++	neco_item_execute(session, _("Re_start"), "system-reboot", "systemctl reboot");
++	neco_item_execute(session, _("Shut _down"), "system-shutdown", "systemctl poweroff");
++	neco_item_submenu(menu, session, _("Sess_ion"), "system-log-out");
+ }
+ 
+ static void
